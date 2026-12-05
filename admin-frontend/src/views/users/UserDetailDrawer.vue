@@ -246,7 +246,7 @@ watch(() => [props.modelValue, props.userId] as const, ([open, id]) => {
             <el-descriptions-item label="注册时间">{{ formatDateTime(detail.profile.registeredAt) }}</el-descriptions-item>
             <el-descriptions-item label="最后登录">{{ formatDateTime(detail.profile.lastLoginAt) }}</el-descriptions-item>
             <el-descriptions-item label="店雷达注册">
-              <el-tag size="small" :type="detail.profile.dldRegisteredAt ? 'success' : 'info'">
+              <el-tag size="small" :type="detail.profile.dldRegisteredAt ? 'primary' : 'info'">
                 {{ detail.profile.dldRegisteredAt ? '已注册' : '未注册' }}
               </el-tag>
             </el-descriptions-item>

@@ -86,9 +86,10 @@ export const USER_EXPIRY_STATUS_OPTIONS = Object.entries(USER_EXPIRY_STATUS).map
   label: item.label
 }))
 
-/** v55 双平台注册比对：该有维AI手机号是否在店雷达注册过（列标签 + el-tag 颜色） */
+/** v55 双平台注册比对：该有维AI手机号是否在店雷达注册过（列标签 + el-tag 颜色）。
+ * 已注册用 primary 蓝：与紧邻的「到期状态」列未到期 success 绿区分，避免同屏绿标签撞色 */
 export const DLD_REGISTERED_STATUS: Record<'registered' | 'unregistered', TagItem> = {
-  registered: { label: '已注册', type: 'success' },
+  registered: { label: '已注册', type: 'primary' },
   unregistered: { label: '未注册', type: 'info' }
 }
 
