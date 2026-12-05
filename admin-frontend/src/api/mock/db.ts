@@ -71,6 +71,12 @@ export interface MockUser {
   /** 持久化演示会员期限；null 表示未知或无会员，不能据此判断终身。 */
   membershipExpireAt: string | null
   membershipIsLifetime?: boolean
+  /**
+   * v55 双平台注册比对：该有维AI手机号在店雷达的注册时间；null = 未在店雷达注册。
+   * 非空即「双向重合」——既是有维AI注册用户，其手机号也出现在店雷达注册表，
+   * 同时回答正向（有维AI手机号是否在店雷达注册过）与反向（店雷达手机号是否在有维AI注册过）。
+   */
+  dldRegisteredAt: string | null
 }
 
 /** 唯一 Mock 会员源，只读取显式会员记录；真实会员服务尚未接入。 */
@@ -217,7 +223,8 @@ const PERMISSIONS: MockPermission[] = [
   { id: 15, code: 'chat:view', name: '对话查看', module: 'chat', type: 1, sort: 80 },
   { id: 16, code: 'chat:delete', name: '对话删除', module: 'chat', type: 2, sort: 81 },
   { id: 17, code: 'chat:export', name: '对话导出', module: 'chat', type: 2, sort: 82 },
-  { id: 18, code: 'audit:view', name: '审计查看', module: 'admin', type: 1, sort: 90 }
+  { id: 18, code: 'audit:view', name: '审计查看', module: 'admin', type: 1, sort: 90 },
+  { id: 40, code: 'user:nickname', name: '微信昵称编辑', module: 'user', type: 2, sort: 23 }
 ]
 
 ;['plan:view','plan:edit','expert:view','skill:view','mcp:view','chat:restore'].forEach((code, i) => PERMISSIONS.push({ id: 20+i, code, name: ({ 'plan:view':'套餐查看','plan:edit':'套餐编辑','expert:view':'专家查看','skill:view':'技能查看','mcp:view':'MCP查看','chat:restore':'对话恢复' } as Record<string,string>)[code], module:code.split(':')[0], type:code.endsWith(':view')?1:2, sort:100+i }))
@@ -262,7 +269,7 @@ const ROLES: MockRole[] = [
     name: '运营',
     remark: '套餐/用户/订单',
     status: 1,
-    permissionIds: [1, 5, 7, 8, 10, 11, 19, 34, 37, 39],
+    permissionIds: [1, 5, 7, 8, 10, 11, 19, 34, 37, 39, 40],
     createdAt: daysAgo(280)
   },
   // v5：模型管理仅超管/运营持有；客服与只读均不授予（无模型菜单，见下方无条件回收）
@@ -357,6 +364,9 @@ function buildUsers(): MockUser[] {
     const isLifetime = planId >= 2 && i % 17 === 0
     // 到期状态演示样本：付费用户里固定若干已到期（近几天刚过期），其余为未到期
     const expiredDays = i % 6 === 0 ? (i % 4) + 1 : 0
+    // v55 双平台注册比对演示样本：约六成有维AI用户的手机号也在店雷达注册过（确定性分布，覆盖已注册/未注册两种状态）；
+    // 店雷达注册时间一律早于本平台注册时间（店雷达先上线，用户后被引导到有维AI）
+    const dldRegisteredAt = i % 5 !== 0 && i % 8 !== 0 ? fmt(dayjs(registeredAt).subtract(7 + (i % 90), 'day')) : null
     users.push({
       id: i,
       phone: demoPhone(i),
@@ -374,7 +384,8 @@ function buildUsers(): MockUser[] {
       membershipIsLifetime: isLifetime,
       lastLoginAt: lastLogin,
       entitlements,
-      loginLogs
+      loginLogs,
+      dldRegisteredAt
     })
   }
   return users
@@ -675,7 +686,7 @@ try {
   const raw = localStorage.getItem(DB_KEY)
   if (raw) {
     const saved = JSON.parse(raw)
-    if (Number.isInteger(saved.version) && saved.version >= 1 && saved.version <= 32 && saved.data && typeof saved.data === 'object') {
+    if (Number.isInteger(saved.version) && saved.version >= 1 && saved.version <= 34 && saved.data && typeof saved.data === 'object') {
       // 结构校验：仅恢复对象/数组型集合，损坏条目丢弃回退种子数据
       const restored: Record<string, unknown> = {}
       for (const [key, value] of Object.entries(saved.data)) {
@@ -722,6 +733,22 @@ if (storedVersion > 0 && storedVersion < 30) {
     user.membershipExpireAt = fmt(dayjs().subtract((patched % 4) + 1, 'day'))
     patched++
   }
+}
+if (storedVersion > 0 && storedVersion < 33) {
+  // v33：增加独立微信昵称编辑权限，仅授予运营；旧浏览器存量角色同步迁移。
+  db.roles.filter(r => r.code === 'OPS').forEach(r => { r.permissionIds = [...new Set([...r.permissionIds, 40])] })
+}
+if (storedVersion > 0 && storedVersion < 34) {
+  // v55：双平台注册比对回填。存量库用户没有 dldRegisteredAt 字段（从旧 schema 恢复后为 undefined），
+  // 按与新种子完全相同的确定性公式回填，保证空库与存量库演示一致。幂等：已有值的用户不覆盖。
+  db.users.forEach(u => {
+    if (u.dldRegisteredAt === undefined || u.dldRegisteredAt === null) {
+      const reg = dayjs(u.registeredAt)
+      u.dldRegisteredAt = u.id % 5 !== 0 && u.id % 8 !== 0 && reg.isValid()
+        ? fmt(reg.subtract(7 + (u.id % 90), 'day'))
+        : null
+    }
+  })
 }
 if (storedVersion > 0 && storedVersion < 31) {
   // v31：技能归属智能体从「全部归有维AI」分散到三个智能体（有维AI/WorkBuddy/千问）。
@@ -1049,6 +1076,11 @@ if (!creditRecordsHealthy) {
     (db.scenarios || []).map((s2) => ({ id: s2.id, name: s2.name }))
   )
 }
+// v55 幂等兜底（不受 storedVersion 门槛限制）：任何路径漏初始化 dldRegisteredAt 时补齐，
+// 防止旧库直跳或字段损坏导致筛选与展示出现 undefined（与 v17 planVersions 兜底同一思路）
+db.users.forEach(u => {
+  if (!Object.prototype.hasOwnProperty.call(u, 'dldRegisteredAt')) u.dldRegisteredAt = null
+})
 // R9 幂等增量迁移：历史演示回填非真实权益；仅补缺失字段，保留已有期限（含 null）。
 // 兼容早期 R9 的显式 mockMembership 记录；读取时不再按注册日期临时推算。
 db.users.forEach((user) => {
@@ -1127,7 +1159,7 @@ export function persistMockDB(): void {
     localStorage.setItem(
       DB_KEY,
       JSON.stringify({
-        version: 32,
+        version: 34,
         data: {
           ...data,
           auditLogs: Array.isArray(auditLogs) ? [...auditLogs].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id).slice(0, PERSIST_AUDIT_LIMIT) : [],

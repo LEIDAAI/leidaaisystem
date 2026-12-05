@@ -18,13 +18,15 @@ export interface UserQuery {
   keyword?: string
   /** v50 到期状态筛选（原 status 正常/封禁已随封禁功能一并移除） */
   expiryStatus?: UserExpiryStatus | ''
+  /** v55 双平台注册比对筛选：registered=该手机号在店雷达注册过 / unregistered=未注册过 */
+  dldRegistered?: 'registered' | 'unregistered' | ''
   start?: string
   end?: string
   page?: number
   pageSize?: number
 }
-export interface UserProfile { id: number; phone: string; email: string; registeredAt: string; lastLoginAt: string | null }
-export interface UserItem extends UserProfile { planName: string; chatCount: number; wechatNickname: string; region: string; expireAt: string | null }
+export interface UserProfile { id: number; phone: string; email: string; wechatNickname: string; registeredAt: string; lastLoginAt: string | null; /** v55 该手机号在店雷达的注册时间，null=未注册 */ dldRegisteredAt?: string | null }
+export interface UserItem extends UserProfile { planName: string; chatCount: number; region: string; expireAt: string | null }
 export interface EntitlementPayload { resourceType: 'EXPERT' | 'SKILL' | 'MCP_TOOL'; resourceId: number; quotaType: 'CHAT_COUNT' | 'SKILL_CALL'; quotaLimit: number; quotaPeriod: 'DAY' | 'MONTH' | 'LIFETIME' }
 export interface Entitlement extends EntitlementPayload { resourceName: string; used: number }
 export interface UserDetail {

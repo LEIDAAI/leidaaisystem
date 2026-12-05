@@ -482,6 +482,8 @@ route('GET', '/users', (ctx) => {
   assertPerm(ctx, 'user:view')
   const keyword = qStr(ctx.query, 'keyword')
   const expiryStatus = qStr(ctx.query, 'expiryStatus')
+  // v55 双平台注册比对：registered=手机号在店雷达注册过 / unregistered=未注册过
+  const dldRegistered = qStr(ctx.query, 'dldRegistered')
   const start = qStr(ctx.query, 'start')
   const end = qStr(ctx.query, 'end')
   let list = [...db.users].sort((a, b) => b.id - a.id)
@@ -518,6 +520,8 @@ route('GET', '/users', (ctx) => {
     )
   }
   if (expiryStatus) list = list.filter((u) => userExpiryStatus(u) === expiryStatus)
+  if (dldRegistered === 'registered') list = list.filter((u) => !!u.dldRegisteredAt)
+  else if (dldRegistered === 'unregistered') list = list.filter((u) => !u.dldRegisteredAt)
   if (start) list = list.filter((u) => u.registeredAt.slice(0, 10) >= start)
   if (end) list = list.filter((u) => u.registeredAt.slice(0, 10) <= end)
   const p = paginate(list, ctx.query)
@@ -535,7 +539,8 @@ route('GET', '/users', (ctx) => {
       lastLoginAt: u.lastLoginAt,
       expireAt: readMockMembership(u).expiresAt,
       expiryStatus: readMockMembership(u).status,
-      membership: readMockMembership(u)
+      membership: readMockMembership(u),
+      dldRegisteredAt: u.dldRegisteredAt ?? null
     }))
   }
 })
@@ -549,8 +554,10 @@ route('GET', '/users/:id', (ctx) => {
       id: u.id,
       phone: u.phone,
       email: u.email,
+      wechatNickname: u.wechatNickname,
       registeredAt: u.registeredAt,
-      lastLoginAt: u.lastLoginAt
+      lastLoginAt: u.lastLoginAt,
+      dldRegisteredAt: u.dldRegisteredAt ?? null
     },
     plan: {
       planId: u.planId,
@@ -579,6 +586,23 @@ route('GET', '/users/:id', (ctx) => {
 })
 
 // v50：封禁/解封接口随封禁功能下线一并移除（PUT /users/{id}/status）
+
+route('PUT', '/users/:id/wechat-nickname', (ctx) => {
+  assertPerm(ctx, 'user:nickname')
+  const user = findOr404(db.users, ctx.params.id, '用户')
+  const body = (ctx.body ?? {}) as Record<string, unknown>
+  const wechatNickname = typeof body.wechatNickname === 'string' ? body.wechatNickname.trim() : ''
+  if (!wechatNickname || wechatNickname.length > 64) throw new MockApiError(422, '微信昵称须为 1-64 个字符')
+  const relatedUsers = db.users.filter((item) => item.phone === user.phone)
+  const affectedIds = new Set(relatedUsers.map((item) => item.id))
+  const before = relatedUsers.map((item) => ({ userId: item.id, wechatNickname: item.wechatNickname }))
+  relatedUsers.forEach((item) => { item.wechatNickname = wechatNickname })
+  db.creditRecords.forEach((record) => {
+    if (affectedIds.has(record.userId)) record.wechatNickname = wechatNickname
+  })
+  recordAudit(ctx.adminId, 'user.wechat_nickname.update', 'user', user.id, before, { wechatNickname, affectedUserIds: [...affectedIds] })
+  return null
+})
 
 route('PUT', '/users/:id/entitlements', (ctx) => {
   assertPerm(ctx, 'user:entitlement')

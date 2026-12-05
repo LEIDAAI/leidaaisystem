@@ -1,6 +1,6 @@
 # 雷达AI 管理后台 Admin API 契约
 
-版本：v0.18 / Mock schema 33（2026-11-19 源码同步；补齐用户排序、订单列序与注册时间、消耗v53筛选及独立列、技能六项展示字段；保留技能介绍附件与昵称修改契约；保留 P0/P1/P2、R9–R11 与模型探测契约；无真实 Java/交易服务联调）
+版本：v0.19 / Mock schema 34（2026-12-05 源码同步；新增用户双平台注册比对字段与筛选；保留用户排序、订单列序与注册时间、消耗v53筛选及独立列、技能六项展示字段；保留 P0/P1/P2、R9–R11 与模型探测契约；无真实 Java/交易服务联调）
 
 已拍板规则：标准/高级/旗舰三档同功能、单账号；升级按实付折算且负补差取 0，月转年即时并按 365 天重置锚点，年转月/降级到期切换，未来期锁价排队；当期/未来期一律不退款，无自动续费、提前 7 天提醒；常规赠分仅注册 100，积分包仅有效会员可购、365 天有效且不随会员到期清零。**规则文本、Mock 迁移及订单记录不等同真实报价、支付、会员时间轴、积分账本或提醒调度。** 本文明确保留当前写接口未强制规则的缺口，完整规则见 `../功能清单.md` 第 8 节。
 基础路径：`/admin/api`
@@ -10,6 +10,7 @@
 
 | 版本 | 日期 | 说明 |
 |---|---|---|
+| v0.19 | 2026-12-05 | **双平台注册比对（v55，schema 34）**：`MockUser` 新增 `dldRegisteredAt`（该有维AI手机号在店雷达的注册时间，null=未注册）；`GET /users` 新增 `dldRegistered`(registered/unregistered) 筛选，列表项与详情 `profile` 均返回该字段。用户管理筛选栏新增「店雷达注册」下拉，列表注册时间后新增同名列（已注册 success / 未注册 info，悬停显示店雷达注册时间），详情基本资料补「店雷达注册」「店雷达注册时间」两项。种子与 schema 34 迁移按同一确定性公式回填（id%5≠0 且 id%8≠0 → 已注册，约七成），店雷达注册时间一律早于本平台注册时间（演示口径：店雷达先上线）。字段为演示数据，真实跨平台比对待后端接入注册表查询 |
 | v0.18 | 2026-11-19 | 用户四列服务端排序与到期分列；订单 `registeredAt?:string` 关联当前用户、注册/到期固定列和订单号操作前；消耗v53移除平台/场景/智能体独立主筛选但保留候选芯片及接口参数，明确全量零消耗候选；技能六展示字段、UI上限与接口类型校验分开，补保存/重开/发布/恢复断言；当前持久化schema33 |
 | v0.17 | 2026-11-19 | 增补 `PUT /users/{id}/wechat-nickname`（独立 `user:nickname`，按同手机号同步用户及消耗记录昵称）、用户/订单列表隐藏ID但保留接口关联和导出；技能介绍附件实际字段 `skillIntroductionFiles`，独立于技能包 `files`，单文件≤10MB，补共享文件上传/读取与各格式预览边界 |
 | v0.16 | 2026-11-19 | **后台手机号完整展示（schema 32）**：修复存量 Mock 用户手机号含星号掩码的问题；用户表作为唯一事实源，订单与消耗明细按 `userId` 同步回填完整的演示号码，保证列表、详情与导出一致。聊天正文内用于隐私保护的手机号脱敏逻辑保持不变 |
@@ -152,7 +153,7 @@
 
 | 方法 | 路径 | 权限点 | 说明 |
 |---|---|---|---|
-| GET | /users | user:view | 参数 `keyword`(手机号/邮箱/微信昵称/ID)、`expiryStatus`(ACTIVE/EXPIRED/LIFETIME/NONE/UNKNOWN)、`start`/`end`(注册时间)、`sort`(chatCount/registeredAt/expireAt/lastLoginAt)、`order`(asc/desc)、分页 |
+| GET | /users | user:view | 参数 `keyword`(手机号/邮箱/微信昵称/ID)、`expiryStatus`(ACTIVE/EXPIRED/LIFETIME/NONE/UNKNOWN)、`dldRegistered`(registered/unregistered，v55 店雷达注册比对)、`start`/`end`(注册时间)、`sort`(chatCount/registeredAt/expireAt/lastLoginAt)、`order`(asc/desc)、分页 |
 | GET | /users/{id} | user:view | 用户详情 |
 | PUT | /users/{id}/wechat-nickname | user:nickname | `{wechatNickname:string}`；trim 后1–64字符，同手机号全部用户及其消耗记录昵称同步，成功 data=null，细则见下 |
 | PUT | /users/{id}/entitlements | user:entitlement | 个体权益覆盖：`[{resourceType, resourceId, quotaType, quotaLimit}]` |
@@ -162,7 +163,9 @@
 **schema 30 迁移（演示样本回填）**：存量 localStorage 的付费用户到期日一律是「注册时间 +1 年」，全部落在未来，导致线上「到期状态 = 已到期」筛选恒为 0 条、无法验收。v30 迁移挑最多 6 个「有效付费、非长期、到期日仍在未来」的用户，把到期日改成近 1–4 天内，使五种状态在存量库里都拿得到样本。该迁移只动一次：跑过之后这些用户已在过去，条件不再命中，重复执行无副作用（幂等）。空库走种子逻辑（`i % 6 === 0`）产出同类样本，不依赖迁移。
 
 ### GET /users 列表项
-`{id, wechatNickname, phone, email, region, planName, chatCount, registeredAt, lastLoginAt, expireAt, expiryStatus, membership}`。
+`{id, wechatNickname, phone, email, region, planName, chatCount, registeredAt, lastLoginAt, expireAt, expiryStatus, membership, dldRegisteredAt}`。
+
+`dldRegisteredAt`（v55）：该有维AI手机号在店雷达的注册时间，null=未在店雷达注册；非空即双向重合——既回答「有维AI注册的手机号是否在店雷达注册过」，也回答「店雷达注册的手机号是否在有维AI注册过」（同一手机号两个方向同一字段）。当前为演示数据：种子与 schema 34 迁移按 `id%5!==0 && id%8!==0` 确定性回填（40 用户中 28 已注册 / 12 未注册），注册时间取本平台注册时间减 7–96 天；真实跨平台比对需后端接入店雷达注册表查询。
 
 `membership={source:'MOCK',status:'ACTIVE'|'EXPIRED'|'NONE'|'LIFETIME'|'UNKNOWN',expiresAt:string|null,isLifetime:boolean}`；列表在顶层、详情在 `plan.membership`；`expiryStatus` 是同一来源的扁平化字段，供列表标签与筛选直接使用；`expireAt` 为同源兼容字段。只有显式 LIFETIME 显示长期，NONE 为无会员，UNKNOWN 为期限未知，空日期不得推断终身。会员模式订单同用此来源。详情读取/权益保存由前端捕获目标ID与请求序号、复制提交载荷，旧回包失效，错误可重试。
 

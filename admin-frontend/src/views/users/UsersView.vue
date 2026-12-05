@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { EditPen } from '@element-plus/icons-vue'
 
 import ProTable from '@/components/ProTable.vue'
-import { listUsers } from '@/api/user'
+import { listUsers, updateUserWechatNickname } from '@/api/user'
 import type { ProTableHandle, UserExpiryStatus, UserItem, UserQuery } from '@/api/types'
-import { USER_EXPIRY_STATUS, USER_EXPIRY_STATUS_OPTIONS } from '@/constants'
+import type { UserWithMembership } from '@/api/user'
+import { DLD_REGISTERED_OPTIONS, DLD_REGISTERED_STATUS, USER_EXPIRY_STATUS, USER_EXPIRY_STATUS_OPTIONS } from '@/constants'
 import { formatDateTime, formatMembership } from '@/utils/format'
 import UserDetailDrawer from './UserDetailDrawer.vue'
 
 const tableRef = ref<ProTableHandle | null>(null)
 
-const filter = reactive<{ keyword: string; expiryStatus: UserExpiryStatus | ''; dateRange: string[] }>({
+const filter = reactive<{ keyword: string; expiryStatus: UserExpiryStatus | ''; dldRegistered: '' | 'registered' | 'unregistered'; dateRange: string[] }>({
   keyword: '',
   expiryStatus: '',
+  dldRegistered: '',
   dateRange: []
 })
 
@@ -24,6 +28,7 @@ function handleSearch() {
   tableRef.value?.search({
     keyword: filter.keyword.trim(),
     expiryStatus: filter.expiryStatus,
+    dldRegistered: filter.dldRegistered,
     start: filter.dateRange?.[0] ?? '',
     end: filter.dateRange?.[1] ?? ''
   })
@@ -32,6 +37,7 @@ function handleSearch() {
 function handleReset() {
   filter.keyword = ''
   filter.expiryStatus = ''
+  filter.dldRegistered = ''
   filter.dateRange = []
   handleSearch()
 }
@@ -45,8 +51,27 @@ function openDetail(row: UserItem) {
   detailVisible.value = true
 }
 
+async function editWechatNickname(row: UserItem) {
+  let value: string
+  try {
+    const result = await ElMessageBox.prompt('请输入新的微信昵称（1-64 个字符）', '编辑微信昵称', {
+      inputValue: row.wechatNickname,
+      inputValidator: (input) => !!input?.trim() && input.trim().length <= 64 || '微信昵称须为 1-64 个字符',
+      confirmButtonText: '保存',
+      cancelButtonText: '取消'
+    })
+    value = result.value.trim()
+  } catch {
+    return
+  }
+  if (value === row.wechatNickname) return
+  await updateUserWechatNickname(row.id, value)
+  ElMessage.success('微信昵称已更新')
+  tableRef.value?.refresh()
+}
+
 /** v50 到期状态：统一走 USER_EXPIRY_STATUS，与订单页「到期状态」同一套文案与配色 */
-function expiryOf(row: UserItem) {
+function expiryOf(row: UserWithMembership) {
   const status = (row.membership?.status ?? 'UNKNOWN') as string
   return { status, ...(USER_EXPIRY_STATUS[status] ?? USER_EXPIRY_STATUS.UNKNOWN) }
 }
@@ -54,6 +79,11 @@ function expiryOf(row: UserItem) {
 /** 只有有效 / 已到期才展示具体到期日期，无会员与未知不编造日期 */
 function hasDate(status: string): boolean {
   return status === 'ACTIVE' || status === 'EXPIRED'
+}
+
+/** v55 双平台注册比对：该有维AI手机号是否在店雷达注册过，双向口径同一字段 */
+function dldOf(row: UserWithMembership): 'registered' | 'unregistered' {
+  return row.dldRegisteredAt ? 'registered' : 'unregistered'
 }
 </script>
 
@@ -78,6 +108,11 @@ function hasDate(status: string): boolean {
                 <el-option v-for="item in USER_EXPIRY_STATUS_OPTIONS" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
+            <el-form-item label="店雷达注册">
+              <el-select v-model="filter.dldRegistered" clearable placeholder="全部" style="width: 150px" @change="handleSearch">
+                <el-option v-for="item in DLD_REGISTERED_OPTIONS" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
             <el-form-item label="注册时间">
               <el-date-picker
                 v-model="filter.dateRange"
@@ -96,15 +131,33 @@ function hasDate(status: string): boolean {
           </el-form>
         </template>
 
-        <el-table-column prop="id" label="ID" width="70" />
         <el-table-column prop="phone" label="手机号" min-width="130" />
-        <el-table-column prop="wechatNickname" label="微信昵称" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="wechatNickname" label="微信昵称" min-width="160" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span>{{ row.wechatNickname || '—' }}</span>
+            <el-button v-perm="'user:nickname'" link type="primary" aria-label="编辑微信昵称" title="编辑微信昵称" style="margin-left: 6px" @click="editWechatNickname(row)">
+              <el-icon><EditPen /></el-icon>
+            </el-button>
+          </template>
+        </el-table-column>
         <el-table-column prop="planName" label="套餐" width="100">
           <template #default="{ row }">{{ row.planName || '-' }}</template>
         </el-table-column>
         <el-table-column prop="chatCount" label="对话数" width="90" sortable="custom" />
         <el-table-column prop="registeredAt" label="注册时间" width="170" sortable="custom">
           <template #default="{ row }">{{ formatDateTime(row.registeredAt) }}</template>
+        </el-table-column>
+        <el-table-column label="店雷达注册" width="110" align="center">
+          <template #default="{ row }">
+            <el-tooltip
+              :content="row.dldRegisteredAt ? `店雷达注册于 ${formatDateTime(row.dldRegisteredAt)}` : '该手机号未在店雷达注册'"
+              placement="top"
+            >
+              <el-tag size="small" :type="DLD_REGISTERED_STATUS[dldOf(row)].type" disable-transitions>
+                {{ DLD_REGISTERED_STATUS[dldOf(row)].label }}
+              </el-tag>
+            </el-tooltip>
+          </template>
         </el-table-column>
         <el-table-column label="到期状态" width="100" align="center">
           <template #default="{ row }">

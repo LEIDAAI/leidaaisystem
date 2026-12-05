@@ -86,6 +86,18 @@ export const USER_EXPIRY_STATUS_OPTIONS = Object.entries(USER_EXPIRY_STATUS).map
   label: item.label
 }))
 
+/** v55 双平台注册比对：该有维AI手机号是否在店雷达注册过（列标签 + el-tag 颜色） */
+export const DLD_REGISTERED_STATUS: Record<'registered' | 'unregistered', TagItem> = {
+  registered: { label: '已注册', type: 'success' },
+  unregistered: { label: '未注册', type: 'info' }
+}
+
+/** v55 店雷达注册筛选下拉选项 */
+export const DLD_REGISTERED_OPTIONS = [
+  { value: 'registered', label: '店雷达已注册' },
+  { value: 'unregistered', label: '店雷达未注册' }
+]
+
 /** 管理员/角色状态：1 启用 0 禁用 */
 export const ADMIN_STATUS: Record<string, TagItem> = {
   '1': { label: '启用', type: 'success' },

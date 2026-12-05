@@ -235,6 +235,7 @@ watch(() => [props.modelValue, props.userId] as const, ([open, id]) => {
             <el-descriptions-item label="用户ID">{{ detail.profile.id }}</el-descriptions-item>
             <el-descriptions-item label="手机号">{{ orDash(detail.profile.phone) }}</el-descriptions-item>
             <el-descriptions-item label="邮箱">{{ orDash(detail.profile.email) }}</el-descriptions-item>
+            <el-descriptions-item label="微信昵称">{{ orDash(detail.profile.wechatNickname) }}</el-descriptions-item>
             <el-descriptions-item label="到期状态">
               <el-tag size="small" :type="USER_EXPIRY_STATUS[detail.plan.expiryStatus ?? 'UNKNOWN']?.type ?? 'info'">
                 {{ USER_EXPIRY_STATUS[detail.plan.expiryStatus ?? 'UNKNOWN']?.label ?? '期限未知' }}
@@ -244,6 +245,14 @@ watch(() => [props.modelValue, props.userId] as const, ([open, id]) => {
             <el-descriptions-item label="到期时间">{{ formatMembership(detail.plan.membership ?? detail.membership).time }}</el-descriptions-item>
             <el-descriptions-item label="注册时间">{{ formatDateTime(detail.profile.registeredAt) }}</el-descriptions-item>
             <el-descriptions-item label="最后登录">{{ formatDateTime(detail.profile.lastLoginAt) }}</el-descriptions-item>
+            <el-descriptions-item label="店雷达注册">
+              <el-tag size="small" :type="detail.profile.dldRegisteredAt ? 'success' : 'info'">
+                {{ detail.profile.dldRegisteredAt ? '已注册' : '未注册' }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="店雷达注册时间">
+              {{ detail.profile.dldRegisteredAt ? formatDateTime(detail.profile.dldRegisteredAt) : '—' }}
+            </el-descriptions-item>
           </el-descriptions>
         </el-tab-pane>
 
