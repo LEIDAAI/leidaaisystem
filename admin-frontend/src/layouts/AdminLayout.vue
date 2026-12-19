@@ -69,8 +69,9 @@ async function logout() {
       <el-menu :default-active="route.path" :default-openeds="visibleGroups.map(group => group.title)" router class="admin-menu">
         <el-sub-menu v-for="group in visibleGroups" :key="group.title" :index="group.title">
           <template #title><span>{{ group.title }}</span></template>
-          <el-menu-item v-for="item in group.items" :key="item.path" :index="item.path">
+          <el-menu-item v-for="item in group.items" :key="item.path" :index="item.path" :title="item.meta.menuBadgeNote ? String(item.meta.menuBadgeNote) : undefined">
             <el-icon><component :is="icons[item.path]" /></el-icon><span>{{ item.meta.title }}</span>
+            <span v-if="item.meta.menuBadge" class="menu-badge" :class="item.meta.menuBadge === '改' ? 'is-chg' : 'is-new'">{{ item.meta.menuBadge }}</span>
           </el-menu-item>
         </el-sub-menu>
       </el-menu>
@@ -99,4 +100,7 @@ async function logout() {
 
 <style scoped>
 .admin-layout{height:100%;min-width:900px}.admin-aside{background:#142523;color:#fff;display:flex;flex-direction:column;overflow:auto}.admin-logo{display:flex;align-items:center;gap:10px;padding:24px 18px 28px;font-size:15px;font-weight:650;letter-spacing:.5px;white-space:nowrap}.brand-icon{width:34px;height:34px;flex:none}.admin-menu{background:transparent;border:0;padding:0 12px;--el-menu-bg-color:transparent;--el-menu-text-color:#b9cbc6;--el-menu-hover-bg-color:#203c35;--el-menu-active-color:#79e2ca}.admin-menu .el-menu-item{height:46px;margin-bottom:5px;border-radius:7px;font-size:13px}.admin-menu .el-menu-item.is-active{background:#21443b;color:#80e5cf}.admin-menu .el-icon{font-size:18px;margin-right:12px}.aside-foot{margin-top:auto;padding:28px 22px;color:#8da69e;font-size:11px;white-space:nowrap}.aside-foot small{margin-left:10px}.workspace{min-width:0}.admin-header{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e5ebe8;padding:0 30px}.header-right{display:flex;align-items:center;gap:22px}.admin-user{border:0;background:none;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;color:#354940;font:inherit}.admin-user small{display:block;font-size:10px;color:#94a49e;margin-top:3px}.user-avatar{width:32px;height:32px;display:grid;place-items:center;background:#e8f5ef;color:#15816c;border-radius:50%;font-weight:600}.mode-banner{display:flex;align-items:center;gap:8px;min-height:38px;padding:8px 30px;background:#edf7f2;color:#2b806a;font-size:12px;border-bottom:1px solid #d8eae0}.mode-description{color:#708b80;margin-left:12px}.mode-banner.real{background:#f3f6fa}.admin-main{padding:26px 30px;overflow:auto}.page-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.eyebrow{font-size:9px;letter-spacing:2px;color:#93a49c}.page-heading h1{font-size:25px;font-weight:600;letter-spacing:1px;margin:7px 0 0;color:#203a30}.workspace-footer{display:flex;justify-content:space-between;margin-top:28px;color:#a0aea7;font-size:11px}.workspace-footer span{letter-spacing:1px}.status-dot{width:6px;height:6px;border-radius:50%;background:#31b091;display:inline-block;margin-right:4px}@media(max-width:1100px){.admin-aside{width:180px!important}.admin-main{padding:22px 18px}.mode-description{font-size:11px;margin-left:4px}}
+.menu-badge{margin-left:auto;flex:none;font-size:9px;line-height:1;padding:3px 5px;border-radius:4px;font-weight:700;letter-spacing:.5px}
+.menu-badge.is-new{background:#f7ba2a;color:#4a3400}
+.menu-badge.is-chg{background:#4c8dd6;color:#fff}
 </style>

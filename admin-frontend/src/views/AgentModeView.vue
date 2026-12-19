@@ -24,9 +24,11 @@
         <div class="f-item"><label>邀请方式</label><select><option>全部</option><option>通用模式</option><option>其他</option></select></div>
         <div class="f-item"><label>链接来源</label><select><option>全部</option><option>后台创建</option><option>前台分享</option></select></div>
         <div class="f-item"><label>搜索</label><input placeholder="手机号 / 微信昵称 / 邀请码" style="width:180px"></div>
-        <button class="btn btn-primary">搜索</button>
-        <button class="btn btn-primary" @click="openAgModal(false)">创建代理模式</button>
-        <button class="btn btn-ghost">导出EXCEL</button>
+        <span class="f-actions">
+          <button class="btn btn-primary">搜索</button>
+          <button class="btn btn-primary" @click="openAgModal(false)">创建代理模式</button>
+          <button class="btn btn-ghost">导出EXCEL</button>
+        </span>
       </div>
 
       <div class="table-panel">
@@ -55,8 +57,10 @@
         <div class="f-item"><label>注册时间</label><input type="date" value="2026-11-01"><span style="color:var(--muted)">至</span><input type="date" value="2026-12-18"></div>
         <div class="f-item"><label>邀请方式</label><select><option>全部</option><option>推荐码</option><option>邀请链接</option></select></div>
         <div class="f-item"><label>搜索</label><input placeholder="手机号 / 微信昵称 / 邀请码" style="width:180px"></div>
-        <button class="btn btn-primary">搜索</button>
-        <button class="btn btn-ghost">导出EXCEL</button>
+        <span class="f-actions">
+          <button class="btn btn-primary">搜索</button>
+          <button class="btn btn-ghost">导出EXCEL</button>
+        </span>
       </div>
       <div class="table-panel">
         <div class="table-scroll">
@@ -86,8 +90,10 @@
         <div class="f-item"><label>邀请方式</label><select><option>全部</option><option>推荐码</option><option>邀请链接</option></select></div>
         <div class="f-item"><label>返佣金额</label><input placeholder="开始值" style="width:70px"><span style="color:var(--muted)">~</span><input placeholder="结束值" style="width:70px"></div>
         <div class="f-item"><label>搜索</label><input placeholder="订单号 / 手机号 / 微信昵称" style="width:180px"></div>
-        <button class="btn btn-primary">搜索</button>
-        <button class="btn btn-ghost">导出EXCEL</button>
+        <span class="f-actions">
+          <button class="btn btn-primary">搜索</button>
+          <button class="btn btn-ghost">导出EXCEL</button>
+        </span>
       </div>
       <div class="table-panel">
         <div class="table-scroll">
@@ -116,8 +122,10 @@
         <div class="f-item"><label>邀请方式</label><select><option>全部</option><option>推荐码</option><option>邀请链接</option></select></div>
         <div class="f-item"><label>到账时间</label><input type="date" value="2026-11-01"><span style="color:var(--muted)">至</span><input type="date" value="2026-12-18"></div>
         <div class="f-item"><label>搜索</label><input placeholder="订单号 / 手机号 / 微信昵称" style="width:180px"></div>
-        <button class="btn btn-primary">搜索</button>
-        <button class="btn btn-ghost">导出EXCEL</button>
+        <span class="f-actions">
+          <button class="btn btn-primary">搜索</button>
+          <button class="btn btn-ghost">导出EXCEL</button>
+        </span>
       </div>
       <div class="table-panel">
         <div class="table-scroll">

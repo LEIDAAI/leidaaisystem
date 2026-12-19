@@ -22,8 +22,10 @@
       <div class="f-item"><label>专家</label><select v-model="trackFilters.expert"><option>全部</option><option>全平台选品总专家</option><option>1688 选品专家</option><option>亚马逊选品专家</option><option>TikTok 选品专家</option><option>TEMU 选品专家</option><option>OZON 选品专家</option></select></div>
       <div class="f-item"><label>用户</label><input v-model="trackFilters.user" placeholder="手机号 / 昵称 / ID"></div>
       <div class="f-item"><label>日期</label><input type="date" v-model="trackFilters.dateFrom"><span style="color:var(--muted)">至</span><input type="date" v-model="trackFilters.dateTo"></div>
-      <button class="btn btn-primary" @click="trackSearch">查询</button>
-      <button class="btn btn-ghost" @click="trackReset">重置</button>
+      <span class="f-actions">
+        <button class="btn btn-primary" @click="trackSearch">查询</button>
+        <button class="btn btn-ghost" @click="trackReset">重置</button>
+      </span>
     </div>
     <div class="filter-echo"><span class="fe-dot"></span><span><b>{{ echoPrefix }}</b>：{{ echoBody }} <span class="fe-sub">切换标签自动沿用上一标签的筛选条件并重新查询</span></span></div>
 
@@ -324,9 +326,10 @@ function showToast(msg: string): void {
 }
 onBeforeUnmount(() => { if (toastTimer) clearTimeout(toastTimer) })
 
-/** 筛选条件（对齐演示稿：用户类型 / 事件类型 / 页面 / 平台 / 专家 5 个下拉 + 用户关键词 + 起止日期） */
+/** 筛选条件（对齐演示稿：用户类型 / 事件类型 / 页面 / 平台 / 专家 5 个下拉 + 用户关键词 + 起止日期）；用户类型默认选中「有维AI 用户」 */
+const DEFAULT_USER_TYPE = '有维AI 用户'
 const trackFilters = reactive({
-  userType: '全部', eventType: '全部', page: '全部', platform: '全部', expert: '全部',
+  userType: DEFAULT_USER_TYPE, eventType: '全部', page: '全部', platform: '全部', expert: '全部',
   user: '', dateFrom: '2026-12-04', dateTo: '2026-12-18'
 })
 const echoPrefix = ref('当前筛选')
@@ -344,10 +347,7 @@ const trackParts = computed<string[]>(() => {
 })
 const echoBody = computed<string>(() => {
   const parts = trackParts.value
-  const onlyDate = parts.length === 1 && parts[0].startsWith('日期 ')
-  let body = parts.length ? parts.join(' · ') : '全部条件'
-  if (onlyDate) body += '（其余条件为全部）'
-  return body
+  return parts.length ? parts.join(' · ') : '全部条件'
 })
 
 function switchTrackTab(t: TrackTabKey): void {
@@ -366,7 +366,7 @@ function trackSearch(): void {
   showToast(`已按「${TRACK_TAB_NAMES[trackTab.value]}」筛选条件查询：${parts.length ? parts.join(' · ') : '全部条件'}`)
 }
 function trackReset(): void {
-  trackFilters.userType = '全部'
+  trackFilters.userType = DEFAULT_USER_TYPE
   trackFilters.eventType = '全部'
   trackFilters.page = '全部'
   trackFilters.platform = '全部'

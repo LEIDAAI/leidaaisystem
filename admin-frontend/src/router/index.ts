@@ -55,7 +55,7 @@ const routes: RouteRecordRaw[] = [
         path: 'agent-mode',
         name: 'agent-mode',
         component: () => import('@/views/AgentModeView.vue'),
-        meta: { title: '代理模式', perm: 'agent:view', menuGroup: '商品计费', menuOrder: 23 }
+        meta: { title: '代理模式', perm: 'agent:view', menuGroup: '商品计费', menuOrder: 23, menuBadge: '新', menuBadgeNote: '本次新增：代理主名单 / 邀请注册 / 邀请下单 / 邀请提现' }
       },
       {
         path: 'experts',
@@ -97,13 +97,13 @@ const routes: RouteRecordRaw[] = [
         path: 'credits',
         name: 'credits',
         component: () => import('@/views/CreditsView.vue'),
-        meta: { title: '消耗明细', perm: 'credit:view', menuGroup: '业务运营', menuOrder: 5 }
+        meta: { title: '消耗明细', perm: 'credit:view', menuGroup: '业务运营', menuOrder: 5, menuBadge: '改', menuBadgeNote: '本次更新：重写为 Agent / MCP 双页签，新增成本价、积分折算金额、毛利率与费用明细弹窗' }
       },
       {
         path: 'tracking',
         name: 'tracking',
         component: () => import('@/views/TrackingView.vue'),
-        meta: { title: '功能埋点', perm: 'track:view', menuGroup: '业务运营', menuOrder: 6 }
+        meta: { title: '功能埋点', perm: 'track:view', menuGroup: '业务运营', menuOrder: 6, menuBadge: '新', menuBadgeNote: '本次新增：6 个埋点页签 + 明细抽屉 + 报告预览' }
       },
       {
         path: 'feedback',

@@ -19,8 +19,10 @@
         <div class="f-item"><label>结算类型</label><select><option>全部</option><option>统一计价</option></select></div>
         <div class="f-item"><label>手机号</label><input placeholder="输入手机号"></div>
         <div class="f-item"><label>关键词</label><input placeholder="任务标题 / 任务内容"></div>
-        <button class="btn btn-primary">查询</button>
-        <button class="btn btn-ghost">重置</button>
+        <span class="f-actions">
+          <button class="btn btn-primary">查询</button>
+          <button class="btn btn-ghost">重置</button>
+        </span>
       </div>
 
       <div class="chart-row" style="grid-template-columns:1fr 1fr">
@@ -79,8 +81,10 @@
         <div class="f-item"><label>调用客户</label><input placeholder="手机号 / 昵称"></div>
         <div class="f-item"><label>调用日期</label><input type="date" value="2026-12-11"><span style="color:var(--muted)">至</span><input type="date" value="2026-12-18"></div>
         <div class="f-item"><label>状态</label><select><option>全部</option><option>成功</option><option>失败</option></select></div>
-        <button class="btn btn-primary">查询</button>
-        <button class="btn btn-ghost">重置</button>
+        <span class="f-actions">
+          <button class="btn btn-primary">查询</button>
+          <button class="btn btn-ghost">重置</button>
+        </span>
       </div>
 
       <div class="chart-row" style="grid-template-columns:1fr 1fr">

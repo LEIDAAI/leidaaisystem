@@ -4,7 +4,9 @@
   --text:#1F2D2B; --muted:#6B7674; --amber:#B9822B;
   --shadow:0 1px 3px rgba(15,40,35,.08);}
 .wb-page .page-desc{color:var(--muted);font-size:12px;margin-bottom:16px}
-.wb-page .filter-bar{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;box-shadow:var(--shadow);margin-bottom:16px}
+.wb-page .filter-bar{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px 16px;align-items:center;box-shadow:var(--shadow);margin-bottom:16px}
+.wb-page .filter-bar .f-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.wb-page .filter-bar .f-actions .btn{white-space:nowrap}
 .wb-page .filter-echo{display:flex;align-items:center;gap:6px;font-size:12px;color:#3C6B62;background:#F1F8F6;border:1px solid #D7EAE5;border-radius:8px;padding:8px 12px;margin:-8px 0 14px;line-height:1.5}
 .wb-page .filter-echo .fe-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
 .wb-page .filter-echo b{color:var(--green-deep)}
