@@ -69,11 +69,18 @@
     <!-- ② 技能明细 -->
     <div v-show="trackTab === 'skl'">
       <div class="panel funnel" style="margin-bottom:12px">
-        <h3>技能使用漏斗<small>近 14 天</small></h3>
-        <div class="f-step"><span class="f-name">点击「使用技能」</span><div class="f-track"><div class="f-fill" style="width:100%;background:#9BC8C0"></div></div><span class="f-num">310</span></div>
-        <div class="f-step"><span class="f-name">弹窗选定专家</span><div class="f-track"><div class="f-fill" style="width:79%;background:#6BB3A8"></div></div><span class="f-num">245</span></div>
-        <div class="f-step"><span class="f-name">开始查询（计入使用量）</span><div class="f-track"><div class="f-fill" style="width:83%;background:#0E5E52"></div></div><span class="f-num">256</span></div>
-        <div style="font-size:11px;color:var(--muted);margin-top:6px">弹窗流失 21%，是当前最大的优化点</div>
+        <div class="name-head">
+          <h3>技能使用明细<small>近 14 天 · 按技能名称统计 · 共 310 次</small></h3>
+          <span class="name-note">漏斗：点击「使用技能」310 · 弹窗选定专家 245 · 开始查询 256</span>
+        </div>
+        <div class="name-scroll">
+          <div v-for="(s, si) in skillBreakdown" :key="s.name" class="name-row" :title="`${s.name} · ${s.expert} · ${s.count} 次`">
+            <span class="name-idx">{{ si + 1 }}</span>
+            <span class="name-title">{{ s.name }}<em>{{ s.expert }} · {{ s.platform }}</em></span>
+            <div class="name-track"><div class="name-fill" :style="{ width: s.pct + '%', background: s.color }"></div></div>
+            <span class="name-count">{{ s.count }} 次</span>
+          </div>
+        </div>
       </div>
       <div class="table-panel">
         <div class="panel-head"><h3>技能明细<small style="color:var(--muted);font-weight:normal;font-size:11px;margin-left:8px">近 14 天 · 共 310 条 · 展示最近 8 条</small></h3><span style="font-size:11px;color:var(--muted)">每行可看：技能名称 / 所属专家 / 平台 / 用户 / 行为 / 结果</span></div>
@@ -141,11 +148,18 @@
     <!-- ⑤ 专家明细 -->
     <div v-show="trackTab === 'exp'">
       <div class="panel funnel" style="margin-bottom:12px">
-        <h3>专家使用漏斗<small>近 14 天</small></h3>
-        <div class="f-step"><span class="f-name">点击专家卡片</span><div class="f-track"><div class="f-fill" style="width:100%;background:#9BC8C0"></div></div><span class="f-num">402</span></div>
-        <div class="f-step"><span class="f-name">点「立即使用」</span><div class="f-track"><div class="f-fill" style="width:48%;background:#6BB3A8"></div></div><span class="f-num">193</span></div>
-        <div class="f-step"><span class="f-name">开始查询（计入使用量）</span><div class="f-track"><div class="f-fill" style="width:112%;background:#0E5E52"></div></div><span class="f-num">217</span></div>
-        <div style="font-size:11px;color:var(--muted);margin-top:6px">发送数含直接输入发起的对话，故可超过「立即使用」数</div>
+        <div class="name-head">
+          <h3>专家使用明细<small>近 14 天 · 按专家名称统计 · 共 402 次</small></h3>
+          <span class="name-note">漏斗：点击专家卡片 402 · 点「立即使用」193 · 开始查询 217</span>
+        </div>
+        <div class="name-scroll">
+          <div v-for="(s, si) in expertBreakdown" :key="s.name" class="name-row" :title="`${s.name} · ${s.count} 次`">
+            <span class="name-idx">{{ si + 1 }}</span>
+            <span class="name-title">{{ s.name }}<em>{{ s.platform }}</em></span>
+            <div class="name-track"><div class="name-fill" :style="{ width: s.pct + '%', background: s.color }"></div></div>
+            <span class="name-count">{{ s.count }} 次</span>
+          </div>
+        </div>
       </div>
       <div class="table-panel">
         <div class="panel-head"><h3>专家明细<small style="color:var(--muted);font-weight:normal;font-size:11px;margin-left:8px">近 14 天 · 共 402 条 · 展示最近 8 条</small></h3><span style="font-size:11px;color:var(--muted)">每行可看：专家名称 / 平台 / 用户 / 行为 / 说明 / 结果</span></div>
@@ -170,17 +184,25 @@
 
     <!-- ⑥ 导出明细 -->
     <div class="table-panel" v-show="trackTab === 'rex'">
-      <div class="panel-head"><h3>导出明细<small style="color:var(--muted);font-weight:normal;font-size:11px;margin-left:8px">近 14 天 · 共 17 次导出 · 展示最近 6 次</small></h3><span style="font-size:11px;color:var(--muted)">每行可看：导出文件名 / 平台 / 专家 / 导出人 / 条数 / 结果</span></div>
+      <div class="panel-head"><h3>导出明细<small style="color:var(--muted);font-weight:normal;font-size:11px;margin-left:8px">近 14 天 · 共 17 次导出 · 展示最近 6 次</small></h3><span style="font-size:11px;color:var(--muted)">导出文件名可点击下载 · 行尾「对话明细」跳转前台对应会话</span></div>
       <div class="table-scroll">
         <table>
-        <thead><tr><th>导出时间</th><th>导出文件名</th><th>平台</th><th>所属专家</th><th>导出人</th><th>导出条数</th><th>状态</th></tr></thead>
+        <thead><tr><th>导出时间</th><th>导出文件名</th><th>平台</th><th>所属专家</th><th>导出人</th><th>导出条数</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
-          <tr><td>12-18 10:02</td><td><b>宠物用品选品报告_TEMU_120条.xlsx</b></td><td><span class="plat-tag">TEMU</span></td><td>TEMU 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">13762429498</span><span class="unick">五尺二寸11</span></div></div></td><td>120 条</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-18 08:55</td><td><b>直播家居选品报告_TikTok_86条.xlsx</b></td><td><span class="plat-tag">TikTok</span></td><td>TikTok 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17689946861</span><span class="unick">有维6861</span></div></div></td><td>86 条</td><td><span class="stt-fail">失败（MCP 超时）</span></td></tr>
-          <tr><td>12-17 18:12</td><td><b>达人带货分析_TikTok_47条.csv</b></td><td><span class="plat-tag">TikTok</span></td><td>TikTok 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17689946861</span><span class="unick">有维6861</span></div></div></td><td>47 条</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-17 16:20</td><td><b>TEMU宠物用品_近30天热销_210条.xlsx</b></td><td><span class="plat-tag">TEMU</span></td><td>TEMU 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">13762429498</span><span class="unick">五尺二寸11</span></div></div></td><td>210 条</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-17 11:05</td><td><b>亚马逊宠物用品_销量500-5000_158条.csv</b></td><td><span class="plat-tag">亚马逊</span></td><td>亚马逊选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17607239024</span><span class="unick">施昌盛</span></div></div></td><td>158 条</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-16 20:41</td><td><b>1688高客单价货源_96条.xlsx</b></td><td><span class="plat-tag">1688</span></td><td>1688 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">13722107654</span><span class="unick">栗子喵</span></div></div></td><td>96 条</td><td><span class="stt-ok">成功</span></td></tr>
+          <tr v-for="(r, ri) in exportRows" :key="ri">
+            <td>{{ r.time }}</td>
+            <td>
+              <button class="file-link" :class="{ 'is-failed': !r.ok }" :title="r.ok ? `点击下载 ${r.file}` : `导出失败（${r.status}），未生成文件`" @click="downloadExport(r)">
+                <span class="file-ext" :class="r.ext">{{ r.ext.toUpperCase() }}</span>{{ r.file }}<span v-if="r.ok" class="file-dl">↓</span>
+              </button>
+            </td>
+            <td><span class="plat-tag">{{ r.platform }}</span></td>
+            <td>{{ r.expert }}</td>
+            <td><div class="ucell"><div class="u-line1"><span class="uphone">{{ r.phone }}</span><span class="unick">{{ r.nick }}</span></div></div></td>
+            <td>{{ r.count }} 条</td>
+            <td><span :class="r.ok ? 'stt-ok' : 'stt-fail'">{{ r.status }}</span></td>
+            <td><button class="link-btn" title="跳转到前台对应会话的对话明细" @click="openExportChat(r)">对话明细 ↗</button></td>
+          </tr>
         </tbody>
       </table>
       </div>
@@ -310,6 +332,7 @@
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { demoRecords, demoReportData, type DemoRecord, type DemoReport } from '@/constants/workbenchDemoData'
+import { createExcelBlob } from '@/utils/excel'
 
 type TrackTabKey = 'evt' | 'skl' | 'mcpd' | 'rdl' | 'exp' | 'rex'
 const TRACK_TAB_NAMES: Record<TrackTabKey, string> = {
@@ -376,6 +399,146 @@ function trackReset(): void {
   trackFilters.dateTo = '2026-12-18'
   echoPrefix.value = '当前筛选'
   showToast('已重置筛选条件')
+}
+
+/* ---------- 技能 / 专家使用明细（顶部面板：按名称统计，超出高度上下滚动） ---------- */
+interface BreakdownRow { name: string; expert: string; platform: string; count: number; pct: number; color: string }
+const BREAKDOWN_PALETTE = ['#0E5E52', '#1F7265', '#3E9084', '#5CA79B', '#7FB9AF', '#9BC8C0']
+function withBar(items: Array<{ name: string; expert?: string; platform: string; count: number }>): BreakdownRow[] {
+  const max = Math.max(...items.map((it) => it.count))
+  return items.map((it, i) => ({
+    name: it.name,
+    expert: it.expert || '',
+    platform: it.platform,
+    count: it.count,
+    pct: Math.max(4, Math.round((it.count / max) * 100)),
+    color: BREAKDOWN_PALETTE[Math.min(i, BREAKDOWN_PALETTE.length - 1)]
+  }))
+}
+/** 技能使用明细：近 14 天按技能名称聚合，合计 310 次（与漏斗「点击『使用技能』310」口径一致） */
+const skillBreakdown = withBar([
+  { name: '达人带货分析', expert: 'TikTok 选品专家', platform: 'TikTok', count: 86 },
+  { name: '图搜寻源', expert: '1688 选品专家', platform: '1688', count: 64 },
+  { name: '竞品分析', expert: '亚马逊选品专家', platform: '亚马逊', count: 52 },
+  { name: '商品筛选', expert: '亚马逊选品专家', platform: '亚马逊', count: 47 },
+  { name: '供应商分析', expert: '1688 选品专家', platform: '1688', count: 31 },
+  { name: '店铺诊断', expert: 'OZON 选品专家', platform: 'OZON', count: 18 },
+  { name: '热销榜', expert: 'TEMU 选品专家', platform: 'TEMU', count: 12 }
+])
+/** 专家使用明细：近 14 天按专家名称聚合，合计 402 次（与漏斗「点击专家卡片 402」口径一致） */
+const expertBreakdown = withBar([
+  { name: 'TikTok 选品专家', platform: 'TikTok', count: 96 },
+  { name: '亚马逊选品专家', platform: '亚马逊', count: 84 },
+  { name: '1688 选品专家', platform: '1688', count: 72 },
+  { name: 'TEMU 选品专家', platform: 'TEMU', count: 61 },
+  { name: 'OZON 选品专家', platform: 'OZON', count: 48 },
+  { name: '全平台选品总专家', platform: '全平台', count: 41 }
+])
+
+/* ---------- 导出明细：导出文件下载 + 跳转前台对话明细 ---------- */
+interface ExportRow {
+  time: string; file: string; ext: 'xlsx' | 'csv'; platform: string; expert: string
+  phone: string; nick: string; count: number; ok: boolean; status: string; failReason?: string; convId: string
+}
+const exportRows: ExportRow[] = [
+  { time: '12-18 10:02', file: '宠物用品选品报告_TEMU_120条.xlsx', ext: 'xlsx', platform: 'TEMU', expert: 'TEMU 选品专家', phone: '13762429498', nick: '五尺二寸11', count: 120, ok: true, status: '成功', convId: 'conv-20261218-1002-temu' },
+  { time: '12-18 08:55', file: '直播家居选品报告_TikTok_86条.xlsx', ext: 'xlsx', platform: 'TikTok', expert: 'TikTok 选品专家', phone: '17689946861', nick: '有维6861', count: 86, ok: false, status: '失败（MCP 超时）', failReason: 'MCP 超时', convId: 'conv-20261218-0855-tiktok' },
+  { time: '12-17 18:12', file: '达人带货分析_TikTok_47条.csv', ext: 'csv', platform: 'TikTok', expert: 'TikTok 选品专家', phone: '17689946861', nick: '有维6861', count: 47, ok: true, status: '成功', convId: 'conv-20261218-1021-tiktok' },
+  { time: '12-17 16:20', file: 'TEMU宠物用品_近30天热销_210条.xlsx', ext: 'xlsx', platform: 'TEMU', expert: 'TEMU 选品专家', phone: '13762429498', nick: '五尺二寸11', count: 210, ok: true, status: '成功', convId: 'conv-20261217-1620-temu' },
+  { time: '12-17 11:05', file: '亚马逊宠物用品_销量500-5000_158条.csv', ext: 'csv', platform: '亚马逊', expert: '亚马逊选品专家', phone: '17607239024', nick: '施昌盛', count: 158, ok: true, status: '成功', convId: 'conv-20261218-0958-amazon' },
+  { time: '12-16 20:41', file: '1688高客单价货源_96条.xlsx', ext: 'xlsx', platform: '1688', expert: '1688 选品专家', phone: '13722107654', nick: '栗子喵', count: 96, ok: true, status: '成功', convId: 'conv-20261217-1840-1688' }
+]
+const FRONTEND_CHAT_URL = 'https://www.youweiai.net/agent/draft'
+
+/** 行尾「对话明细」：正式版新标签页打开前台对应会话的对话明细；演示环境以提示说明正式版行为（与抽屉「到前台查看完整会话」一致） */
+function openExportChat(r: ExportRow): void {
+  ElMessage({
+    type: 'info',
+    message: `正式版行为：新标签页打开前台对话明细 ${FRONTEND_CHAT_URL}?conversationId=${r.convId}，并定位到导出该文件的对话（演示环境不真实跳转）`,
+    duration: 8000,
+    showClose: true
+  })
+}
+
+const EXPORT_COLS: Array<{ header: string; width: number; kind?: 'text' | 'integer' | 'money' }> = [
+  { header: '序号', width: 8, kind: 'integer' },
+  { header: '商品标题', width: 42 },
+  { header: '平台', width: 10 },
+  { header: '价格（元）', width: 12, kind: 'money' },
+  { header: '近30天销量', width: 12, kind: 'integer' },
+  { header: '评分', width: 8 },
+  { header: '店铺 / 供应商', width: 24 },
+  { header: '商品链接', width: 46 }
+]
+const EXPORT_TITLES: Record<string, string[]> = {
+  TEMU: ['宠物自动喂食器 2.5L 智能定时定量', '可折叠宠物航空箱 加厚透气', '猫咪自动饮水机 静音循环', '宠物梳毛神器 一键除浮毛', '狗狗牵引绳套装 防爆冲', '宠物智能恒温窝 冬季保暖', '猫咪瓦楞纸抓板 耐磨加大', '宠物除臭喷雾 生物酶分解'],
+  TikTok: ['桌面抽屉收纳盒 透明亚克力', '厨房水槽沥水架 不锈钢伸缩', '真空压缩收纳袋 加厚防漏', '车载后备箱收纳箱 折叠款', '衣柜悬挂式收纳袋 六格', '浴室免打孔置物架 太空铝', '旅行压缩收纳包 防水耐磨', '儿童玩具收纳架 多层落地'],
+  亚马逊: ['可调节高度书桌 电动升降 120cm', '人体工学办公椅 网布透气', '宠物自动喂食器 APP 远程控制', '不锈钢保温杯 500ml 车载款', '无线蓝牙降噪耳机 40h 续航', '厨房多功能切菜器 12 件套', '瑜伽垫 加厚防滑 10mm', 'LED 化妆镜 三色调光'],
+  '1688': ['高客单价不锈钢保温壶 2L 家用', '轻小件免 EAC 折叠收纳凳', '跨境专供硅胶厨具 12 件套', '源头工厂宠物梳毛刷 OEM', '加厚亚克力桌面收纳盒', '便携折叠露营椅 铝合金', '跨境爆款无线充电宝 10000mAh', '免认证轻小件硅胶折叠水杯'],
+  全平台: ['多平台热销便携收纳好物', '跨平台爆款选品合集']
+}
+function productLink(platform: string, i: number): string {
+  if (platform === '亚马逊') return `https://www.amazon.com/dp/DEMO${100000 + i}`
+  if (platform === 'TEMU') return `https://www.temu.com/goods.html?goods_id=${600000000 + i}`
+  if (platform === 'TikTok') return `https://shop.tiktok.com/view/product/${1000000 + i}`
+  if (platform === '1688') return `https://detail.1688.com/offer/${700000000 + i}.html`
+  return `https://www.youweiai.net/product/${1000 + i}`
+}
+/** 按文件名/平台/条数即时生成演示导出数据（列结构与前台导出的商品明细一致） */
+function buildExportRows(r: ExportRow): unknown[][] {
+  const pool = EXPORT_TITLES[r.platform] || EXPORT_TITLES['全平台']
+  const out: unknown[][] = []
+  for (let i = 0; i < r.count; i++) {
+    const base = pool[i % pool.length]
+    const title = i < pool.length ? base : `${base}（${Math.floor(i / pool.length) + 1}）`
+    out.push([
+      i + 1,
+      title,
+      r.platform,
+      Number((19.9 + ((i * 37) % 480) / 10).toFixed(2)),
+      200 + ((i * 53) % 4800),
+      (4 + ((i * 7) % 10) / 10).toFixed(1),
+      `${r.platform}优选卖家 ${String.fromCharCode(65 + (i % 26))}${(i % 97) + 1}号`,
+      productLink(r.platform, i)
+    ])
+  }
+  return out
+}
+function csvCell(v: unknown): string {
+  const s = String(v ?? '')
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.style.display = 'none'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1500)
+}
+/** 点击导出文件名：演示版按文件名格式（xlsx / csv）与导出条数即时生成文件并触发浏览器下载；失败行提示无文件 */
+async function downloadExport(r: ExportRow): Promise<void> {
+  if (!r.ok) {
+    showToast(`该次导出失败（${r.failReason || '未知原因'}），未生成文件，无法下载`)
+    return
+  }
+  const rows = buildExportRows(r)
+  try {
+    if (r.ext === 'csv') {
+      const lines = [EXPORT_COLS.map((c) => csvCell(c.header)).join(',')]
+        .concat(rows.map((row) => row.map(csvCell).join(',')))
+      downloadBlob(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), r.file)
+    } else {
+      const blob = await createExcelBlob(`${r.platform}商品明细`, EXPORT_COLS, rows)
+      downloadBlob(blob, r.file)
+    }
+    showToast(`已开始下载：${r.file}（${r.count} 条）`)
+  } catch {
+    showToast('生成演示文件失败，请稍后重试')
+  }
 }
 
 /* ---------- 对话内容追溯抽屉 ---------- */
