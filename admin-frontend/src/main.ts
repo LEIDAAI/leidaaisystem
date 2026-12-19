@@ -10,6 +10,7 @@ import { perm } from './directives/perm'
 import { setSessionExpiredHandler } from './api/request'
 import { useAuthStore } from './stores/auth'
 import './styles/index.css'
+import './styles/workbench-pages.css'
 
 const app = createApp(App)
 

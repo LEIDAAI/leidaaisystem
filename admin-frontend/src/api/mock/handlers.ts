@@ -490,7 +490,7 @@ route('GET', '/users', (ctx) => {
   // v52 列排序：sort 白名单 + order(asc/desc)；空值（未登录 / 无到期日）恒排最后，同空值回退 ID 倒序
   const sortField = qStr(ctx.query, 'sort')
   const sortOrder = qStr(ctx.query, 'order') === 'asc' ? 1 : -1
-  const sortGetters: Record<string, (u: Parameters<typeof readMockMembership>[0]) => number | null> = {
+  const sortGetters: Record<string, (u: MockUser) => number | null> = {
     chatCount: (u) => db.chats.filter((c) => c.userId === u.id).length,
     registeredAt: (u) => (dayjs(u.registeredAt).isValid() ? dayjs(u.registeredAt).valueOf() : null),
     expireAt: (u) => {
@@ -901,7 +901,7 @@ function toFeedbackItem(f: MockFeedback) {
     fbNo: f.fbNo,
     userId: f.userId,
     wechatNickname: u?.wechatNickname || '',
-    userStatus: u?.status ?? 0,
+    userStatus: 0,
     content: f.content,
     images: [...f.images],
     chatRefs: f.chatRefs.map((c) => ({ ...c })),

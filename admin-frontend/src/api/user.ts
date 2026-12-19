@@ -21,3 +21,8 @@ export function getUserDetail(id: number): Promise<UserDetailWithMembership> {
 export function updateUserEntitlements(id: number, items: EntitlementPayload[]): Promise<null> {
   return put<null>(`/users/${id}/entitlements`, items)
 }
+
+/** 行内编辑微信昵称（PUT /users/{id}/wechat-nickname，同手机号账号同步更新，需 user:nickname 权限） */
+export function updateUserWechatNickname(id: number, wechatNickname: string): Promise<null> {
+  return put<null>(`/users/${id}/wechat-nickname`, { wechatNickname })
+}

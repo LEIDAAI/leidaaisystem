@@ -52,6 +52,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '计费设置', perm: 'plan:view', menuGroup: '商品计费', menuOrder: 22 }
       },
       {
+        path: 'agent-mode',
+        name: 'agent-mode',
+        component: () => import('@/views/AgentModeView.vue'),
+        meta: { title: '代理模式', perm: 'agent:view', menuGroup: '商品计费', menuOrder: 23 }
+      },
+      {
         path: 'experts',
         name: 'experts',
         component: () => import('@/views/ConfigView.vue'),
@@ -92,6 +98,12 @@ const routes: RouteRecordRaw[] = [
         name: 'credits',
         component: () => import('@/views/CreditsView.vue'),
         meta: { title: '消耗明细', perm: 'credit:view', menuGroup: '业务运营', menuOrder: 5 }
+      },
+      {
+        path: 'tracking',
+        name: 'tracking',
+        component: () => import('@/views/TrackingView.vue'),
+        meta: { title: '功能埋点', perm: 'track:view', menuGroup: '业务运营', menuOrder: 6 }
       },
       {
         path: 'feedback',

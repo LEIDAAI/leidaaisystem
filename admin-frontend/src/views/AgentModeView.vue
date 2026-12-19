@@ -1,0 +1,351 @@
+<template>
+  <div class="wb-page wb-agent">
+    <div class="sub-head">
+      <p class="page-desc">为达人/KOL/服务商创建代理推荐链接：被推荐人注册、购买套餐时按配置产生<b>返佣积分</b>给推荐人、<b>折扣</b>给被推荐人。有维AI 为<b>统一积分模式</b>（MCP 与 Agent 共用积分），店雷达双轨点数在此合并为单积分口径。</p>
+      <span class="demo-tag">演示数据 · 规则对齐店雷达后台「代理邀请管理」</span>
+    </div>
+
+    <div class="ag-subtabs">
+      <button class="ag-subtab" :class="{ active: agTab === 'main' }" @click="agTab = 'main'">代理主名单<span class="t-cnt">86 人</span></button>
+      <button class="ag-subtab" :class="{ active: agTab === 'reg' }" @click="agTab = 'reg'">代理邀请注册<span class="t-cnt">312 条</span></button>
+      <button class="ag-subtab" :class="{ active: agTab === 'order' }" @click="agTab = 'order'">代理邀请下单<span class="t-cnt">168 单</span></button>
+      <button class="ag-subtab" :class="{ active: agTab === 'cash' }" @click="agTab = 'cash'">代理邀请提现<span class="t-cnt">57 笔</span></button>
+    </div>
+
+
+    <!-- ===== 代理主名单 ===== -->
+    <div v-show="agTab === 'main'">
+      <div class="filter-bar">
+        <div class="f-item"><label>链接创建时间</label><input type="date" value="2026-11-01"><span style="color:var(--muted)">至</span><input type="date" value="2026-12-18"></div>
+        <div class="f-item"><label>邀请注册数</label><input placeholder="开始值" style="width:70px"><span style="color:var(--muted)">~</span><input placeholder="结束值" style="width:70px"></div>
+        <div class="f-item"><label>邀请付费数</label><input placeholder="开始值" style="width:70px"><span style="color:var(--muted)">~</span><input placeholder="结束值" style="width:70px"></div>
+        <div class="f-item"><label>返佣金额</label><input placeholder="开始值" style="width:70px"><span style="color:var(--muted)">~</span><input placeholder="结束值" style="width:70px"></div>
+        <div class="f-item"><label>可提现金额</label><input placeholder="开始值" style="width:70px"><span style="color:var(--muted)">~</span><input placeholder="结束值" style="width:70px"></div>
+        <div class="f-item"><label>邀请方式</label><select><option>全部</option><option>通用模式</option><option>其他</option></select></div>
+        <div class="f-item"><label>链接来源</label><select><option>全部</option><option>后台创建</option><option>前台分享</option></select></div>
+        <div class="f-item"><label>搜索</label><input placeholder="手机号 / 微信昵称 / 邀请码" style="width:180px"></div>
+        <button class="btn btn-primary">搜索</button>
+        <button class="btn btn-primary" @click="openAgModal(false)">创建代理模式</button>
+        <button class="btn btn-ghost">导出EXCEL</button>
+      </div>
+
+      <div class="table-panel">
+        <div class="table-scroll">
+        <table class="dense">
+          <thead><tr><th>手机号</th><th>微信昵称</th><th>推荐码</th><th>邀请模式</th><th>比例类型</th><th>类型说明</th><th>返佣比例</th><th>折扣比例</th><th>注册时长</th><th>购买时长</th><th>注册积分</th><th>购买积分</th><th>备注</th><th>邀请注册数<span style="color:#B7C0BE">&#8597;</span></th><th>邀请付费数<span style="color:#B7C0BE">&#8597;</span></th><th>返佣积分<span style="color:#B7C0BE">&#8597;</span></th><th>已提现积分<span style="color:#B7C0BE">&#8597;</span></th><th>待提现积分<span style="color:#B7C0BE">&#8597;</span></th><th>提现中积分<span style="color:#B7C0BE">&#8597;</span></th><th>创建时间<span style="color:#B7C0BE">&#8595;</span></th><th>推荐链接</th><th class="op-col">操作</th></tr></thead>
+          <tbody>
+            <tr><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td><span class="code-tag">07K6V2</span></td><td>通用模式</td><td>自定义比例</td><td style="max-width:190px;font-size:10px;color:var(--muted);white-space:normal;line-height:1.5">20%返佣 + 10%折扣 + 送7天注册时长 + 送200注册积分</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>—</td><td>89</td><td>23</td><td>4,280</td><td>1,920</td><td>1,360</td><td>1,000</td><td class="ctime">2026-10-15 15:24:35</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=07K6V2</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">15271276446</td><td>【kol合作】小杜（跨境选品星球）</td><td><span class="code-tag">07K4FW</span></td><td>通用模式</td><td>自定义比例</td><td style="max-width:190px;font-size:10px;color:var(--muted);white-space:normal;line-height:1.5">15%返佣 + 5%折扣 + 送7天注册时长 + 送200注册积分</td><td>15%</td><td>5%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>—</td><td>64</td><td>18</td><td>3,150</td><td>1,410</td><td>1,240</td><td>500</td><td class="ctime">2026-10-02 11:20:08</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=07K4FW</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">13538120395</td><td>【kol合作】反正（跨境工具说）</td><td><span class="code-tag">KJGIS8</span></td><td>通用模式</td><td>自定义比例</td><td style="max-width:190px;font-size:10px;color:var(--muted);white-space:normal;line-height:1.5">20%返佣 + 10%折扣 + 送7天注册时长 + 送200注册积分</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>TikTok 方向重点合作</td><td>51</td><td>15</td><td>2,890</td><td>1,255</td><td>1,135</td><td>500</td><td class="ctime">2026-09-28 14:45:38</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=KJGIS8</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td><span class="code-tag">006NGR</span></td><td>其他</td><td>自定义比例</td><td style="max-width:190px;font-size:10px;color:var(--muted);white-space:normal;line-height:1.5">30%返佣 + 20%折扣 + 送14天注册时长 + 送500注册积分</td><td>30%</td><td>20%</td><td>14 天</td><td>60 天</td><td>500 积分</td><td>2,000 积分</td><td>内部测试链路</td><td>38</td><td>12</td><td>2,140</td><td>0</td><td>2,140</td><td>0</td><td class="ctime">2026-09-22 09:30:12</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=006NGR</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">15395056910</td><td>【商务合作】科灯导航</td><td><span class="code-tag">0ZK9P1</span></td><td>通用模式</td><td>自定义比例</td><td style="max-width:190px;font-size:10px;color:var(--muted);white-space:normal;line-height:1.5">10%返佣 + 5%折扣 + 送7天注册时长 + 送200注册积分</td><td>10%</td><td>5%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>—</td><td>27</td><td>9</td><td>1,480</td><td>860</td><td>420</td><td>200</td><td class="ctime">2026-09-10 16:42:55</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=0ZK9P1</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">16675180064</td><td>彭</td><td><span class="code-tag">QW8RT3</span></td><td>通用模式</td><td>自定义比例</td><td style="max-width:190px;font-size:10px;color:var(--muted);white-space:normal;line-height:1.5">15%返佣 + 10%折扣 + 送7天注册时长 + 送200注册积分</td><td>15%</td><td>10%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>—</td><td>19</td><td>6</td><td>1,120</td><td>640</td><td>380</td><td>100</td><td class="ctime">2026-09-03 10:43:34</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=QW8RT3</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">13922885025</td><td>【kol合作】时习咨询·paul（tk解锁机构）</td><td><span class="code-tag">M2K4X9</span></td><td>通用模式</td><td>自定义比例</td><td style="max-width:190px;font-size:10px;color:var(--muted);white-space:normal;line-height:1.5">20%返佣 + 15%折扣 + 月结 + 送200注册积分</td><td>20%</td><td>15%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>月结</td><td>15</td><td>5</td><td>980</td><td>0</td><td>780</td><td>200</td><td class="ctime">2026-08-25 19:08:59</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=M2K4X9</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">18520746096</td><td>文汉</td><td><span class="code-tag">B3N7QT</span></td><td>通用模式</td><td>自定义比例</td><td style="max-width:190px;font-size:10px;color:var(--muted);white-space:normal;line-height:1.5">10%返佣 + 5%折扣 + 送7天注册时长 + 送200注册积分</td><td>10%</td><td>5%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>—</td><td>8</td><td>3</td><td>640</td><td>410</td><td>180</td><td>50</td><td class="ctime">2026-08-14 13:27:46</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=B3N7QT</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+        <div class="table-foot"><span class="tf-info">本页 8 条 · 共 86 人 · 累计返佣 ¥42,600.00</span><div class="pager"><span class="pg-total">共 4 页</span><button class="pg-btn" disabled title="首页">«</button><button class="pg-btn" disabled title="上一页">‹</button><button class="pg-num active">1</button><button class="pg-num">2</button><button class="pg-num">3</button><button class="pg-num">4</button><button class="pg-btn" title="下一页">›</button><button class="pg-btn" title="末页">»</button></div></div>
+      </div>
+    </div>
+
+    <!-- ===== 代理邀请注册 ===== -->
+    <div v-show="agTab === 'reg'">
+      <div class="filter-bar">
+        <div class="f-item"><label>注册时间</label><input type="date" value="2026-11-01"><span style="color:var(--muted)">至</span><input type="date" value="2026-12-18"></div>
+        <div class="f-item"><label>邀请方式</label><select><option>全部</option><option>推荐码</option><option>邀请链接</option></select></div>
+        <div class="f-item"><label>搜索</label><input placeholder="手机号 / 微信昵称 / 邀请码" style="width:180px"></div>
+        <button class="btn btn-primary">搜索</button>
+        <button class="btn btn-ghost">导出EXCEL</button>
+      </div>
+      <div class="table-panel">
+        <div class="table-scroll">
+        <table class="dense">
+          <thead><tr><th>被推荐人手机号</th><th>被推荐人微信昵称</th><th>邀请方式</th><th>推荐码</th><th>注册时间<span style="color:#B7C0BE">↕</span></th><th>推荐人手机号</th><th>推荐人微信昵称</th><th>邀请模式</th><th>比例类型</th><th>返佣比例</th><th>折扣比例</th><th>注册时长</th><th>购买时长</th></tr></thead>
+          <tbody>
+            <tr><td class="link-a">13507445525</td><td>13013</td><td>推荐码</td><td><span class="code-tag">07K6V2</span></td><td class="ctime">2026-12-17 23:59:44</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td></tr>
+            <tr><td class="link-a">18520746096</td><td>文汉</td><td>邀请链接</td><td><span class="code-tag">07K4FW</span></td><td class="ctime">2026-12-17 22:50:15</td><td class="link-a">15271276446</td><td>【kol合作】小杜（跨境选品星球）</td><td>通用模式</td><td>自定义比例</td><td>15%</td><td>5%</td><td>7 天</td><td>30 天</td></tr>
+            <tr><td class="link-a">17144236840</td><td>静静</td><td>推荐码</td><td><span class="code-tag">07K6V2</span></td><td class="ctime">2026-12-17 11:00:35</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td></tr>
+            <tr><td class="link-a">18346398769</td><td>华丰印刷</td><td>推荐码</td><td><span class="code-tag">07K6V2</span></td><td class="ctime">2026-12-16 20:16:23</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td></tr>
+            <tr><td class="link-a">15019083339</td><td>Lu Rong</td><td>邀请链接</td><td><span class="code-tag">006NGR</span></td><td class="ctime">2026-12-16 19:45:00</td><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td>其他</td><td>自定义比例</td><td>30%</td><td>20%</td><td>14 天</td><td>60 天</td></tr>
+            <tr><td class="link-a">13570441399</td><td>Kohoo</td><td>邀请链接</td><td><span class="code-tag">KJGIS8</span></td><td class="ctime">2026-12-16 00:49:25</td><td class="link-a">13538120395</td><td>【kol合作】反正（跨境工具说）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td></tr>
+          </tbody>
+        </table>
+      </div>
+        <div class="table-foot"><span class="tf-info">本页 6 条 · 共 312 条</span><div class="pager"><span class="pg-total">共 52 页</span><button class="pg-btn" disabled title="首页">«</button><button class="pg-btn" disabled title="上一页">‹</button><button class="pg-num active">1</button><button class="pg-num">2</button><button class="pg-num">3</button><span class="pg-ellipsis">…</span><button class="pg-num">52</button><button class="pg-btn" title="下一页">›</button><button class="pg-btn" title="末页">»</button></div></div>
+      </div>
+    </div>
+
+    <!-- ===== 代理邀请下单 ===== -->
+    <div v-show="agTab === 'order'">
+      <div class="filter-bar">
+        <div class="f-item"><label>创建时间</label><input type="date" value="2026-11-01"><span style="color:var(--muted)">至</span><input type="date" value="2026-12-18"></div>
+        <div class="f-item"><label>交易金额</label><input placeholder="开始值" style="width:70px"><span style="color:var(--muted)">~</span><input placeholder="结束值" style="width:70px"></div>
+        <div class="f-item"><label>订单状态</label><select><option>全部</option><option>已支付</option><option>未支付</option><option>已退款</option></select></div>
+        <div class="f-item"><label>订单来源</label><select><option>全部</option><option>线上订单</option><option>后台补单</option></select></div>
+        <div class="f-item"><label>邀请方式</label><select><option>全部</option><option>推荐码</option><option>邀请链接</option></select></div>
+        <div class="f-item"><label>返佣金额</label><input placeholder="开始值" style="width:70px"><span style="color:var(--muted)">~</span><input placeholder="结束值" style="width:70px"></div>
+        <div class="f-item"><label>搜索</label><input placeholder="订单号 / 手机号 / 微信昵称" style="width:180px"></div>
+        <button class="btn btn-primary">搜索</button>
+        <button class="btn btn-ghost">导出EXCEL</button>
+      </div>
+      <div class="table-panel">
+        <div class="table-scroll">
+        <table class="dense">
+          <thead><tr><th>订单号</th><th>被推荐人手机号</th><th>被推荐人微信昵称</th><th>交易金额<span style="color:#B7C0BE">&#8597;</span></th><th>订单状态</th><th>创建时间<span style="color:#B7C0BE">&#8597;</span></th><th>推荐人手机号</th><th>推荐人微信昵称</th><th>推荐人身份</th><th>邀请模式</th><th>比例类型</th><th>返佣比例</th><th>折扣比例</th><th>注册时长</th><th>购买时长</th><th>返佣积分<span style="color:#B7C0BE">&#8597;</span></th></tr></thead>
+          <tbody>
+            <tr><td class="link-a">202612172359436418</td><td class="link-a">13507445525</td><td>13013</td><td>¥39</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-17 23:59:44</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td><td class="pos">+7.8</td></tr>
+            <tr><td class="link-a">202612172250159871</td><td class="link-a">18520746096</td><td>文汉</td><td>¥39</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-17 22:50:15</td><td class="link-a">15271276446</td><td>【kol合作】小杜（跨境选品星球）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>15%</td><td>5%</td><td>7 天</td><td>30 天</td><td class="pos">+5.9</td></tr>
+            <tr><td class="link-a">202612171100359424</td><td class="link-a">17144236840</td><td>静静</td><td>¥599</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-17 11:00:35</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td><td class="pos">+119.8</td></tr>
+            <tr><td class="link-a">202612162016233815</td><td class="link-a">18346398769</td><td>华丰印刷</td><td>¥39</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-16 20:16:23</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td><td class="pos">+7.8</td></tr>
+            <tr><td class="link-a">202612161945008433</td><td class="link-a">15019083339</td><td>Lu Rong</td><td>¥1,299</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-16 19:45:00</td><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td>其他</td><td>其他</td><td>自定义比例</td><td>30%</td><td>20%</td><td>14 天</td><td>60 天</td><td class="pos">+389.7</td></tr>
+            <tr><td class="link-a">202612161944435360</td><td class="link-a">15019083339</td><td>Lu Rong</td><td>¥199</td><td><span class="stt-fail">已退款</span></td><td class="ctime">2026-12-16 19:44:35</td><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td>其他</td><td>其他</td><td>自定义比例</td><td>30%</td><td>20%</td><td>14 天</td><td>60 天</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+        <div class="table-foot"><span class="tf-info">本页 6 条 · 共 168 单 · 累计返佣 ¥12,340.60</span><div class="pager"><span class="pg-total">共 28 页</span><button class="pg-btn" disabled title="首页">«</button><button class="pg-btn" disabled title="上一页">‹</button><button class="pg-num active">1</button><button class="pg-num">2</button><button class="pg-num">3</button><span class="pg-ellipsis">…</span><button class="pg-num">28</button><button class="pg-btn" title="下一页">›</button><button class="pg-btn" title="末页">»</button></div></div>
+      </div>
+    </div>
+
+    <!-- ===== 代理邀请提现 ===== -->
+    <div v-show="agTab === 'cash'">
+      <div class="filter-bar">
+        <div class="f-item"><label>提现时间</label><input type="date" value="2026-11-01"><span style="color:var(--muted)">至</span><input type="date" value="2026-12-18"></div>
+        <div class="f-item"><label>提现金额</label><input placeholder="开始值" style="width:70px"><span style="color:var(--muted)">~</span><input placeholder="结束值" style="width:70px"></div>
+        <div class="f-item"><label>订单状态</label><select><option>全部</option><option>提现成功</option><option>提现中</option><option>已驳回</option></select></div>
+        <div class="f-item"><label>邀请方式</label><select><option>全部</option><option>推荐码</option><option>邀请链接</option></select></div>
+        <div class="f-item"><label>到账时间</label><input type="date" value="2026-11-01"><span style="color:var(--muted)">至</span><input type="date" value="2026-12-18"></div>
+        <div class="f-item"><label>搜索</label><input placeholder="订单号 / 手机号 / 微信昵称" style="width:180px"></div>
+        <button class="btn btn-primary">搜索</button>
+        <button class="btn btn-ghost">导出EXCEL</button>
+      </div>
+      <div class="table-panel">
+        <div class="table-scroll">
+        <table class="dense">
+          <thead><tr><th>推荐人手机号</th><th>推荐人微信昵称</th><th>推荐码</th><th>申请时间</th><th>提现积分<span style="color:#B7C0BE">↕</span></th><th>折算金额</th><th>提现渠道</th><th>提现状态</th><th>审核状态</th><th>审核意见</th><th>审核人</th><th>提现流水号</th><th>三方提现流水号</th><th class="op-col">操作</th></tr></thead>
+          <tbody>
+            <tr v-for="(r, ri) in cashRows" :key="ri">
+              <td class="link-a">{{ r.phone }}</td>
+              <td>{{ r.nick }}</td>
+              <td><span class="code-tag">{{ r.code }}</span></td>
+              <td class="ctime">{{ r.applyTime }}</td>
+              <td>{{ r.points }}</td>
+              <td>{{ r.amount }}</td>
+              <td>{{ r.channel }}</td>
+              <td><span :class="r.cashTone">{{ r.cashStatus }}</span></td>
+              <td><span :class="r.auditTone">{{ r.auditStatus }}</span></td>
+              <td>{{ r.auditNote }}</td>
+              <td>{{ r.auditor }}</td>
+              <td class="ctime">{{ r.flowNo }}</td>
+              <td class="ctime">{{ r.thirdNo }}</td>
+              <td v-if="r.pending" class="op-col"><button class="op-btn" @click="auditAgent(true, ri)">同意</button><button class="op-btn warn" @click="auditAgent(false, ri)">拒绝</button></td>
+              <td v-else class="op-col op-none">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+        <div class="table-foot"><span class="tf-info">本页 6 条 · 共 57 笔 · 累计折算提现 ¥11,864.20</span><div class="pager"><span class="pg-total">共 10 页</span><button class="pg-btn" disabled title="首页">«</button><button class="pg-btn" disabled title="上一页">‹</button><button class="pg-num active">1</button><button class="pg-num">2</button><button class="pg-num">3</button><span class="pg-ellipsis">…</span><button class="pg-num">10</button><button class="pg-btn" title="下一页">›</button><button class="pg-btn" title="末页">»</button></div></div>
+      </div>
+    </div>
+  
+
+    <!-- ===== 创建 / 编辑代理模式弹窗 ===== -->
+    <div v-if="agModal.open" class="ag-modal" style="display:flex" @click.self="closeAgModal">
+      <div class="ag-modal-box">
+        <div class="ag-modal-head">
+          <span class="tt">{{ agModal.edit ? '编辑代理模式' : '创建代理模式' }}</span>
+          <button class="drawer-close" @click="closeAgModal">×</button>
+        </div>
+        <div class="ag-modal-body">
+          <div class="ag-form-row">
+            <div class="ag-field"><label>推荐人手机号<span class="req">*</span></label><input placeholder="必填，用于关联推荐人账户"></div>
+            <div class="ag-field"><label>推荐码</label><input placeholder="英文+数字六位，留空自动生成（查重）"></div>
+          </div>
+          <div class="ag-form-row">
+            <div class="ag-field"><label>推荐人返佣 %</label><input placeholder="如 20"></div>
+            <div class="ag-field"><label>被推荐人折扣 %</label><input placeholder="如 10"></div>
+          </div>
+          <div class="ag-rtabs">
+            <button class="ag-rtab" :class="{ active: agModal.tab === 'member' }" @click="agModal.tab = 'member'">套餐（会员）</button>
+            <button class="ag-rtab" :class="{ active: agModal.tab === 'credit' }" @click="agModal.tab = 'credit'">积分加油包</button>
+          </div>
+          <div v-show="agModal.tab === 'member'">
+            <div class="ag-form-row">
+              <div class="ag-field"><label>被推荐人注册赠送 · 注册时长（天）</label><input placeholder="如 7"></div>
+              <div class="ag-field"><label>被推荐人注册赠送 · 注册积分</label><input placeholder="如 200"></div>
+            </div>
+            <div class="ag-form-row">
+              <div class="ag-field"><label>被推荐人购买赠送 · 购买时长（天）</label><input placeholder="如 30"></div>
+              <div class="ag-field"><label>被推荐人购买赠送 · 购买积分</label><input placeholder="如 1000"></div>
+            </div>
+          </div>
+          <div v-show="agModal.tab === 'credit'">
+            <div class="ag-form-row">
+              <div class="ag-field"><label>被推荐人注册赠送 · 注册积分</label><input placeholder="如 100"></div>
+            </div>
+            <div class="ag-form-row">
+              <div class="ag-field"><label>被推荐人购买赠送 · 购买积分</label><input placeholder="按购买包维度赠送，如 500"></div>
+            </div>
+          </div>
+          <div class="ag-rules">
+            <b>规则说明</b><br>
+            1. 推荐人返佣与被推荐人折扣比例总和不能超过 <b>70%</b>；<br>
+            2. 返佣 / 折扣 / 注册 / 购买赠送至少必选一项填写，才能创建推荐链接；<br>
+            3. 推荐码未填写时系统自动生成，生成后需判断是否重复；<br>
+            4. 有维AI 为<b>统一积分模式</b>：MCP 与 Agent 共用积分，原店雷达「MCP 点数 / API 点数」双轨配置在此合并为单积分口径，赠送统一按购买包维度执行。
+          </div>
+        </div>
+        <div class="ag-modal-foot">
+          <button class="btn btn-ghost" @click="closeAgModal">取消</button>
+          <button class="btn btn-primary" @click="saveAgModal">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 提现审核弹窗（同意 / 拒绝） ===== -->
+    <div v-if="audit.open && auditView" class="ag-modal" style="display:flex" @click.self="closeAudit">
+      <div class="ag-modal-box" style="width:520px">
+        <div class="ag-modal-head">
+          <span class="tt">{{ auditView.title }}</span>
+          <button class="drawer-close" @click="closeAudit">×</button>
+        </div>
+        <div class="ag-modal-body">
+          <div class="audit-info">
+            <div v-for="(it, ii) in auditView.info" :key="ii" class="ai-item">
+              <span class="ai-l">{{ it.label }}</span>
+              <span class="ai-v" :style="it.plain ? 'font-weight:normal' : ''">{{ it.value }}</span>
+            </div>
+          </div>
+          <div class="ag-field">
+            <label>{{ auditView.label }}</label>
+            <textarea ref="auditTextarea" v-model="audit.comment" rows="3" :placeholder="auditView.placeholder"></textarea>
+            <div class="audit-tip">{{ audit.tip }}</div>
+          </div>
+        </div>
+        <div class="ag-modal-foot">
+          <button class="btn btn-ghost" @click="closeAudit">取消</button>
+          <button class="btn" :class="auditView.btnClass" @click="confirmAudit">{{ auditView.btnText }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 轻提示 ===== -->
+    <div class="track-toast" :class="{ show: !!toast }">{{ toast }}</div>
+  </div>
+</template>
+
+<script setup lang="ts">
+/**
+ * 代理模式（从《功能埋点-后台效果演示.html》移植，规则对齐店雷达后台「代理邀请管理」）：
+ * 4 个子页签：代理主名单 / 代理邀请注册 / 代理邀请下单 / 代理邀请提现；
+ * - 主名单：「创建代理模式 / 编辑」弹出配置弹窗（推荐码、返佣 / 折扣、套餐与积分加油包两套赠送口径）
+ * - 提现：待审核行「同意 / 拒绝」弹出审核弹窗，确认后行内状态同步更新（拒绝必须填写原因）
+ * 当前为内嵌演示数据，正式版接入真实代理接口后替换取数即可。
+ */
+import { computed, nextTick, onBeforeUnmount, reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
+
+type AgTabKey = 'main' | 'reg' | 'order' | 'cash'
+const agTab = ref<AgTabKey>('main')
+
+const toast = ref('')
+let toastTimer: ReturnType<typeof setTimeout> | null = null
+function showToast(msg: string): void {
+  toast.value = msg
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { toast.value = '' }, 2600)
+}
+onBeforeUnmount(() => { if (toastTimer) clearTimeout(toastTimer) })
+
+/* ---------- 创建 / 编辑代理模式弹窗 ---------- */
+const agModal = reactive<{ open: boolean; edit: boolean; tab: 'member' | 'credit' }>({ open: false, edit: false, tab: 'member' })
+function openAgModal(edit = false): void {
+  agModal.edit = edit
+  agModal.tab = 'member'
+  agModal.open = true
+}
+function closeAgModal(): void { agModal.open = false }
+function saveAgModal(): void {
+  closeAgModal()
+  ElMessage.success('已保存：推荐码未填写时系统自动生成并查重；返佣+折扣 ≤ 70% 校验通过；积分赠送按购买包维度执行')
+}
+
+/* ---------- 代理邀请提现（待审核行可同意 / 拒绝） ---------- */
+type Tone = 'stt-ok' | 'stt-warn' | 'stt-fail'
+interface CashRow {
+  phone: string; nick: string; code: string; applyTime: string; points: string; amount: string; channel: string
+  cashStatus: string; cashTone: Tone; auditStatus: string; auditTone: Tone
+  auditNote: string; auditor: string; flowNo: string; thirdNo: string
+  /** 是否待审核（待审核行展示 同意 / 拒绝 操作） */
+  pending: boolean
+}
+const cashRows = reactive<CashRow[]>([
+  { phone: '13922885025', nick: '【kol合作】时习咨询·paul（tk解锁机构）', code: 'M2K4X9', applyTime: '2026-12-17 16:29:19', points: '2,820', amount: '¥138.40', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '陆彤', flowNo: '202611011629194576', thirdNo: '13100041001750158058416206112…', pending: false },
+  { phone: '13922885025', nick: '【kol合作】时习咨询·paul（tk解锁机构）', code: 'M2K4X9', applyTime: '2026-12-17 16:29:12', points: '10,204', amount: '¥500.00', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '陆彤', flowNo: '2026110116291234508', thirdNo: '13100061005890158058416206112…', pending: false },
+  { phone: '15395056910', nick: '【商务合作】科灯导航', code: '0ZK9P1', applyTime: '2026-12-16 14:28:07', points: '2,041', amount: '¥100.00', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '陆彤', flowNo: '202610031428065833', thirdNo: '13100000910060158058416206101…', pending: false },
+  { phone: '16675180064', nick: '彭', code: 'QW8RT3', applyTime: '2026-12-15 16:10:51', points: '9,917', amount: '¥485.92', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '曹佩珊', flowNo: '202607231610512774', thirdNo: '13100020609410158058416206072…', pending: false },
+  { phone: '15395056910', nick: '【商务合作】科灯导航', code: '0ZK9P1', applyTime: '2026-12-14 11:36:57', points: '2,645', amount: '¥129.62', channel: '微信', cashStatus: '提现中', cashTone: 'stt-warn', auditStatus: '待审核', auditTone: 'stt-warn', auditNote: '-', auditor: '-', flowNo: '202607011136576077', thirdNo: '-', pending: true },
+  { phone: '16675180064', nick: '彭', code: 'QW8RT3', applyTime: '2026-12-13 10:40:38', points: '7,419', amount: '¥363.52', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '曹佩珊', flowNo: '202605201040377587', thirdNo: '13100060408160158058416206052…', pending: false }
+])
+
+const audit = reactive<{ open: boolean; ok: boolean; rowIndex: number; comment: string; tip: string }>({
+  open: false, ok: true, rowIndex: -1, comment: '', tip: ''
+})
+const auditTextarea = ref<HTMLTextAreaElement | null>(null)
+const auditView = computed(() => {
+  const r = audit.rowIndex >= 0 ? cashRows[audit.rowIndex] : undefined
+  if (!r) return null
+  const ok = audit.ok
+  return {
+    title: ok ? '提现审核 · 同意' : '提现审核 · 拒绝',
+    label: ok ? '审核意见（选填）' : '拒绝原因（必填）',
+    placeholder: ok ? '如：资料核对无误，同意打款' : '请填写拒绝原因，将展示给推荐人',
+    btnText: ok ? '确认同意' : '确认拒绝',
+    btnClass: ok ? 'btn-primary' : 'btn-danger',
+    info: [
+      { label: '推荐人', value: r.phone + ' · ' + r.nick, plain: false },
+      { label: '申请时间', value: r.applyTime, plain: false },
+      { label: '提现积分', value: r.points, plain: false },
+      { label: '折算金额', value: r.amount, plain: false },
+      { label: '提现渠道', value: r.channel, plain: false },
+      { label: '提现流水号', value: r.flowNo, plain: true }
+    ]
+  }
+})
+function auditAgent(ok: boolean, rowIndex: number): void {
+  audit.ok = ok
+  audit.rowIndex = rowIndex
+  audit.comment = ''
+  audit.tip = ''
+  audit.open = true
+  void nextTick(() => { auditTextarea.value?.focus() })
+}
+function closeAudit(): void { audit.open = false }
+function confirmAudit(): void {
+  const c = audit.comment.trim()
+  if (!audit.ok && !c) {
+    audit.tip = '拒绝提现需填写拒绝原因'
+    auditTextarea.value?.focus()
+    return
+  }
+  const row = cashRows[audit.rowIndex]
+  if (row) {
+    if (audit.ok) {
+      row.auditStatus = '同意'
+      row.auditTone = 'stt-ok'
+      row.auditNote = c || '同意'
+    } else {
+      row.cashStatus = '已驳回'
+      row.cashTone = 'stt-fail'
+      row.auditStatus = '已拒绝'
+      row.auditTone = 'stt-fail'
+      row.auditNote = c
+    }
+    row.auditor = '郑桂锋'
+    row.pending = false
+  }
+  const approved = audit.ok
+  closeAudit()
+  showToast(approved ? '已同意提现申请，进入打款流程' : '已拒绝提现申请，积分退回推荐人可提现余额')
+}
+</script>

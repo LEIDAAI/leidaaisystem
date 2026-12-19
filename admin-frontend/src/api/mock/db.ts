@@ -246,6 +246,9 @@ const PERMISSIONS: MockPermission[] = [
 PERMISSIONS.push({ id: 37, code: 'order:price', name: '订单改价', module: 'order', type: 2, sort: 34 })
 // 运营赠送为特批权限，不随已有 order:create 自动授予。
 PERMISSIONS.push({ id: 38, code: 'order:gift', name: '运营特批赠送', module: 'order', type: 2, sort: 35 })
+// v56 新增：功能埋点查看、代理模式查看（从演示稿同步的两个页面，授予 OPS 运营角色）
+PERMISSIONS.push({ id: 41, code: 'track:view', name: '功能埋点查看', module: 'track', type: 1, sort: 86 })
+PERMISSIONS.push({ id: 42, code: 'agent:view', name: '代理模式查看', module: 'agent', type: 1, sort: 87 })
 const ALL_PERM_IDS = PERMISSIONS.map((p) => p.id)
 /** v4 新增权限点 id（运营角色增量授予） */
 export const V4_PERMISSION_IDS = [27, 28]
@@ -269,7 +272,7 @@ const ROLES: MockRole[] = [
     name: '运营',
     remark: '套餐/用户/订单',
     status: 1,
-    permissionIds: [1, 5, 7, 8, 10, 11, 19, 34, 37, 39, 40],
+    permissionIds: [1, 5, 7, 8, 10, 11, 19, 34, 37, 39, 40, 41, 42],
     createdAt: daysAgo(280)
   },
   // v5：模型管理仅超管/运营持有；客服与只读均不授予（无模型菜单，见下方无条件回收）
@@ -738,6 +741,10 @@ if (storedVersion > 0 && storedVersion < 33) {
   // v33：增加独立微信昵称编辑权限，仅授予运营；旧浏览器存量角色同步迁移。
   db.roles.filter(r => r.code === 'OPS').forEach(r => { r.permissionIds = [...new Set([...r.permissionIds, 40])] })
 }
+if (storedVersion > 0 && storedVersion < 35) {
+  // v56：从演示稿同步「功能埋点」「代理模式」两个页面，新增 track:view / agent:view 权限点，授予运营角色
+  db.roles.filter(r => r.code === 'OPS').forEach(r => { r.permissionIds = [...new Set([...r.permissionIds, 41, 42])] })
+}
 if (storedVersion > 0 && storedVersion < 34) {
   // v55：双平台注册比对回填。存量库用户没有 dldRegisteredAt 字段（从旧 schema 恢复后为 undefined），
   // 按与新种子完全相同的确定性公式回填，保证空库与存量库演示一致。幂等：已有值的用户不覆盖。
@@ -1159,7 +1166,7 @@ export function persistMockDB(): void {
     localStorage.setItem(
       DB_KEY,
       JSON.stringify({
-        version: 34,
+        version: 35,
         data: {
           ...data,
           auditLogs: Array.isArray(auditLogs) ? [...auditLogs].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id).slice(0, PERSIST_AUDIT_LIMIT) : [],
