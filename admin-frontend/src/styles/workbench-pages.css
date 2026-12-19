@@ -306,3 +306,49 @@
 .wb-page .file-link.is-failed .file-ext{background:#EEF1F0;color:#8A9794}
 .wb-page .file-dl{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#EAF3F1;color:var(--green);font-size:10px;font-weight:700;margin-left:6px;flex:none}
 .wb-page .file-link:hover .file-dl{background:var(--green);color:#fff}
+
+/* 代理模式：四个子页签（主名单 / 邀请注册 / 邀请下单 / 邀请提现）筛选栏网格布局 + 表格字号放大 */
+.wb-page.wb-agent .filter-bar.ag-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px;align-items:end;padding:16px 18px}
+.wb-page.wb-agent .filter-bar.ag-filter .f-item{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.wb-page.wb-agent .filter-bar.ag-filter .f-item>label{font-size:12px;font-weight:600;color:#4E5C5A;line-height:1.2}
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl{display:flex;align-items:center;gap:6px;min-width:0}
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl input,
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl select{flex:1;min-width:0;width:100%;height:34px;padding:6px 10px;font-size:13px;border-radius:7px}
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl select{cursor:pointer}
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl input:focus,
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(14,94,82,.1)}
+.wb-page.wb-agent .filter-bar.ag-filter .f-sep{flex:none;color:var(--muted);font-size:12px}
+.wb-page.wb-agent .filter-bar.ag-filter .f-actions{grid-column:1/-1;justify-content:flex-end;gap:10px;border-top:1px dashed var(--border);padding-top:12px;margin-left:0}
+.wb-page.wb-agent .filter-bar.ag-filter .f-actions .btn{height:34px;padding:0 16px;font-size:13px;border-radius:7px}
+@media (max-width:1360px){.wb-page.wb-agent .filter-bar.ag-filter{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1080px){.wb-page.wb-agent .filter-bar.ag-filter{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wb-page.wb-agent table.dense{font-size:13px}
+.wb-page.wb-agent table.dense thead th{padding:10px 10px;font-size:12px}
+.wb-page.wb-agent table.dense tbody td{padding:11px 10px}
+.wb-page.wb-agent table.dense .ctime{font-size:12px}
+.wb-page.wb-agent table.dense .code-tag{font-size:12px;padding:2px 7px}
+.wb-page.wb-agent table.dense .op-btn{font-size:13px}
+.wb-page.wb-agent table.dense .type-note{max-width:220px;font-size:12px;color:var(--muted);white-space:normal;line-height:1.55}
+
+/* 代理模式：四个子页签（主名单 / 邀请注册 / 邀请下单 / 邀请提现）筛选栏网格布局 + 表格字号放大 */
+.wb-page.wb-agent .filter-bar.ag-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px;align-items:end;padding:16px 18px}
+.wb-page.wb-agent .filter-bar.ag-filter .f-item{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.wb-page.wb-agent .filter-bar.ag-filter .f-item>label{font-size:12px;font-weight:600;color:#4E5C5A;line-height:1.2}
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl{display:flex;align-items:center;gap:6px;min-width:0}
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl input,
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl select{flex:1;min-width:0;width:100%;height:34px;padding:6px 10px;font-size:13px;border-radius:7px}
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl select{cursor:pointer}
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl input:focus,
+.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(14,94,82,.1)}
+.wb-page.wb-agent .filter-bar.ag-filter .f-sep{flex:none;color:var(--muted);font-size:12px}
+.wb-page.wb-agent .filter-bar.ag-filter .f-actions{grid-column:1/-1;justify-content:flex-end;gap:10px;border-top:1px dashed var(--border);padding-top:12px;margin-left:0}
+.wb-page.wb-agent .filter-bar.ag-filter .f-actions .btn{height:34px;padding:0 16px;font-size:13px;border-radius:7px}
+@media (max-width:1360px){.wb-page.wb-agent .filter-bar.ag-filter{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1080px){.wb-page.wb-agent .filter-bar.ag-filter{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wb-page.wb-agent table.dense{font-size:13px}
+.wb-page.wb-agent table.dense thead th{padding:10px 10px;font-size:12px}
+.wb-page.wb-agent table.dense tbody td{padding:11px 10px}
+.wb-page.wb-agent table.dense .ctime{font-size:12px}
+.wb-page.wb-agent table.dense .code-tag{font-size:12px;padding:2px 7px}
+.wb-page.wb-agent table.dense .op-btn{font-size:13px}
+.wb-page.wb-agent table.dense .type-note{max-width:220px;font-size:12px;color:var(--muted);white-space:normal;line-height:1.55}
