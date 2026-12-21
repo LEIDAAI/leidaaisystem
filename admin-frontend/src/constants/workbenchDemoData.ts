@@ -8,6 +8,10 @@ export interface DemoReport {
 }
 export interface DemoRecord {
   t: string; u: string; e: string; pg: string; src: string; q: string
+  /** 前台会话 ID（正式版由埋点上报携带；交互类事件为空串表示无对话可跳转） */
+  convId?: string
+  /** 本次对话里用户发起消息的定位 ID（用于前台深链跳转后滚动定位到该条消息） */
+  msgId?: string
   /** 分析过程：["用户", 文本] 或 ["分析", 文本] */
   flow: string[][]
   /** 积分明细行：类型/模型、工具、输入Token、倍数、分摊积分、成本、折算金额 */
@@ -95,6 +99,8 @@ export const demoRecords: DemoRecord[] = [
   "pg": "",
   "src": "技能「达人带货分析」→ 弹窗选定 TikTok专家",
   "q": "查一下TikTok美区达人 @tabitha 把这个账号的带货数据",
+  "convId": "conv-20261218-1021-tiktok",
+  "msgId": "msg-20261218-1021-u1",
   "flow": [
    [
     "用户",
@@ -185,6 +191,8 @@ export const demoRecords: DemoRecord[] = [
   "pg": "",
   "src": "会话内报告页导出按钮",
   "q": "找TEMU宠物用品类目近30天销量上升的品，出个报告",
+  "convId": "conv-20261218-1002-temu",
+  "msgId": "msg-20261218-1002-u1",
   "flow": [
    [
     "用户",
@@ -269,6 +277,8 @@ export const demoRecords: DemoRecord[] = [
   "pg": "",
   "src": "专家卡片选中 → 直接输入发送",
   "q": "找30天宠物猫狗类目销量500-5000、近30天上架的品",
+  "convId": "conv-20261218-0958-amazon",
+  "msgId": "msg-20261218-0958-u1",
   "flow": [
    [
     "用户",
@@ -361,6 +371,8 @@ export const demoRecords: DemoRecord[] = [
   "pg": "",
   "src": "会话产出",
   "q": "给我找一些高度可调节的书桌，但不能是图片所示的，这个质量太差了",
+  "convId": "conv-20261218-0912-amazon",
+  "msgId": "msg-20261218-0912-u1",
   "flow": [
    [
     "用户",
@@ -445,6 +457,8 @@ export const demoRecords: DemoRecord[] = [
   "pg": "",
   "src": "会话内报告页导出按钮",
   "q": "美区TikTok直播家居选品，找近7天上升趋势的品",
+  "convId": "conv-20261218-0855-tiktok",
+  "msgId": "msg-20261218-0855-u1",
   "flow": [
    [
     "用户",
@@ -529,6 +543,8 @@ export const demoRecords: DemoRecord[] = [
   "pg": "",
   "src": "技能「供应商分析」→ 弹窗选定 1688专家",
   "q": "我是LOTMI跨境买家帮我在1688上找高客单价利润高差异性，免EAC认证轻小件货品",
+  "convId": "conv-20261217-1840-1688",
+  "msgId": "msg-20261217-1840-u1",
   "flow": [
    [
     "用户",
@@ -602,6 +618,8 @@ export const demoRecords: DemoRecord[] = [
   "pg": "",
   "src": "会话内报告页下载按钮",
   "q": "OZON俄区宠物用品店铺快速体检，出个报告",
+  "convId": "conv-20261217-1722-ozon",
+  "msgId": "msg-20261217-1722-u1",
   "flow": [
    [
     "用户",

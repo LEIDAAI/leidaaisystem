@@ -226,7 +226,10 @@
           <div class="d-flow">
             <div class="d-flow-inner">
               <template v-for="(st, si) in drawerView.flowItems" :key="si">
-                <div v-if="st.user" class="fd-user">{{ st.text }}</div>
+                <div v-if="st.user" class="fd-user-row">
+                  <div class="fd-user">{{ st.text }}</div>
+                  <button v-if="drawerView.canJump && si === 0" class="dialog-jump-btn" title="新标签页打开前台该用户这次对话，并定位到这条消息" @click="jumpToDialogMessage">对话跳转 ↗</button>
+                </div>
                 <div v-else class="fd-step"><span class="fd-no">✓</span><div class="fd-body"><b>分析：</b>{{ st.text }}</div></div>
               </template>
               <div v-if="drawerView.aiLines.length" class="fd-result">
@@ -450,14 +453,10 @@ const exportRows: ExportRow[] = [
 ]
 const FRONTEND_CHAT_URL = 'https://www.youweiai.net/agent/draft'
 
-/** 行尾「对话明细」：正式版新标签页打开前台对应会话的对话明细；演示环境以提示说明正式版行为（与抽屉「到前台查看完整会话」一致） */
+/** 行尾「对话明细」：新标签页打开前台对应会话的对话明细并定位到导出该文件的对话 */
 function openExportChat(r: ExportRow): void {
-  ElMessage({
-    type: 'info',
-    message: `正式版行为：新标签页打开前台对话明细 ${FRONTEND_CHAT_URL}?conversationId=${r.convId}，并定位到导出该文件的对话（演示环境不真实跳转）`,
-    duration: 8000,
-    showClose: true
-  })
+  window.open(`${FRONTEND_CHAT_URL}?conversationId=${r.convId}`, '_blank')
+  showToast(`已在新标签页打开前台对话明细 ${r.convId}，并定位到导出该文件的对话`)
 }
 
 const EXPORT_COLS: Array<{ header: string; width: number; kind?: 'text' | 'integer' | 'money' }> = [
@@ -552,8 +551,14 @@ function openDrawer(i: number): void {
 }
 function closeDrawer(): void { drawerOpen.value = false }
 function goFrontend(): void {
+  const { convId } = drawerView.value
   closeDrawer()
-  ElMessage.info('正式版行为：新标签页打开前台会话深链 https://www.youweiai.net/agent/draft?conversationId=<该会话ID>，并定位到用户发起这次对话的消息（演示环境不真实跳转）')
+  if (convId) {
+    window.open(`${FRONTEND_CHAT_URL}?conversationId=${convId}`, '_blank')
+    showToast('已在新标签页打开前台完整会话')
+  } else {
+    ElMessage.info('正式版行为：新标签页打开前台会话深链 https://www.youweiai.net/agent/draft?conversationId=<该会话ID>（该事件无对话内容，无会话可跳转）')
+  }
 }
 
 /** 抽屉视图模型：模板只读平铺后的字段，避免空值判断散落在模板里 */
@@ -568,6 +573,10 @@ const drawerView = computed(() => {
     flowItems: d.flow.map((st) => ({ user: st[0] === '用户', text: st[1] || '' })),
     aiLines: d.ai,
     eventText: d.q,
+    /** 有前台会话 ID 才显示「对话跳转」按钮（交互类事件无对话不可跳） */
+    canJump: !!d.convId,
+    convId: d.convId || '',
+    msgId: d.msgId || '',
     timingItems: d.timing
       ? [
           { label: '分析开始', value: d.timing.start.slice(11) },
@@ -585,6 +594,17 @@ const drawerView = computed(() => {
     chainItems: d.chain.map((l) => ({ ok: /使用量|成功|生成/.test(l), text: l }))
   }
 })
+
+/**
+ * 「对话跳转」：新标签页打开前台该用户这次对话的深链，并通过 msgId 定位到用户发起这次对话的那条消息。
+ * 深链格式（与前台约定）：/agent/draft?conversationId=<会话ID>&msgId=<消息ID>，前台打开后滚动到该消息并高亮。
+ */
+function jumpToDialogMessage(): void {
+  const { convId, msgId } = drawerView.value
+  if (!convId) return
+  window.open(`${FRONTEND_CHAT_URL}?conversationId=${convId}&msgId=${msgId}`, '_blank')
+  showToast(`已在新标签页打开前台对话 ${convId}，并定位到用户发起这次对话的消息`)
+}
 const drawerReport = computed<DemoReport | null>(() => activeRecord.value.report)
 
 /* ---------- 报告预览弹窗 ---------- */

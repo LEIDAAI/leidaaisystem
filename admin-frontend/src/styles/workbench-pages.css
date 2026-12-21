@@ -163,6 +163,11 @@
 .wb-page .d-flow{border:1px solid var(--border);border-radius:8px;max-height:300px;overflow-y:auto;background:#FAFCFB}
 .wb-page .d-flow-inner{padding:12px 14px}
 .wb-page .d-flow .fd-user{background:var(--green-light);border-radius:8px;padding:9px 12px;font-size:12px;line-height:1.7;margin-bottom:10px}
+/* 功能埋点 · 对话内容追溯抽屉：用户消息气泡右侧「对话跳转」按钮（新标签页打开前台该会话并定位到这条消息） */
+.wb-page .d-flow .fd-user-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px}
+.wb-page .d-flow .fd-user-row .fd-user{flex:1;margin-bottom:0}
+.wb-page .dialog-jump-btn{flex:none;margin-top:2px;font-size:11px;font-weight:600;color:var(--green);background:#fff;border:1px solid var(--green);border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.wb-page .dialog-jump-btn:hover{background:var(--green);color:#fff}
 .wb-page .d-flow .fd-step{display:flex;gap:8px;margin-bottom:8px}
 .wb-page .d-flow .fd-step .fd-no{flex-shrink:0;width:16px;height:16px;border-radius:50%;background:var(--green);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;margin-top:2px}
 .wb-page .d-flow .fd-step .fd-body{flex:1;font-size:12px;line-height:1.7;color:var(--text)}
