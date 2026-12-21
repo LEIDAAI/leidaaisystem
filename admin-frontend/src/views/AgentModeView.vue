@@ -213,7 +213,32 @@
             </div>
             <div class="ag-list-head">
               <span class="ag-list-title">已选套餐 · 赠送配置列表</span>
-              <span class="ag-list-sub">按所选套餐（月付 / 年付）分别生效，留空按 0 处理</span>
+              <span class="ag-list-tools">
+                <span class="ag-list-sub">按所选套餐（月付 / 年付）分别生效，留空按 0 处理</span>
+                <button v-if="agModal.memberRows.length" class="ag-bulk-trigger" :class="{ on: isBulkOpen('member') }" @click="toggleBulk('member')">
+                  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M2 4h6.5M12 4h2M2 8h2M7.5 8h6.5M2 12h4.5M9 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="10.2" cy="4" r="1.7" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="5.7" cy="8" r="1.7" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="7.2" cy="12" r="1.7" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+                  批量设置
+                </button>
+              </span>
+            </div>
+            <!-- 批量设置（套餐）：把同一组赠送值一键写入全部已选套餐（月付 / 年付），留空的项保持原值不变 -->
+            <div v-if="isBulkOpen('member') && agModal.memberRows.length" class="ag-bulk-panel">
+              <div class="ag-bulk-head">
+                <span class="ag-bulk-title">批量设置<em>填写后一键应用到全部已选套餐，留空的项保持原值不变</em></span>
+                <button class="ag-bulk-close" @click="closeBulk">收起</button>
+              </div>
+              <div class="ag-bulk-fields">
+                <label class="ag-bulk-f"><span>注册时长（天）</span><input v-model="bulk.regDays" inputmode="numeric" placeholder="如 7"></label>
+                <label class="ag-bulk-f"><span>注册积分</span><input v-model="bulk.regPoints" inputmode="numeric" placeholder="如 200"></label>
+                <label class="ag-bulk-f"><span>购买时长（天）</span><input v-model="bulk.buyDays" inputmode="numeric" placeholder="如 30"></label>
+                <label class="ag-bulk-f"><span>购买积分</span><input v-model="bulk.buyPoints" inputmode="numeric" placeholder="如 1000"></label>
+              </div>
+              <div class="ag-bulk-foot">
+                <span class="ag-bulk-hint">将应用到当前已选的 <b>{{ agModal.memberRows.length }}</b> 项（含月付 / 年付），应用后仍可逐行微调</span>
+                <button class="ag-bulk-link" @click="fillBulkFromFirst('member')">取首行值</button>
+                <button class="ag-bulk-link" @click="clearBulk">清空</button>
+                <button class="ag-bulk-apply" @click="applyBulk('member')">应用到全部 {{ agModal.memberRows.length }} 项</button>
+              </div>
             </div>
             <div v-if="agModal.memberRows.length" class="ag-gift-list">
               <div class="ag-gift-head ag-gift-grid-member">
@@ -250,7 +275,30 @@
             </div>
             <div class="ag-list-head">
               <span class="ag-list-title">已选加油包 · 赠送配置列表</span>
-              <span class="ag-list-sub">按所选加油包分别生效，留空按 0 处理</span>
+              <span class="ag-list-tools">
+                <span class="ag-list-sub">按所选加油包分别生效，留空按 0 处理</span>
+                <button v-if="agModal.creditRows.length" class="ag-bulk-trigger" :class="{ on: isBulkOpen('credit') }" @click="toggleBulk('credit')">
+                  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M2 4h6.5M12 4h2M2 8h2M7.5 8h6.5M2 12h4.5M9 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="10.2" cy="4" r="1.7" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="5.7" cy="8" r="1.7" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="7.2" cy="12" r="1.7" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+                  批量设置
+                </button>
+              </span>
+            </div>
+            <!-- 批量设置（加油包）：把同一组赠送值一键写入全部已选加油包，留空的项保持原值不变 -->
+            <div v-if="isBulkOpen('credit') && agModal.creditRows.length" class="ag-bulk-panel">
+              <div class="ag-bulk-head">
+                <span class="ag-bulk-title">批量设置<em>填写后一键应用到全部已选加油包，留空的项保持原值不变</em></span>
+                <button class="ag-bulk-close" @click="closeBulk">收起</button>
+              </div>
+              <div class="ag-bulk-fields ag-bulk-fields-credit">
+                <label class="ag-bulk-f"><span>注册赠送积分</span><input v-model="bulk.regPoints" inputmode="numeric" placeholder="如 100"></label>
+                <label class="ag-bulk-f"><span>购买赠送积分</span><input v-model="bulk.buyPoints" inputmode="numeric" placeholder="如 500"></label>
+              </div>
+              <div class="ag-bulk-foot">
+                <span class="ag-bulk-hint">将应用到当前已选的 <b>{{ agModal.creditRows.length }}</b> 项，应用后仍可逐行微调</span>
+                <button class="ag-bulk-link" @click="fillBulkFromFirst('credit')">取首行值</button>
+                <button class="ag-bulk-link" @click="clearBulk">清空</button>
+                <button class="ag-bulk-apply" @click="applyBulk('credit')">应用到全部 {{ agModal.creditRows.length }} 项</button>
+              </div>
             </div>
             <div v-if="agModal.creditRows.length" class="ag-gift-list">
               <div class="ag-gift-head ag-gift-grid-credit">
@@ -398,7 +446,7 @@ function isCreditPicked(id: string): boolean { return agModal.creditRows.some(r 
 function toggleMemberPlan(planId: string, cycle: Cycle): void {
   const key = memberKey(planId, cycle)
   const i = agModal.memberRows.findIndex(r => r.key === key)
-  if (i >= 0) { agModal.memberRows.splice(i, 1); return }
+  if (i >= 0) { agModal.memberRows.splice(i, 1); closeBulkIfEmpty(); return }
   if (!planDefs.some(p => p.id === planId)) return
   agModal.memberRows.push(defaultMemberRow(planId, cycle))
   const order = (r: MemberGiftRow): number => planDefs.findIndex(p => p.id === r.planId) * 2 + (r.cycle === 'MONTHLY' ? 0 : 1)
@@ -407,11 +455,12 @@ function toggleMemberPlan(planId: string, cycle: Cycle): void {
 function removeMemberRow(key: string): void {
   const i = agModal.memberRows.findIndex(r => r.key === key)
   if (i >= 0) agModal.memberRows.splice(i, 1)
+  closeBulkIfEmpty()
 }
 /** 多选积分加油包：勾选即追加一行赠送配置，取消勾选即从列表移除（保持加油包展示顺序） */
 function toggleCreditPack(id: string): void {
   const i = agModal.creditRows.findIndex(r => r.packId === id)
-  if (i >= 0) { agModal.creditRows.splice(i, 1); return }
+  if (i >= 0) { agModal.creditRows.splice(i, 1); closeBulkIfEmpty(); return }
   if (!creditPackOpts.some(p => p.id === id)) return
   agModal.creditRows.push(defaultCreditRow(id))
   agModal.creditRows.sort((a, b) => creditPackOpts.findIndex(p => p.id === a.packId) - creditPackOpts.findIndex(p => p.id === b.packId))
@@ -419,11 +468,79 @@ function toggleCreditPack(id: string): void {
 function removeCreditRow(id: string): void {
   const i = agModal.creditRows.findIndex(r => r.packId === id)
   if (i >= 0) agModal.creditRows.splice(i, 1)
+  closeBulkIfEmpty()
+}
+
+/* ---------- 批量设置：把同一组赠送值一键写入当前已选的全部行（留空的项保持原值不变） ---------- */
+type BulkTab = 'member' | 'credit'
+const bulk = reactive<{ open: boolean; tab: BulkTab; regDays: string; regPoints: string; buyDays: string; buyPoints: string }>({
+  open: false, tab: 'member', regDays: '', regPoints: '', buyDays: '', buyPoints: ''
+})
+function isBulkOpen(tab: BulkTab): boolean { return bulk.open && bulk.tab === tab }
+function resetBulkFields(): void { bulk.regDays = ''; bulk.regPoints = ''; bulk.buyDays = ''; bulk.buyPoints = '' }
+function toggleBulk(tab: BulkTab): void {
+  if (bulk.open && bulk.tab === tab) { closeBulk(); return }
+  bulk.tab = tab
+  bulk.open = true
+  resetBulkFields()
+}
+function closeBulk(): void { bulk.open = false; resetBulkFields() }
+function clearBulk(): void { resetBulkFields() }
+/** 当前页签已选行为空时自动收起批量设置面板 */
+function closeBulkIfEmpty(): void {
+  if (!bulk.open) return
+  if ((bulk.tab === 'member' && !agModal.memberRows.length) || (bulk.tab === 'credit' && !agModal.creditRows.length)) closeBulk()
+}
+/** 取首行值：把第一行的当前配置填入批量输入框（不自动应用，便于在首行基础上微调后统一） */
+function fillBulkFromFirst(tab: BulkTab): void {
+  if (tab === 'member') {
+    const f = agModal.memberRows[0]
+    if (!f) return
+    bulk.regDays = f.regDays; bulk.regPoints = f.regPoints; bulk.buyDays = f.buyDays; bulk.buyPoints = f.buyPoints
+  } else {
+    const f = agModal.creditRows[0]
+    if (!f) return
+    bulk.regPoints = f.regPoints; bulk.buyPoints = f.buyPoints
+  }
+}
+/** 应用到全部：只写入已填写的项，留空的项保持各行原值 */
+function applyBulk(tab: BulkTab): void {
+  const rd = bulk.regDays.trim(); const rp = bulk.regPoints.trim(); const bd = bulk.buyDays.trim(); const bp = bulk.buyPoints.trim()
+  if (tab === 'member') {
+    const n = agModal.memberRows.length
+    if (!n) return
+    const parts: string[] = []
+    if (rd) parts.push(`注册时长 ${rd} 天`)
+    if (rp) parts.push(`注册积分 ${rp}`)
+    if (bd) parts.push(`购买时长 ${bd} 天`)
+    if (bp) parts.push(`购买积分 ${bp}`)
+    if (!parts.length) { ElMessage.warning('请至少填写一项要批量设置的内容'); return }
+    agModal.memberRows.forEach(r => {
+      if (rd) r.regDays = rd
+      if (rp) r.regPoints = rp
+      if (bd) r.buyDays = bd
+      if (bp) r.buyPoints = bp
+    })
+    ElMessage.success(`已批量设置全部 ${n} 项（含月付 / 年付）：${parts.join('、')}`)
+    return
+  }
+  const n = agModal.creditRows.length
+  if (!n) return
+  const parts: string[] = []
+  if (rp) parts.push(`注册赠送积分 ${rp}`)
+  if (bp) parts.push(`购买赠送积分 ${bp}`)
+  if (!parts.length) { ElMessage.warning('请至少填写一项要批量设置的内容'); return }
+  agModal.creditRows.forEach(r => {
+    if (rp) r.regPoints = rp
+    if (bp) r.buyPoints = bp
+  })
+  ElMessage.success(`已批量设置全部 ${n} 项：${parts.join('、')}`)
 }
 
 function openAgModal(edit = false): void {
   agModal.edit = edit
   agModal.tab = 'member'
+  closeBulk()
   // 编辑：回显多选套餐（同一套餐月付 / 年付各一行、分别配置不同赠送）与加油包；创建：默认带出标准版·月付，加油包为空（展示空态）
   agModal.memberRows = edit
     ? [
@@ -440,7 +557,7 @@ function openAgModal(edit = false): void {
     : []
   agModal.open = true
 }
-function closeAgModal(): void { agModal.open = false }
+function closeAgModal(): void { agModal.open = false; closeBulk() }
 function saveAgModal(): void {
   const m = agModal.memberRows.length
   const c = agModal.creditRows.length

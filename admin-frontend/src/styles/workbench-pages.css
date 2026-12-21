@@ -400,3 +400,31 @@
 .wb-page .ag-cyc-tag{display:inline-block;font-style:normal;font-weight:700;font-size:10px;line-height:1;padding:2px 5px;border-radius:4px;margin-left:5px;vertical-align:1px}
 .wb-page .ag-cyc-tag.month{background:#E3F0EC;color:#1F6B5C}
 .wb-page .ag-cyc-tag.year{background:#FBF3E4;color:#B07A1E}
+
+/* 代理模式 · 弹窗赠送配置列表：批量设置（列表头右侧按钮 + 内联批量设置面板） */
+.wb-page .ag-list-tools{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.wb-page .ag-bulk-trigger{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border:1px solid #BFD9D3;border-radius:6px;background:#F3FAF8;color:var(--green-deep);font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;flex:none;transition:border-color .15s,background .15s,color .15s}
+.wb-page .ag-bulk-trigger:hover{border-color:var(--green);background:#EAF5F1}
+.wb-page .ag-bulk-trigger.on{border-color:var(--green);background:var(--green);color:#fff}
+.wb-page .ag-bulk-trigger svg{flex:none}
+.wb-page .ag-bulk-panel{border:1px solid #BFD9D3;border-radius:8px;background:#F6FBF9;padding:10px 12px;margin-bottom:8px}
+.wb-page .ag-bulk-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.wb-page .ag-bulk-title{font-size:12px;font-weight:700;color:var(--green-deep)}
+.wb-page .ag-bulk-title em{font-style:normal;font-weight:400;font-size:11px;color:var(--muted);margin-left:8px}
+.wb-page .ag-bulk-close{border:none;background:none;padding:0;cursor:pointer;font-size:11.5px;color:var(--muted);font-family:inherit;text-decoration:underline;flex:none}
+.wb-page .ag-bulk-close:hover{color:var(--text)}
+.wb-page .ag-bulk-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wb-page .ag-bulk-fields-credit{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wb-page .ag-bulk-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.wb-page .ag-bulk-f span{font-size:11px;font-weight:600;color:#5B6B68;line-height:1.2;white-space:nowrap}
+.wb-page .ag-bulk-f input{width:100%;min-width:0;height:30px;border:1px solid #C6DBD6;border-radius:6px;padding:4px 8px;font-size:12px;font-family:inherit;text-align:center;color:var(--text);background:#fff;transition:border-color .15s,box-shadow .15s}
+.wb-page .ag-bulk-f input::placeholder{color:#A9B6B3}
+.wb-page .ag-bulk-f input:hover{border-color:#9CC9BF}
+.wb-page .ag-bulk-f input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(14,94,82,.1)}
+.wb-page .ag-bulk-foot{display:flex;align-items:center;gap:6px;margin-top:9px}
+.wb-page .ag-bulk-hint{flex:1;min-width:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-page .ag-bulk-hint b{color:var(--green-deep)}
+.wb-page .ag-bulk-link{border:none;background:none;padding:2px 4px;cursor:pointer;font-size:11.5px;color:#3C6B62;font-family:inherit;white-space:nowrap;flex:none}
+.wb-page .ag-bulk-link:hover{color:var(--green-deep);text-decoration:underline}
+.wb-page .ag-bulk-apply{height:28px;padding:0 12px;border:none;border-radius:6px;background:var(--green);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;flex:none;transition:background .15s}
+.wb-page .ag-bulk-apply:hover{background:var(--green-deep)}
