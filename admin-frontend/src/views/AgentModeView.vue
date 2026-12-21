@@ -182,38 +182,56 @@
             <button class="ag-rtab" :class="{ active: agModal.tab === 'credit' }" @click="agModal.tab = 'credit'">积分加油包<span class="ag-rtab-cnt">{{ agModal.creditRows.length }}</span></button>
           </div>
 
-          <!-- 套餐（会员）：多选套餐 + 已选套餐赠送配置列表 -->
+          <!-- 套餐（会员）：按套餐区分月付 / 年付，可多选 + 已选套餐赠送配置列表 -->
           <div v-show="agModal.tab === 'member'" class="ag-gift-pane">
             <div class="ag-pkg-head">
-              <span class="ag-pkg-title">选择套餐<em>可多选当前套餐，勾选后在下方按不同套餐分别配置赠送</em></span>
-              <span class="ag-pkg-cnt">已选 {{ agModal.memberRows.length }} / {{ memberPlanOpts.length }}</span>
+              <span class="ag-pkg-title">选择套餐<em>月付 / 年付分别勾选，可多选，勾选后在下方按不同套餐分别配置赠送</em></span>
+              <span class="ag-pkg-cnt">已选 {{ agModal.memberRows.length }} / {{ memberPlanTotal }}</span>
             </div>
-            <div class="ag-pkg-pick">
-              <label v-for="p in memberPlanOpts" :key="p.id" class="ag-pkg-chip" :class="{ on: isMemberPicked(p.id) }">
-                <input type="checkbox" :checked="isMemberPicked(p.id)" @change="toggleMemberPlan(p.id)">
-                <span class="ag-pkg-tick">✓</span>
-                <span class="ag-pkg-nm">{{ p.name }}<em v-if="p.badge">{{ p.badge }}</em></span>
-                <span class="ag-pkg-spec">{{ p.price }} · {{ p.credits }}</span>
-              </label>
+            <div class="ag-plan-pick">
+              <div v-for="p in planDefs" :key="p.id" class="ag-plan-card" :class="{ 'has-on': planPickCount(p.id) > 0 }">
+                <div class="ag-plan-top">
+                  <span class="ag-plan-nm">{{ p.name }}<em v-if="p.badge">{{ p.badge }}</em></span>
+                  <span class="ag-plan-cred">{{ p.credits }}</span>
+                </div>
+                <div class="ag-plan-cycs">
+                  <label class="ag-cyc-pill" :class="{ on: isMemberPicked(p.id, 'MONTHLY') }">
+                    <input type="checkbox" :checked="isMemberPicked(p.id, 'MONTHLY')" @change="toggleMemberPlan(p.id, 'MONTHLY')">
+                    <span class="ag-pkg-tick">✓</span>
+                    <span class="ag-cyc-nm">月付</span>
+                    <b class="ag-cyc-price">¥{{ p.monthly }}/月</b>
+                  </label>
+                  <label class="ag-cyc-pill" :class="{ on: isMemberPicked(p.id, 'YEARLY') }">
+                    <input type="checkbox" :checked="isMemberPicked(p.id, 'YEARLY')" @change="toggleMemberPlan(p.id, 'YEARLY')">
+                    <span class="ag-pkg-tick">✓</span>
+                    <span class="ag-cyc-nm">年付</span>
+                    <b class="ag-cyc-price">¥{{ fmtMoney(p.yearly) }}/年</b>
+                    <i class="ag-cyc-save">省{{ fmtMoney(p.monthly * 12 - p.yearly) }}</i>
+                  </label>
+                </div>
+              </div>
             </div>
             <div class="ag-list-head">
               <span class="ag-list-title">已选套餐 · 赠送配置列表</span>
-              <span class="ag-list-sub">按所选套餐分别生效，留空按 0 处理</span>
+              <span class="ag-list-sub">按所选套餐（月付 / 年付）分别生效，留空按 0 处理</span>
             </div>
             <div v-if="agModal.memberRows.length" class="ag-gift-list">
               <div class="ag-gift-head ag-gift-grid-member">
-                <span>套餐 / 规格</span><span>注册时长（天）</span><span>注册积分</span><span>购买时长（天）</span><span>购买积分</span><span>操作</span>
+                <span>套餐 / 周期 · 规格</span><span>注册时长（天）</span><span>注册积分</span><span>购买时长（天）</span><span>购买积分</span><span>操作</span>
               </div>
-              <div v-for="r in agModal.memberRows" :key="r.planId" class="ag-gift-row ag-gift-grid-member">
-                <span class="ag-gift-name"><b>{{ planName(r.planId) }}</b><em>{{ planSpec(r.planId) }}</em></span>
+              <div v-for="r in agModal.memberRows" :key="r.key" class="ag-gift-row ag-gift-grid-member">
+                <span class="ag-gift-name">
+                  <b>{{ planName(r.planId) }}<i class="ag-cyc-tag" :class="r.cycle === 'YEARLY' ? 'year' : 'month'">{{ cycleLabel(r.cycle) }}</i></b>
+                  <em>{{ planSpec(r.planId, r.cycle) }}</em>
+                </span>
                 <input v-model="r.regDays" inputmode="numeric" placeholder="如 7">
                 <input v-model="r.regPoints" inputmode="numeric" placeholder="如 200">
                 <input v-model="r.buyDays" inputmode="numeric" placeholder="如 30">
                 <input v-model="r.buyPoints" inputmode="numeric" placeholder="如 1000">
-                <button class="ag-gift-del" @click="removeMemberRow(r.planId)">移除</button>
+                <button class="ag-gift-del" @click="removeMemberRow(r.key)">移除</button>
               </div>
             </div>
-            <div v-else class="ag-gift-empty">尚未选择套餐 —— 请在上方勾选需要配置赠送的套餐，勾选后在列表中按套餐分别填写赠送</div>
+            <div v-else class="ag-gift-empty">尚未选择套餐 —— 请在上方勾选需要配置赠送的套餐（月付 / 年付），勾选后在列表中按套餐分别填写赠送</div>
           </div>
 
           <!-- 积分加油包：多选加油包 + 已选加油包赠送配置列表 -->
@@ -254,7 +272,7 @@
             2. 返佣 / 折扣 / 注册 / 购买赠送至少必选一项填写，才能创建推荐链接；<br>
             3. 推荐码未填写时系统自动生成，生成后需判断是否重复；<br>
             4. 有维AI 为<b>统一积分模式</b>：MCP 与 Agent 共用积分，原店雷达「MCP 点数 / API 点数」双轨配置在此合并为单积分口径；<br>
-            5. 套餐（会员）与积分加油包均支持<b>多选</b>：按所选套餐 / 加油包分别配置注册赠送与购买赠送，被推荐人命中哪个套餐 / 加油包就按对应那一行发放。
+            5. 套餐（会员）区分<b>月付 / 年付</b>，同一套餐的月付与年付可分别勾选、分别配置赠送；被推荐人命中哪个套餐（月付 / 年付）或加油包，就按对应那一行发放。
           </div>
         </div>
         <div class="ag-modal-foot">
@@ -320,13 +338,17 @@ function showToast(msg: string): void {
 onBeforeUnmount(() => { if (toastTimer) clearTimeout(toastTimer) })
 
 /* ---------- 创建 / 编辑代理模式弹窗 ---------- */
-/** 可选套餐（对齐「套餐管理」当前在售常规套餐：标准版 / 高级版 / 旗舰版） */
-interface MemberPlanOpt { id: string; name: string; price: string; credits: string; days: string; badge?: string }
-const memberPlanOpts: MemberPlanOpt[] = [
-  { id: 'plan_2', name: '标准版', price: '¥99', credits: '10,000 积分', days: '30 天' },
-  { id: 'plan_3', name: '高级版', price: '¥299', credits: '30,000 积分', days: '30 天', badge: '最受欢迎' },
-  { id: 'plan_4', name: '旗舰版', price: '¥2,999', credits: '100,000 积分', days: '30 天' }
+/** 计费周期：月付 / 年付（对齐「套餐管理」billingCycles） */
+type Cycle = 'MONTHLY' | 'YEARLY'
+/** 套餐定义（对齐「套餐管理」当前在售三档：标准版 / 高级版 / 旗舰版，月付与年付分别报价；年付优惠价见「省 ¥X」） */
+interface PlanDef { id: string; name: string; credits: string; monthly: number; yearly: number; badge?: string }
+const planDefs: PlanDef[] = [
+  { id: 'plan_2', name: '标准版', credits: '5,600 积分/月', monthly: 99, yearly: 949 },
+  { id: 'plan_3', name: '高级版', credits: '22,000 积分/月', monthly: 299, yearly: 2870, badge: '最受欢迎' },
+  { id: 'plan_4', name: '旗舰版', credits: '52,500 积分/月', monthly: 499, yearly: 4788 }
 ]
+/** 套餐可选项总数 = 3 档 × 月付 / 年付 */
+const memberPlanTotal = planDefs.length * 2
 /** 可选积分加油包（对齐「积分加油包」当前在售：体验包 / 常用包 / 专业包） */
 interface CreditPackOpt { id: string; name: string; price: string; credits: string; badge?: string }
 const creditPackOpts: CreditPackOpt[] = [
@@ -334,8 +356,8 @@ const creditPackOpts: CreditPackOpt[] = [
   { id: 'pack_2', name: '常用包', price: '¥168', credits: '2,000 积分' },
   { id: 'pack_3', name: '专业包', price: '¥600', credits: '8,000 积分', badge: '超值' }
 ]
-/** 已选套餐行：按所选套餐分别配置注册 / 购买赠送 */
-interface MemberGiftRow { planId: string; regDays: string; regPoints: string; buyDays: string; buyPoints: string }
+/** 已选套餐行：同一套餐的月付 / 年付各占一行（key = planId:cycle），分别配置注册 / 购买赠送 */
+interface MemberGiftRow { key: string; planId: string; cycle: Cycle; regDays: string; regPoints: string; buyDays: string; buyPoints: string }
 /** 已选加油包行：按所选加油包分别配置注册 / 购买赠送 */
 interface CreditGiftRow { packId: string; regPoints: string; buyPoints: string }
 
@@ -347,34 +369,43 @@ const agModal = reactive<{
   creditRows: CreditGiftRow[]
 }>({ open: false, edit: false, tab: 'member', memberRows: [], creditRows: [] })
 
-function defaultMemberRow(planId: string): MemberGiftRow {
-  return { planId, regDays: '7', regPoints: '200', buyDays: '30', buyPoints: '1000' }
+function memberKey(planId: string, cycle: Cycle): string { return `${planId}:${cycle}` }
+function fmtMoney(n: number): string { return '¥' + n.toLocaleString('en-US') }
+function cycleLabel(c: Cycle): string { return c === 'MONTHLY' ? '月付' : '年付' }
+function defaultMemberRow(planId: string, cycle: Cycle): MemberGiftRow {
+  return { key: memberKey(planId, cycle), planId, cycle, regDays: '7', regPoints: '200', buyDays: '30', buyPoints: '1000' }
 }
 function defaultCreditRow(packId: string): CreditGiftRow {
   return { packId, regPoints: '100', buyPoints: '500' }
 }
-function planName(id: string): string { return memberPlanOpts.find(p => p.id === id)?.name ?? '' }
-function planSpec(id: string): string {
-  const p = memberPlanOpts.find(x => x.id === id)
-  return p ? `${p.price} · ${p.credits} · ${p.days}` : ''
+function planName(id: string): string { return planDefs.find(p => p.id === id)?.name ?? '' }
+function planSpec(id: string, cycle: Cycle): string {
+  const p = planDefs.find(x => x.id === id)
+  if (!p) return ''
+  return cycle === 'MONTHLY'
+    ? `¥${p.monthly}/月 · ${p.credits} · 30 天`
+    : `¥${p.yearly.toLocaleString('en-US')}/年 · ${p.credits} · 365 天`
 }
 function packName(id: string): string { return creditPackOpts.find(p => p.id === id)?.name ?? '' }
 function packSpec(id: string): string {
   const p = creditPackOpts.find(x => x.id === id)
   return p ? `${p.price} · ${p.credits}` : ''
 }
-function isMemberPicked(id: string): boolean { return agModal.memberRows.some(r => r.planId === id) }
+function isMemberPicked(planId: string, cycle: Cycle): boolean { return agModal.memberRows.some(r => r.key === memberKey(planId, cycle)) }
+function planPickCount(planId: string): number { return agModal.memberRows.filter(r => r.planId === planId).length }
 function isCreditPicked(id: string): boolean { return agModal.creditRows.some(r => r.packId === id) }
-/** 多选套餐：勾选即追加一行赠送配置，取消勾选即从列表移除（保持套餐展示顺序） */
-function toggleMemberPlan(id: string): void {
-  const i = agModal.memberRows.findIndex(r => r.planId === id)
+/** 多选套餐（月付 / 年付分别勾选）：勾选即追加一行赠送配置，取消勾选即从列表移除（按套餐顺序、同套餐月付在前年付在后排序） */
+function toggleMemberPlan(planId: string, cycle: Cycle): void {
+  const key = memberKey(planId, cycle)
+  const i = agModal.memberRows.findIndex(r => r.key === key)
   if (i >= 0) { agModal.memberRows.splice(i, 1); return }
-  if (!memberPlanOpts.some(p => p.id === id)) return
-  agModal.memberRows.push(defaultMemberRow(id))
-  agModal.memberRows.sort((a, b) => memberPlanOpts.findIndex(p => p.id === a.planId) - memberPlanOpts.findIndex(p => p.id === b.planId))
+  if (!planDefs.some(p => p.id === planId)) return
+  agModal.memberRows.push(defaultMemberRow(planId, cycle))
+  const order = (r: MemberGiftRow): number => planDefs.findIndex(p => p.id === r.planId) * 2 + (r.cycle === 'MONTHLY' ? 0 : 1)
+  agModal.memberRows.sort((a, b) => order(a) - order(b))
 }
-function removeMemberRow(id: string): void {
-  const i = agModal.memberRows.findIndex(r => r.planId === id)
+function removeMemberRow(key: string): void {
+  const i = agModal.memberRows.findIndex(r => r.key === key)
   if (i >= 0) agModal.memberRows.splice(i, 1)
 }
 /** 多选积分加油包：勾选即追加一行赠送配置，取消勾选即从列表移除（保持加油包展示顺序） */
@@ -393,14 +424,14 @@ function removeCreditRow(id: string): void {
 function openAgModal(edit = false): void {
   agModal.edit = edit
   agModal.tab = 'member'
-  // 编辑：回显多选套餐 / 加油包（各套餐分别配置不同赠送）；创建：默认带出标准版，加油包为空（展示空态）
+  // 编辑：回显多选套餐（同一套餐月付 / 年付各一行、分别配置不同赠送）与加油包；创建：默认带出标准版·月付，加油包为空（展示空态）
   agModal.memberRows = edit
     ? [
-        { planId: 'plan_2', regDays: '7', regPoints: '200', buyDays: '30', buyPoints: '1000' },
-        { planId: 'plan_3', regDays: '14', regPoints: '500', buyDays: '60', buyPoints: '2000' },
-        { planId: 'plan_4', regDays: '30', regPoints: '1000', buyDays: '90', buyPoints: '5000' }
+        { key: 'plan_2:MONTHLY', planId: 'plan_2', cycle: 'MONTHLY', regDays: '7', regPoints: '200', buyDays: '30', buyPoints: '1000' },
+        { key: 'plan_2:YEARLY', planId: 'plan_2', cycle: 'YEARLY', regDays: '14', regPoints: '500', buyDays: '60', buyPoints: '3000' },
+        { key: 'plan_3:YEARLY', planId: 'plan_3', cycle: 'YEARLY', regDays: '14', regPoints: '500', buyDays: '60', buyPoints: '2000' }
       ]
-    : [defaultMemberRow('plan_2')]
+    : [defaultMemberRow('plan_2', 'MONTHLY')]
   agModal.creditRows = edit
     ? [
         { packId: 'pack_2', regPoints: '100', buyPoints: '500' },
@@ -414,7 +445,7 @@ function saveAgModal(): void {
   const m = agModal.memberRows.length
   const c = agModal.creditRows.length
   closeAgModal()
-  ElMessage.success(`已保存：套餐赠送 ${m} 项、加油包赠送 ${c} 项（按所选套餐 / 加油包分别生效）；推荐码未填写时自动生成并查重；返佣+折扣 ≤ 70% 校验通过`)
+  ElMessage.success(`已保存：套餐赠送 ${m} 项（含月付 / 年付）、加油包赠送 ${c} 项（按所选套餐 / 周期 / 加油包分别生效）；推荐码未填写时自动生成并查重；返佣+折扣 ≤ 70% 校验通过`)
 }
 
 /* ---------- 代理邀请提现（待审核行可同意 / 拒绝） ---------- */
