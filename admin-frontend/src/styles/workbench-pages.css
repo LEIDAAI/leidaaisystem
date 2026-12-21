@@ -330,25 +330,48 @@
 .wb-page.wb-agent table.dense .op-btn{font-size:13px}
 .wb-page.wb-agent table.dense .type-note{max-width:220px;font-size:12px;color:var(--muted);white-space:normal;line-height:1.55}
 
-/* 代理模式：四个子页签（主名单 / 邀请注册 / 邀请下单 / 邀请提现）筛选栏网格布局 + 表格字号放大 */
-.wb-page.wb-agent .filter-bar.ag-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px;align-items:end;padding:16px 18px}
-.wb-page.wb-agent .filter-bar.ag-filter .f-item{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
-.wb-page.wb-agent .filter-bar.ag-filter .f-item>label{font-size:12px;font-weight:600;color:#4E5C5A;line-height:1.2}
-.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl{display:flex;align-items:center;gap:6px;min-width:0}
-.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl input,
-.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl select{flex:1;min-width:0;width:100%;height:34px;padding:6px 10px;font-size:13px;border-radius:7px}
-.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl select{cursor:pointer}
-.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl input:focus,
-.wb-page.wb-agent .filter-bar.ag-filter .f-ctrl select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(14,94,82,.1)}
-.wb-page.wb-agent .filter-bar.ag-filter .f-sep{flex:none;color:var(--muted);font-size:12px}
-.wb-page.wb-agent .filter-bar.ag-filter .f-actions{grid-column:1/-1;justify-content:flex-end;gap:10px;border-top:1px dashed var(--border);padding-top:12px;margin-left:0}
-.wb-page.wb-agent .filter-bar.ag-filter .f-actions .btn{height:34px;padding:0 16px;font-size:13px;border-radius:7px}
-@media (max-width:1360px){.wb-page.wb-agent .filter-bar.ag-filter{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:1080px){.wb-page.wb-agent .filter-bar.ag-filter{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.wb-page.wb-agent table.dense{font-size:13px}
-.wb-page.wb-agent table.dense thead th{padding:10px 10px;font-size:12px}
-.wb-page.wb-agent table.dense tbody td{padding:11px 10px}
-.wb-page.wb-agent table.dense .ctime{font-size:12px}
-.wb-page.wb-agent table.dense .code-tag{font-size:12px;padding:2px 7px}
-.wb-page.wb-agent table.dense .op-btn{font-size:13px}
-.wb-page.wb-agent table.dense .type-note{max-width:220px;font-size:12px;color:var(--muted);white-space:normal;line-height:1.55}
+/* 代理模式 · 创建/编辑弹窗：套餐（会员）/ 积分加油包 多选 + 已选赠送配置列表 */
+.wb-page .ag-modal-box.ag-modal-wide{width:780px}
+.wb-page .ag-rtab .ag-rtab-cnt{display:inline-block;min-width:16px;height:16px;line-height:16px;padding:0 5px;margin-left:5px;border-radius:8px;background:#EEF2F1;color:#5B6B68;font-size:10px;font-weight:700;text-align:center;vertical-align:1px}
+.wb-page .ag-rtab.active .ag-rtab-cnt{background:var(--green);color:#fff}
+.wb-page .ag-gift-pane{padding-top:2px}
+.wb-page .ag-pkg-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.wb-page .ag-pkg-title{font-size:12px;font-weight:700;color:var(--text)}
+.wb-page .ag-pkg-title em{font-style:normal;font-weight:400;font-size:11px;color:var(--muted);margin-left:8px}
+.wb-page .ag-pkg-cnt{font-size:11px;color:var(--muted);white-space:nowrap}
+.wb-page .ag-pkg-pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.wb-page .ag-pkg-chip{position:relative;display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 9px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;user-select:none;transition:border-color .15s,background .15s,box-shadow .15s}
+.wb-page .ag-pkg-chip:hover{border-color:#9CC9BF;background:#FAFDFC}
+.wb-page .ag-pkg-chip input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.wb-page .ag-pkg-tick{width:16px;height:16px;flex:none;border-radius:4px;border:1.5px solid #C3CFCC;background:#fff;color:transparent;font-size:11px;font-weight:700;line-height:1;display:grid;place-items:center;transition:all .15s}
+.wb-page .ag-pkg-chip.on{border-color:var(--green);background:#F1F8F6;box-shadow:0 0 0 2px rgba(14,94,82,.08)}
+.wb-page .ag-pkg-chip.on .ag-pkg-tick{background:var(--green);border-color:var(--green);color:#fff}
+.wb-page .ag-pkg-chip input:focus-visible + .ag-pkg-tick{box-shadow:0 0 0 2px rgba(14,94,82,.25)}
+.wb-page .ag-pkg-nm{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap}
+.wb-page .ag-pkg-chip.on .ag-pkg-nm{color:var(--green-deep)}
+.wb-page .ag-pkg-nm em{font-style:normal;font-size:10px;font-weight:700;line-height:1;padding:2px 5px;border-radius:4px;background:#FBF3E4;color:#B07A1E}
+.wb-page .ag-pkg-spec{font-size:11px;color:var(--muted);white-space:nowrap}
+.wb-page .ag-list-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+.wb-page .ag-list-title{font-size:12px;font-weight:700;color:var(--text)}
+.wb-page .ag-list-title::before{content:"";display:inline-block;width:3px;height:11px;border-radius:2px;background:var(--green);margin-right:6px;vertical-align:-1px}
+.wb-page .ag-list-sub{font-size:11px;color:var(--muted)}
+.wb-page .ag-gift-list{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff}
+.wb-page .ag-gift-head,
+.wb-page .ag-gift-row{display:grid;align-items:center;gap:8px;padding:8px 12px}
+.wb-page .ag-gift-grid-member{grid-template-columns:minmax(150px,1.55fr) repeat(4,minmax(0,1fr)) 48px}
+.wb-page .ag-gift-grid-credit{grid-template-columns:minmax(170px,1.7fr) repeat(2,minmax(0,1fr)) 48px}
+.wb-page .ag-gift-head{background:#F5F9F8;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:#5B6B68;white-space:nowrap}
+.wb-page .ag-gift-head span:not(:first-child){text-align:center}
+.wb-page .ag-gift-row{border-bottom:1px dashed #E6EEEC;font-size:12px;transition:background .15s}
+.wb-page .ag-gift-row:last-child{border-bottom:none}
+.wb-page .ag-gift-row:hover{background:#FAFCFB}
+.wb-page .ag-gift-name{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wb-page .ag-gift-name b{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.3}
+.wb-page .ag-gift-name em{font-style:normal;font-size:11px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-page .ag-gift-row input{width:100%;min-width:0;height:30px;border:1px solid var(--border);border-radius:6px;padding:4px 6px;font-size:12px;font-family:inherit;text-align:center;color:var(--text);background:#fff;transition:border-color .15s,box-shadow .15s}
+.wb-page .ag-gift-row input::placeholder{color:#A9B6B3}
+.wb-page .ag-gift-row input:hover{border-color:#B9D3CD}
+.wb-page .ag-gift-row input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(14,94,82,.1)}
+.wb-page .ag-gift-del{justify-self:center;border:none;background:none;padding:2px 4px;cursor:pointer;font-size:12px;color:#C0483B;text-decoration:underline;font-family:inherit}
+.wb-page .ag-gift-del:hover{color:#9C2F24}
+.wb-page .ag-gift-empty{border:1px dashed #C9D8D4;border-radius:8px;background:#F9FCFB;padding:22px 14px;text-align:center;font-size:12px;color:var(--muted);line-height:1.6}

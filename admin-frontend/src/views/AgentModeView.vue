@@ -163,7 +163,7 @@
 
     <!-- ===== 创建 / 编辑代理模式弹窗 ===== -->
     <div v-if="agModal.open" class="ag-modal" style="display:flex" @click.self="closeAgModal">
-      <div class="ag-modal-box">
+      <div class="ag-modal-box ag-modal-wide">
         <div class="ag-modal-head">
           <span class="tt">{{ agModal.edit ? '编辑代理模式' : '创建代理模式' }}</span>
           <button class="drawer-close" @click="closeAgModal">×</button>
@@ -178,33 +178,83 @@
             <div class="ag-field"><label>被推荐人折扣 %</label><input placeholder="如 10"></div>
           </div>
           <div class="ag-rtabs">
-            <button class="ag-rtab" :class="{ active: agModal.tab === 'member' }" @click="agModal.tab = 'member'">套餐（会员）</button>
-            <button class="ag-rtab" :class="{ active: agModal.tab === 'credit' }" @click="agModal.tab = 'credit'">积分加油包</button>
+            <button class="ag-rtab" :class="{ active: agModal.tab === 'member' }" @click="agModal.tab = 'member'">套餐（会员）<span class="ag-rtab-cnt">{{ agModal.memberRows.length }}</span></button>
+            <button class="ag-rtab" :class="{ active: agModal.tab === 'credit' }" @click="agModal.tab = 'credit'">积分加油包<span class="ag-rtab-cnt">{{ agModal.creditRows.length }}</span></button>
           </div>
-          <div v-show="agModal.tab === 'member'">
-            <div class="ag-form-row">
-              <div class="ag-field"><label>被推荐人注册赠送 · 注册时长（天）</label><input placeholder="如 7"></div>
-              <div class="ag-field"><label>被推荐人注册赠送 · 注册积分</label><input placeholder="如 200"></div>
+
+          <!-- 套餐（会员）：多选套餐 + 已选套餐赠送配置列表 -->
+          <div v-show="agModal.tab === 'member'" class="ag-gift-pane">
+            <div class="ag-pkg-head">
+              <span class="ag-pkg-title">选择套餐<em>可多选当前套餐，勾选后在下方按不同套餐分别配置赠送</em></span>
+              <span class="ag-pkg-cnt">已选 {{ agModal.memberRows.length }} / {{ memberPlanOpts.length }}</span>
             </div>
-            <div class="ag-form-row">
-              <div class="ag-field"><label>被推荐人购买赠送 · 购买时长（天）</label><input placeholder="如 30"></div>
-              <div class="ag-field"><label>被推荐人购买赠送 · 购买积分</label><input placeholder="如 1000"></div>
+            <div class="ag-pkg-pick">
+              <label v-for="p in memberPlanOpts" :key="p.id" class="ag-pkg-chip" :class="{ on: isMemberPicked(p.id) }">
+                <input type="checkbox" :checked="isMemberPicked(p.id)" @change="toggleMemberPlan(p.id)">
+                <span class="ag-pkg-tick">✓</span>
+                <span class="ag-pkg-nm">{{ p.name }}<em v-if="p.badge">{{ p.badge }}</em></span>
+                <span class="ag-pkg-spec">{{ p.price }} · {{ p.credits }}</span>
+              </label>
             </div>
+            <div class="ag-list-head">
+              <span class="ag-list-title">已选套餐 · 赠送配置列表</span>
+              <span class="ag-list-sub">按所选套餐分别生效，留空按 0 处理</span>
+            </div>
+            <div v-if="agModal.memberRows.length" class="ag-gift-list">
+              <div class="ag-gift-head ag-gift-grid-member">
+                <span>套餐 / 规格</span><span>注册时长（天）</span><span>注册积分</span><span>购买时长（天）</span><span>购买积分</span><span>操作</span>
+              </div>
+              <div v-for="r in agModal.memberRows" :key="r.planId" class="ag-gift-row ag-gift-grid-member">
+                <span class="ag-gift-name"><b>{{ planName(r.planId) }}</b><em>{{ planSpec(r.planId) }}</em></span>
+                <input v-model="r.regDays" inputmode="numeric" placeholder="如 7">
+                <input v-model="r.regPoints" inputmode="numeric" placeholder="如 200">
+                <input v-model="r.buyDays" inputmode="numeric" placeholder="如 30">
+                <input v-model="r.buyPoints" inputmode="numeric" placeholder="如 1000">
+                <button class="ag-gift-del" @click="removeMemberRow(r.planId)">移除</button>
+              </div>
+            </div>
+            <div v-else class="ag-gift-empty">尚未选择套餐 —— 请在上方勾选需要配置赠送的套餐，勾选后在列表中按套餐分别填写赠送</div>
           </div>
-          <div v-show="agModal.tab === 'credit'">
-            <div class="ag-form-row">
-              <div class="ag-field"><label>被推荐人注册赠送 · 注册积分</label><input placeholder="如 100"></div>
+
+          <!-- 积分加油包：多选加油包 + 已选加油包赠送配置列表 -->
+          <div v-show="agModal.tab === 'credit'" class="ag-gift-pane">
+            <div class="ag-pkg-head">
+              <span class="ag-pkg-title">选择积分加油包<em>可多选当前加油包，勾选后在下方按不同加油包分别配置赠送</em></span>
+              <span class="ag-pkg-cnt">已选 {{ agModal.creditRows.length }} / {{ creditPackOpts.length }}</span>
             </div>
-            <div class="ag-form-row">
-              <div class="ag-field"><label>被推荐人购买赠送 · 购买积分</label><input placeholder="按购买包维度赠送，如 500"></div>
+            <div class="ag-pkg-pick">
+              <label v-for="p in creditPackOpts" :key="p.id" class="ag-pkg-chip" :class="{ on: isCreditPicked(p.id) }">
+                <input type="checkbox" :checked="isCreditPicked(p.id)" @change="toggleCreditPack(p.id)">
+                <span class="ag-pkg-tick">✓</span>
+                <span class="ag-pkg-nm">{{ p.name }}<em v-if="p.badge">{{ p.badge }}</em></span>
+                <span class="ag-pkg-spec">{{ p.price }} · {{ p.credits }}</span>
+              </label>
             </div>
+            <div class="ag-list-head">
+              <span class="ag-list-title">已选加油包 · 赠送配置列表</span>
+              <span class="ag-list-sub">按所选加油包分别生效，留空按 0 处理</span>
+            </div>
+            <div v-if="agModal.creditRows.length" class="ag-gift-list">
+              <div class="ag-gift-head ag-gift-grid-credit">
+                <span>加油包 / 规格</span><span>注册赠送积分</span><span>购买赠送积分</span><span>操作</span>
+              </div>
+              <div v-for="r in agModal.creditRows" :key="r.packId" class="ag-gift-row ag-gift-grid-credit">
+                <span class="ag-gift-name"><b>{{ packName(r.packId) }}</b><em>{{ packSpec(r.packId) }}</em></span>
+                <input v-model="r.regPoints" inputmode="numeric" placeholder="如 100">
+                <input v-model="r.buyPoints" inputmode="numeric" placeholder="如 500">
+                <button class="ag-gift-del" @click="removeCreditRow(r.packId)">移除</button>
+              </div>
+            </div>
+            <div v-else class="ag-gift-empty">尚未选择加油包 —— 请在上方勾选需要配置赠送的加油包，勾选后在列表中按加油包分别填写赠送</div>
           </div>
+
           <div class="ag-rules">
             <b>规则说明</b><br>
             1. 推荐人返佣与被推荐人折扣比例总和不能超过 <b>70%</b>；<br>
             2. 返佣 / 折扣 / 注册 / 购买赠送至少必选一项填写，才能创建推荐链接；<br>
             3. 推荐码未填写时系统自动生成，生成后需判断是否重复；<br>
-            4. 有维AI 为<b>统一积分模式</b>：MCP 与 Agent 共用积分，原店雷达「MCP 点数 / API 点数」双轨配置在此合并为单积分口径，赠送统一按购买包维度执行。
+            4. 有维AI 为<b>统一积分模式</b>：MCP 与 Agent 共用积分，原店雷达「MCP 点数 / API 点数」双轨配置在此合并为单积分口径；<br>
+            5. 套餐（会员）与积分加油包均支持<b>多选</b>：按所选套餐 / 加油包分别配置注册赠送与购买赠送，被推荐人命中哪个套餐 / 加油包就按对应那一行发放。
           </div>
         </div>
         <div class="ag-modal-foot">
@@ -270,16 +320,101 @@ function showToast(msg: string): void {
 onBeforeUnmount(() => { if (toastTimer) clearTimeout(toastTimer) })
 
 /* ---------- 创建 / 编辑代理模式弹窗 ---------- */
-const agModal = reactive<{ open: boolean; edit: boolean; tab: 'member' | 'credit' }>({ open: false, edit: false, tab: 'member' })
+/** 可选套餐（对齐「套餐管理」当前在售常规套餐：标准版 / 高级版 / 旗舰版） */
+interface MemberPlanOpt { id: string; name: string; price: string; credits: string; days: string; badge?: string }
+const memberPlanOpts: MemberPlanOpt[] = [
+  { id: 'plan_2', name: '标准版', price: '¥99', credits: '10,000 积分', days: '30 天' },
+  { id: 'plan_3', name: '高级版', price: '¥299', credits: '30,000 积分', days: '30 天', badge: '最受欢迎' },
+  { id: 'plan_4', name: '旗舰版', price: '¥2,999', credits: '100,000 积分', days: '30 天' }
+]
+/** 可选积分加油包（对齐「积分加油包」当前在售：体验包 / 常用包 / 专业包） */
+interface CreditPackOpt { id: string; name: string; price: string; credits: string; badge?: string }
+const creditPackOpts: CreditPackOpt[] = [
+  { id: 'pack_1', name: '体验包', price: '¥45', credits: '500 积分' },
+  { id: 'pack_2', name: '常用包', price: '¥168', credits: '2,000 积分' },
+  { id: 'pack_3', name: '专业包', price: '¥600', credits: '8,000 积分', badge: '超值' }
+]
+/** 已选套餐行：按所选套餐分别配置注册 / 购买赠送 */
+interface MemberGiftRow { planId: string; regDays: string; regPoints: string; buyDays: string; buyPoints: string }
+/** 已选加油包行：按所选加油包分别配置注册 / 购买赠送 */
+interface CreditGiftRow { packId: string; regPoints: string; buyPoints: string }
+
+const agModal = reactive<{
+  open: boolean
+  edit: boolean
+  tab: 'member' | 'credit'
+  memberRows: MemberGiftRow[]
+  creditRows: CreditGiftRow[]
+}>({ open: false, edit: false, tab: 'member', memberRows: [], creditRows: [] })
+
+function defaultMemberRow(planId: string): MemberGiftRow {
+  return { planId, regDays: '7', regPoints: '200', buyDays: '30', buyPoints: '1000' }
+}
+function defaultCreditRow(packId: string): CreditGiftRow {
+  return { packId, regPoints: '100', buyPoints: '500' }
+}
+function planName(id: string): string { return memberPlanOpts.find(p => p.id === id)?.name ?? '' }
+function planSpec(id: string): string {
+  const p = memberPlanOpts.find(x => x.id === id)
+  return p ? `${p.price} · ${p.credits} · ${p.days}` : ''
+}
+function packName(id: string): string { return creditPackOpts.find(p => p.id === id)?.name ?? '' }
+function packSpec(id: string): string {
+  const p = creditPackOpts.find(x => x.id === id)
+  return p ? `${p.price} · ${p.credits}` : ''
+}
+function isMemberPicked(id: string): boolean { return agModal.memberRows.some(r => r.planId === id) }
+function isCreditPicked(id: string): boolean { return agModal.creditRows.some(r => r.packId === id) }
+/** 多选套餐：勾选即追加一行赠送配置，取消勾选即从列表移除（保持套餐展示顺序） */
+function toggleMemberPlan(id: string): void {
+  const i = agModal.memberRows.findIndex(r => r.planId === id)
+  if (i >= 0) { agModal.memberRows.splice(i, 1); return }
+  if (!memberPlanOpts.some(p => p.id === id)) return
+  agModal.memberRows.push(defaultMemberRow(id))
+  agModal.memberRows.sort((a, b) => memberPlanOpts.findIndex(p => p.id === a.planId) - memberPlanOpts.findIndex(p => p.id === b.planId))
+}
+function removeMemberRow(id: string): void {
+  const i = agModal.memberRows.findIndex(r => r.planId === id)
+  if (i >= 0) agModal.memberRows.splice(i, 1)
+}
+/** 多选积分加油包：勾选即追加一行赠送配置，取消勾选即从列表移除（保持加油包展示顺序） */
+function toggleCreditPack(id: string): void {
+  const i = agModal.creditRows.findIndex(r => r.packId === id)
+  if (i >= 0) { agModal.creditRows.splice(i, 1); return }
+  if (!creditPackOpts.some(p => p.id === id)) return
+  agModal.creditRows.push(defaultCreditRow(id))
+  agModal.creditRows.sort((a, b) => creditPackOpts.findIndex(p => p.id === a.packId) - creditPackOpts.findIndex(p => p.id === b.packId))
+}
+function removeCreditRow(id: string): void {
+  const i = agModal.creditRows.findIndex(r => r.packId === id)
+  if (i >= 0) agModal.creditRows.splice(i, 1)
+}
+
 function openAgModal(edit = false): void {
   agModal.edit = edit
   agModal.tab = 'member'
+  // 编辑：回显多选套餐 / 加油包（各套餐分别配置不同赠送）；创建：默认带出标准版，加油包为空（展示空态）
+  agModal.memberRows = edit
+    ? [
+        { planId: 'plan_2', regDays: '7', regPoints: '200', buyDays: '30', buyPoints: '1000' },
+        { planId: 'plan_3', regDays: '14', regPoints: '500', buyDays: '60', buyPoints: '2000' },
+        { planId: 'plan_4', regDays: '30', regPoints: '1000', buyDays: '90', buyPoints: '5000' }
+      ]
+    : [defaultMemberRow('plan_2')]
+  agModal.creditRows = edit
+    ? [
+        { packId: 'pack_2', regPoints: '100', buyPoints: '500' },
+        { packId: 'pack_3', regPoints: '200', buyPoints: '1200' }
+      ]
+    : []
   agModal.open = true
 }
 function closeAgModal(): void { agModal.open = false }
 function saveAgModal(): void {
+  const m = agModal.memberRows.length
+  const c = agModal.creditRows.length
   closeAgModal()
-  ElMessage.success('已保存：推荐码未填写时系统自动生成并查重；返佣+折扣 ≤ 70% 校验通过；积分赠送按购买包维度执行')
+  ElMessage.success(`已保存：套餐赠送 ${m} 项、加油包赠送 ${c} 项（按所选套餐 / 加油包分别生效）；推荐码未填写时自动生成并查重；返佣+折扣 ≤ 70% 校验通过`)
 }
 
 /* ---------- 代理邀请提现（待审核行可同意 / 拒绝） ---------- */
