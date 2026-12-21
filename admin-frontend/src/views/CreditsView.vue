@@ -27,13 +27,17 @@
 
       <div class="chart-row" style="grid-template-columns:1fr 1fr">
         <div class="panel">
-          <h3>各专家使用量对比<small>近 14 天 · 对话任务数</small></h3>
-          <div class="hbar-row"><span class="pl" style="width:110px">全平台总专家</span><div class="hbar-track"><div class="hbar" style="width:100%;background:#2B5CA8"></div></div><span class="cnt">1,024 次</span></div>
-          <div class="hbar-row"><span class="pl" style="width:110px">TikTok 专家</span><div class="hbar-track"><div class="hbar" style="width:64%;background:#2B5CA8"></div></div><span class="cnt">658 次</span></div>
-          <div class="hbar-row"><span class="pl" style="width:110px">亚马逊专家</span><div class="hbar-track"><div class="hbar" style="width:58%;background:#2B5CA8"></div></div><span class="cnt">598 次</span></div>
-          <div class="hbar-row"><span class="pl" style="width:110px">1688 专家</span><div class="hbar-track"><div class="hbar" style="width:46%;background:#2B5CA8"></div></div><span class="cnt">471 次</span></div>
-          <div class="hbar-row"><span class="pl" style="width:110px">TEMU 专家</span><div class="hbar-track"><div class="hbar" style="width:30%;background:#2B5CA8"></div></div><span class="cnt">308 次</span></div>
-          <div class="hbar-row"><span class="pl" style="width:110px">OZON 专家</span><div class="hbar-track"><div class="hbar" style="width:15%;background:#9BB6DA"></div></div><span class="cnt">149 次</span></div>
+          <h3>各专家使用量对比<small>近 14 天 · 对话任务数 · 超出可上下滚动</small></h3>
+          <div class="panel-scroll">
+            <div class="hbar-row"><span class="pl" style="width:110px">全平台总专家</span><div class="hbar-track"><div class="hbar" style="width:100%;background:#2B5CA8"></div></div><span class="cnt">1,024 次</span></div>
+            <div class="hbar-row"><span class="pl" style="width:110px">TikTok 专家</span><div class="hbar-track"><div class="hbar" style="width:64%;background:#2B5CA8"></div></div><span class="cnt">658 次</span></div>
+            <div class="hbar-row"><span class="pl" style="width:110px">亚马逊专家</span><div class="hbar-track"><div class="hbar" style="width:58%;background:#2B5CA8"></div></div><span class="cnt">598 次</span></div>
+            <div class="hbar-row"><span class="pl" style="width:110px">1688 专家</span><div class="hbar-track"><div class="hbar" style="width:46%;background:#2B5CA8"></div></div><span class="cnt">471 次</span></div>
+            <div class="hbar-row"><span class="pl" style="width:110px">TEMU 专家</span><div class="hbar-track"><div class="hbar" style="width:30%;background:#2B5CA8"></div></div><span class="cnt">308 次</span></div>
+            <div class="hbar-row"><span class="pl" style="width:110px">OZON 专家</span><div class="hbar-track"><div class="hbar" style="width:15%;background:#9BB6DA"></div></div><span class="cnt">149 次</span></div>
+            <div class="hbar-row"><span class="pl" style="width:110px">虾皮专家</span><div class="hbar-track"><div class="hbar" style="width:9%;background:#9BB6DA"></div></div><span class="cnt">86 次</span></div>
+            <div class="hbar-row"><span class="pl" style="width:110px">Lazada 专家</span><div class="hbar-track"><div class="hbar" style="width:6%;background:#9BB6DA"></div></div><span class="cnt">54 次</span></div>
+          </div>
         </div>
         <div class="panel">
           <h3>Agent 消耗汇总<small>近 14 天</small></h3>
@@ -98,20 +102,30 @@
           <div class="hbar-row"><span class="pl" style="width:120px">合计</span><div class="hbar-track" style="background:transparent"><div style="font-size:12px;font-weight:bold;color:var(--green-deep)">18,406 次 · 成功 97.4% · 失败 2.6%（超时为主）</div></div><span class="cnt" style="width:80px"></span></div>
         </div>
         <div class="panel">
-          <h3>平台内工具调用量 TOP<small>近 14 天 · 每平台取 TOP3</small></h3>
-          <div style="font-size:11px;color:var(--muted);margin:2px 0 6px;font-weight:bold">youweiAI-TikTok</div>
-          <div class="skill-rank"><span class="no">1</span><span class="nm" style="width:150px">tiktok_product_search</span><div class="tk"><div class="tki" style="width:100%;background:#B95B1F"></div></div><span class="ct">2,417</span></div>
-          <div class="skill-rank"><span class="no">2</span><span class="nm" style="width:150px">tiktok_creator_detail</span><div class="tk"><div class="tki" style="width:52%;background:#D08A5C"></div></div><span class="ct">1,268</span></div>
-          <div class="skill-rank"><span class="no">3</span><span class="nm" style="width:150px">tiktok_product_rank</span><div class="tk"><div class="tki" style="width:33%;background:#D08A5C"></div></div><span class="ct">803</span></div>
-          <div style="font-size:11px;color:var(--muted);margin:10px 0 6px;font-weight:bold">youweiAI-Amazon</div>
-          <div class="skill-rank"><span class="no">1</span><span class="nm" style="width:150px">amazon_product_search</span><div class="tk"><div class="tki" style="width:88%;background:#2B5CA8"></div></div><span class="ct">2,130</span></div>
-          <div class="skill-rank"><span class="no">2</span><span class="nm" style="width:150px">amazon_category_products</span><div class="tk"><div class="tki" style="width:48%;background:#6E93C8"></div></div><span class="ct">1,166</span></div>
-          <div class="skill-rank"><span class="no">3</span><span class="nm" style="width:150px">amazon_product_reviews_query</span><div class="tk"><div class="tki" style="width:29%;background:#6E93C8"></div></div><span class="ct">702</span></div>
-          <div style="font-size:11px;color:var(--muted);margin:10px 0 6px;font-weight:bold">youweiAI-TEMU</div>
-          <div class="skill-rank"><span class="no">1</span><span class="nm" style="width:150px">temu_query_detail</span><div class="tk"><div class="tki" style="width:64%;background:#0E5E52"></div></div><span class="ct">1,551</span></div>
-          <div class="skill-rank"><span class="no">2</span><span class="nm" style="width:150px">temu_mall_search</span><div class="tk"><div class="tki" style="width:41%;background:#5BC4B2"></div></div><span class="ct">998</span></div>
-          <div class="skill-rank"><span class="no gray">3</span><span class="nm" style="width:150px">temu_category_search</span><div class="tk"><div class="tki" style="width:12%;background:#5BC4B2"></div></div><span class="ct">184</span></div>
-          <div style="font-size:11px;color:var(--muted);margin-top:8px">1688 / OZON 平台同理展开（略），正式版点击平台行即可下钻</div>
+          <h3>平台内工具调用量 TOP<small>近 14 天 · 每平台取 TOP3 · 超出可上下滚动</small></h3>
+          <div class="panel-scroll">
+            <div style="font-size:11px;color:var(--muted);margin:2px 0 6px;font-weight:bold">youweiAI-TikTok</div>
+            <div class="skill-rank"><span class="no">1</span><span class="nm" style="width:150px">tiktok_product_search</span><div class="tk"><div class="tki" style="width:100%;background:#B95B1F"></div></div><span class="ct">2,417</span></div>
+            <div class="skill-rank"><span class="no">2</span><span class="nm" style="width:150px">tiktok_creator_detail</span><div class="tk"><div class="tki" style="width:52%;background:#D08A5C"></div></div><span class="ct">1,268</span></div>
+            <div class="skill-rank"><span class="no">3</span><span class="nm" style="width:150px">tiktok_product_rank</span><div class="tk"><div class="tki" style="width:33%;background:#D08A5C"></div></div><span class="ct">803</span></div>
+            <div style="font-size:11px;color:var(--muted);margin:10px 0 6px;font-weight:bold">youweiAI-Amazon</div>
+            <div class="skill-rank"><span class="no">1</span><span class="nm" style="width:150px">amazon_product_search</span><div class="tk"><div class="tki" style="width:88%;background:#2B5CA8"></div></div><span class="ct">2,130</span></div>
+            <div class="skill-rank"><span class="no">2</span><span class="nm" style="width:150px">amazon_category_products</span><div class="tk"><div class="tki" style="width:48%;background:#6E93C8"></div></div><span class="ct">1,166</span></div>
+            <div class="skill-rank"><span class="no">3</span><span class="nm" style="width:150px">amazon_product_reviews_query</span><div class="tk"><div class="tki" style="width:29%;background:#6E93C8"></div></div><span class="ct">702</span></div>
+            <div style="font-size:11px;color:var(--muted);margin:10px 0 6px;font-weight:bold">youweiAI-TEMU</div>
+            <div class="skill-rank"><span class="no">1</span><span class="nm" style="width:150px">temu_query_detail</span><div class="tk"><div class="tki" style="width:64%;background:#0E5E52"></div></div><span class="ct">1,551</span></div>
+            <div class="skill-rank"><span class="no">2</span><span class="nm" style="width:150px">temu_mall_search</span><div class="tk"><div class="tki" style="width:41%;background:#5BC4B2"></div></div><span class="ct">998</span></div>
+            <div class="skill-rank"><span class="no gray">3</span><span class="nm" style="width:150px">temu_category_search</span><div class="tk"><div class="tki" style="width:12%;background:#5BC4B2"></div></div><span class="ct">184</span></div>
+            <div style="font-size:11px;color:var(--muted);margin:10px 0 6px;font-weight:bold">youweiAI-1688</div>
+            <div class="skill-rank"><span class="no">1</span><span class="nm" style="width:150px">ali_offer_sku_prices</span><div class="tk"><div class="tki" style="width:56%;background:#6A3DB8"></div></div><span class="ct">1,286</span></div>
+            <div class="skill-rank"><span class="no">2</span><span class="nm" style="width:150px">ali_category_search</span><div class="tk"><div class="tki" style="width:37%;background:#A88BD4"></div></div><span class="ct">842</span></div>
+            <div class="skill-rank"><span class="no gray">3</span><span class="nm" style="width:150px">ali_offer_realtime_detail</span><div class="tk"><div class="tki" style="width:18%;background:#A88BD4"></div></div><span class="ct">411</span></div>
+            <div style="font-size:11px;color:var(--muted);margin:10px 0 6px;font-weight:bold">youweiAI-OZON</div>
+            <div class="skill-rank"><span class="no">1</span><span class="nm" style="width:150px">ozon_query_list</span><div class="tk"><div class="tki" style="width:42%;background:#3C8C7E"></div></div><span class="ct">936</span></div>
+            <div class="skill-rank"><span class="no">2</span><span class="nm" style="width:150px">ozon_spu_query_list</span><div class="tk"><div class="tki" style="width:27%;background:#7BB8AE"></div></div><span class="ct">598</span></div>
+            <div class="skill-rank"><span class="no gray">3</span><span class="nm" style="width:150px">ozon_category_search</span><div class="tk"><div class="tki" style="width:11%;background:#7BB8AE"></div></div><span class="ct">247</span></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:8px">共 5 平台 · 每平台 TOP3 · 合计 15 个高耗工具，正式版点击平台行可下钻</div>
+          </div>
         </div>
       </div>
 
