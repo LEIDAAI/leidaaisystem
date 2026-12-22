@@ -1,69 +1,86 @@
 <template>
   <div class="wb-page wb-track">
     <div class="sub-head">
-      <p class="page-desc">记录前台 Agent 工作台的专家/技能使用、报告下载与表格导出行为。使用量以「开始查询」发送为准；对话内容仅管理员角色可见。</p>
+      <p class="page-desc">记录 Agent 工作台的对话、报告查看与下载行为。仅「开始查询」发送计入使用量；对话内容仅管理员可见。</p>
       <span class="demo-tag">演示数据 · 正式版接入真实埋点 API</span>
     </div>
 
     <div class="tabs" style="margin-bottom:12px">
-      <button class="tab" :class="{ active: trackTab === 'evt' }" @click="switchTrackTab('evt')">事件明细<span class="t-cnt">3,250 条</span></button>
+      <button class="tab" :class="{ active: trackTab === 'evt' }" @click="switchTrackTab('evt')">事件明细<span class="t-cnt">{{ data.eventRows.length }} 条</span></button>
       <button class="tab" :class="{ active: trackTab === 'skl' }" @click="switchTrackTab('skl')">技能明细<span class="t-cnt">310 条</span></button>
       <button class="tab" :class="{ active: trackTab === 'mcpd' }" @click="switchTrackTab('mcpd')">MCP明细<span class="t-cnt">128 条</span></button>
-      <button class="tab" :class="{ active: trackTab === 'rdl' }" @click="switchTrackTab('rdl')">报告明细<span class="t-cnt">23 条</span></button>
+      <button class="tab" :class="{ active: trackTab === 'rdl' }" @click="switchTrackTab('rdl')">报告明细<span class="t-cnt">{{ data.rows.length }} 份</span></button>
       <button class="tab" :class="{ active: trackTab === 'exp' }" @click="switchTrackTab('exp')">专家明细<span class="t-cnt">402 条</span></button>
-      <button class="tab" :class="{ active: trackTab === 'rex' }" @click="switchTrackTab('rex')">导出明细<span class="t-cnt">17 条</span></button>
+      <button class="tab" :class="{ active: trackTab === 'rex' }" @click="switchTrackTab('rex')">导出明细<span class="t-cnt">{{ data.exportRows.length }} 条</span></button>
     </div>
 
     <div class="filter-bar">
       <div class="f-item"><label>用户类型</label><select v-model="trackFilters.userType"><option>全部</option><option>有维AI 用户</option><option>内部人员</option></select></div>
-      <div class="f-item"><label>事件类型</label><select v-model="trackFilters.eventType"><option>全部</option><option>对话发送（使用量）</option><option>报告下载</option><option>表格导出</option><option>报告生成</option><option>MCP 接入操作</option><option>辅助漏斗事件</option></select></div>
+      <div v-if="trackTab === 'evt'" class="f-item"><label>事件类型</label><select v-model="trackFilters.eventType"><option v-for="e in eventTypes" :key="e">{{ e }}</option></select></div>
+      <div v-if="trackTab === 'rdl'" class="f-item"><label>下载状态</label><select v-model="trackFilters.status"><option>全部</option><option>未下载</option><option>仅报告</option><option>仅表格</option><option>两者均下载</option></select></div>
+      <div v-if="trackTab === 'rex'" class="f-item"><label>导出来源</label><select v-model="trackFilters.exportSource"><option>全部</option><option>对话内直接导出</option><option>报告内表格下载</option></select></div>
       <div class="f-item"><label>页面</label><select v-model="trackFilters.page"><option>全部</option><option>Agent 工作台</option><option>MCP 接入页</option><option>定价页</option></select></div>
       <div class="f-item"><label>平台</label><select v-model="trackFilters.platform"><option>全部</option><option>全平台</option><option>1688</option><option>亚马逊</option><option>TEMU</option><option>TikTok</option><option>OZON</option></select></div>
       <div class="f-item"><label>专家</label><select v-model="trackFilters.expert"><option>全部</option><option>全平台选品总专家</option><option>1688 选品专家</option><option>亚马逊选品专家</option><option>TikTok 选品专家</option><option>TEMU 选品专家</option><option>OZON 选品专家</option></select></div>
-      <div class="f-item"><label>用户</label><input v-model="trackFilters.user" placeholder="手机号 / 昵称 / ID"></div>
+      <div class="f-item"><label>用户</label><input v-model="trackFilters.user" placeholder="手机号 / 微信昵称 / ID" @keyup.enter="trackSearch"></div>
       <div class="f-item"><label>日期</label><input type="date" v-model="trackFilters.dateFrom"><span style="color:var(--muted)">至</span><input type="date" v-model="trackFilters.dateTo"></div>
       <span class="f-actions">
         <button class="btn btn-primary" @click="trackSearch">查询</button>
         <button class="btn btn-ghost" @click="trackReset">重置</button>
       </span>
     </div>
-    <div class="filter-echo"><span class="fe-dot"></span><span><b>{{ echoPrefix }}</b>：{{ echoBody }} <span class="fe-sub">切换标签自动沿用上一标签的筛选条件并重新查询</span></span></div>
-
-    <div class="kpi-row">
-      <div class="kpi"><div class="k-label">今日事件数</div><div class="k-value">86</div><div class="k-sub">较昨日 <b class="up">+18%</b></div></div>
-      <div class="kpi"><div class="k-label">活跃用户</div><div class="k-value">12</div><div class="k-sub">含内部 <b>3</b> 人</div></div>
-      <div class="kpi"><div class="k-label">对话发送（使用量）</div><div class="k-value">41</div><div class="k-sub">较昨日 <b class="down">-6%</b></div></div>
-      <div class="kpi"><div class="k-label">报告下载</div><div class="k-value">23</div><div class="k-sub">较昨日 <b class="up">+32%</b></div></div>
-      <div class="kpi"><div class="k-label">表格导出</div><div class="k-value">17</div><div class="k-sub">共导出 <b>2,463</b> 条商品</div></div>
-      <div class="kpi"><div class="k-label">导出成功率</div><div class="k-value">94%</div><div class="k-sub">失败 1 次（MCP 超时）</div></div>
+    <div class="filter-echo">
+      <span class="fe-dot"></span><span><b>{{ echoPrefix }}</b>：{{ echoBody }}</span>
+      <button v-if="focusDoc && linkedTab" class="focus-doc" @click="trackFilters.reportId = ''">{{ focusDoc.report.name }} × 取消限定</button>
+      <span v-if="invalidDate" class="stt-fail">开始日期不能晚于结束日期</span>
+      <span v-else class="fe-sub">切换页签保留公共条件，专项筛选仅作用于对应页签</span>
+    </div>
+    <div v-if="trackTab !== 'rdl'" class="kpi-row tracking-kpis">
+      <div v-for="[label, value, note] in summaryCards" :key="label" class="kpi">
+        <div class="k-label">{{ label }}</div><div class="k-value">{{ value }}</div><div class="k-sub">{{ note }}</div>
+      </div>
     </div>
 
     <!-- ① 事件明细 -->
-    <div class="table-panel" v-show="trackTab === 'evt'">
-      <div class="panel-head"><h3>事件明细<small style="color:var(--muted);font-weight:normal;font-size:11px;margin-left:8px">近 14 天 · 共 3,250 条 · 当前筛选出 12 条</small></h3><span style="font-size:11px;color:var(--muted)">点击「对话」查看此次对话完整内容（仅管理员可见）</span></div>
-      <div class="table-scroll">
-        <table>
-        <thead><tr><th>时间</th><th>用户</th><th>事件</th><th>对象 / 平台</th><th>页面</th><th>专家</th><th>对话内容 / 行为说明</th><th>操作</th></tr></thead>
-        <tbody>
-          <tr><td>12-18 11:02</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17689946861</span><span class="unick">有维6861</span></div><div class="u-line2"><span class="uplan">运营赠送套餐</span><span class="uexp soon">到期 2027-01-11（剩 24 天）</span><span class="ucred">剩余 51,709 积分</span></div></div></td><td><span class="evt-tag evt-mcp">复制密钥</span></td><td class="obj-cell"><span class="type-tag type-expert" style="background:#B95B1F">MCP</span><span class="plat-tag">全平台</span><span class="obj-name">访问密钥</span></td><td><span class="plat-tag">MCP 页</span></td><td>—</td><td class="qtext">复制访问密钥 m2_1p80ed…（全平台授权）</td><td><button class="link-btn" @click="openDrawer(0)">详情</button></td></tr>
-          <tr class="internal"><td>12-18 10:48</td><td><div class="ucell"><div class="u-line1"><span class="uphone">13762429498</span><span class="unick">五尺二寸11</span></div><div class="u-line2"><span class="uplan">专业版</span><span class="uexp ok">到期 2027-02-28</span><span class="ucred">剩余 8,420 积分</span></div></div></td><td><span class="evt-tag evt-mcp">复制地址</span></td><td class="obj-cell"><span class="type-tag" style="background:#B95B1F;color:#fff">MCP</span><span class="plat-tag">TikTok</span><span class="obj-name">平台接入地址</span></td><td><span class="plat-tag">MCP 页</span></td><td>—</td><td class="qtext">复制 https://mcp.youweiai.net/mcp/tiktok</td><td><button class="link-btn" @click="openDrawer(1)">详情</button></td></tr>
-          <tr><td>12-18 10:31</td><td><div class="ucell"><div class="u-line1"><span class="uphone">13722107654</span><span class="unick">栗子喵</span></div><div class="u-line2"><span class="uplan">专业版</span><span class="uexp soon">到期 2026-12-31（剩 13 天）</span><span class="ucred">剩余 1,265 积分</span></div></div></td><td><span class="evt-tag evt-mcp">复制地址</span></td><td class="obj-cell"><span class="type-tag" style="background:#B95B1F;color:#fff">MCP</span><span class="plat-tag">全平台</span><span class="obj-name">聚合接入地址</span></td><td><span class="plat-tag">MCP 页</span></td><td>—</td><td class="qtext">复制 https://mcp.youweiai.net/mcp/all</td><td><button class="link-btn" @click="openDrawer(2)">详情</button></td></tr>
-
-          <tr><td>12-18 10:21</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17689946861</span><span class="unick">有维6861</span></div><div class="u-line2"><span class="uplan">运营赠送套餐</span><span class="uexp soon">到期 2027-01-11（剩 24 天）</span><span class="ucred">剩余 51,709 积分</span></div></div></td><td><span class="evt-tag evt-send">对话发送</span></td><td class="obj-cell"><span class="type-tag type-skill">技能</span><span class="plat-tag">TikTok</span><span class="obj-name">达人带货分析</span></td><td><span class="plat-tag">工作台</span></td><td>TikTok选品专家</td><td class="qtext">查一下TikTok美区达人 @tabitha 把这个账号的带货数据</td><td><button class="link-btn" @click="openDrawer(3)">对话</button></td></tr>
-          <tr class="internal"><td>12-18 10:02</td><td><div class="ucell"><div class="u-line1"><span class="uphone">13762429498</span><span class="unick">五尺二寸11</span></div><div class="u-line2"><span class="uplan">专业版</span><span class="uexp ok">到期 2027-02-28</span><span class="ucred">剩余 8,420 积分</span></div></div></td><td><span class="evt-tag evt-ex">表格导出</span></td><td class="obj-cell"><span class="type-tag type-report">报告</span><span class="plat-tag">TEMU</span><span class="obj-name">宠物用品选品报告</span></td><td><span class="plat-tag">工作台</span></td><td>TEMU选品专家</td><td class="qtext">导出 120 条商品（点击事件，接口成功）</td><td><button class="link-btn" @click="openDrawer(4)">对话</button></td></tr>
-          <tr><td>12-18 09:58</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17607239024</span><span class="unick">施昌盛</span><span style="background:#FBF3E4;color:#B9822B;font-size:10px;padding:1px 5px;border-radius:8px;margin-left:4px">内部</span></div><div class="u-line2"><span class="uplan">内部测试套餐</span><span class="uexp internal">到期 长期有效</span><span class="ucred">剩余 9,999 积分</span></div></div></td><td><span class="evt-tag evt-send">对话发送</span></td><td class="obj-cell"><span class="type-tag type-expert">专家</span><span class="plat-tag">亚马逊</span><span class="obj-name">直接输入</span></td><td><span class="plat-tag">工作台</span></td><td>亚马逊选品专家</td><td class="qtext">找30天宠物猫狗类目销量500-5000、近30天上架的品</td><td><button class="link-btn" @click="openDrawer(5)">对话</button></td></tr>
-          <tr><td>12-18 09:47</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17689946861</span><span class="unick">有维6861</span></div><div class="u-line2"><span class="uplan">运营赠送套餐</span><span class="uexp soon">到期 2027-01-11（剩 24 天）</span><span class="ucred">剩余 51,709 积分</span></div></div></td><td><span class="evt-tag evt-dl">报告下载</span></td><td class="obj-cell"><span class="type-tag type-report">报告</span><span class="plat-tag">TikTok</span><span class="obj-name">达人带货分析报告</span></td><td><span class="plat-tag">工作台</span></td><td>TikTok选品专家</td><td class="qtext">下载格式 HTML（接口成功）</td><td><button class="link-btn" @click="openDrawer(3)">对话</button></td></tr>
-          <tr><td>12-18 09:31</td><td><div class="ucell"><div class="u-line1"><span class="uphone">13722107654</span><span class="unick">栗子喵</span></div><div class="u-line2"><span class="uplan">专业版</span><span class="uexp soon">到期 2026-12-31（剩 13 天）</span><span class="ucred">剩余 1,265 积分</span></div></div></td><td><span class="evt-tag evt-aux">选定专家</span></td><td class="obj-cell"><span class="type-tag type-skill">技能</span><span class="plat-tag">1688</span><span class="obj-name">图搜寻源</span></td><td><span class="plat-tag">工作台</span></td><td>1688选品专家</td><td class="qtext">（辅助事件，未发送）</td><td><button class="link-btn" @click="openDrawer(6)">对话</button></td></tr>
-          <tr><td>12-18 09:25</td><td><div class="ucell"><div class="u-line1"><span class="uphone">15088378214</span><span class="unick">Fiona</span></div><div class="u-line2"><span class="uplan">专业版</span><span class="uexp soon">到期 2026-12-25（剩 7 天）</span><span class="ucred">剩余 412 积分</span></div></div></td><td><span class="evt-tag evt-mcp">查看套餐</span></td><td class="obj-cell"><span class="type-tag" style="background:#8A6D1D;color:#fff">套餐</span><span class="plat-tag">全平台</span><span class="obj-name">专业版套餐</span></td><td><span class="plat-tag">定价页</span></td><td>—</td><td class="qtext">查看专业版套餐详情（积分额度 / 模型权限 / 并发数）</td><td><button class="link-btn" @click="openDrawer(11)">详情</button></td></tr>
-          <tr><td>12-18 09:20</td><td><div class="ucell"><div class="u-line1"><span class="uphone">18850649822</span><span class="unick">阿澄</span></div><div class="u-line2"><span class="uplan">旗舰版</span><span class="uexp ok">到期 2027-03-15</span><span class="ucred">剩余 13,900 积分</span></div></div></td><td><span class="evt-tag evt-mcp">升级点击</span></td><td class="obj-cell"><span class="type-tag" style="background:#8A6D1D;color:#fff">套餐</span><span class="plat-tag">全平台</span><span class="obj-name">专业版套餐</span></td><td><span class="plat-tag">定价页</span></td><td>—</td><td class="qtext">点击「立即升级」跳转支付页（未完成付款）</td><td><button class="link-btn" @click="openDrawer(12)">详情</button></td></tr>
-          <tr><td>12-18 09:12</td><td><div class="ucell"><div class="u-line1"><span class="uphone">18850649822</span><span class="unick">阿澄</span></div><div class="u-line2"><span class="uplan">旗舰版</span><span class="uexp ok">到期 2027-03-15</span><span class="ucred">剩余 13,900 积分</span></div></div></td><td><span class="evt-tag evt-gen">报告生成</span></td><td class="obj-cell"><span class="type-tag type-report">报告</span><span class="plat-tag">亚马逊</span><span class="obj-name">高可调节书桌竞品报告</span></td><td><span class="plat-tag">工作台</span></td><td>亚马逊选品专家</td><td class="qtext">给我找一些高度可调节的书桌，但不能是图片所示的</td><td><button class="link-btn" @click="openDrawer(7)">对话</button></td></tr>
-          <tr><td>12-18 08:55</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17689946861</span><span class="unick">有维6861</span></div><div class="u-line2"><span class="uplan">运营赠送套餐</span><span class="uexp soon">到期 2027-01-11（剩 24 天）</span><span class="ucred">剩余 51,709 积分</span></div></div></td><td><span class="evt-tag evt-ex">表格导出</span></td><td class="obj-cell"><span class="type-tag type-report">报告</span><span class="plat-tag">TikTok</span><span class="obj-name">直播家居选品报告</span></td><td><span class="plat-tag">工作台</span></td><td>TikTok选品专家</td><td class="qtext">导出 86 条商品（接口失败：MCP 超时）</td><td><button class="link-btn" @click="openDrawer(8)">对话</button></td></tr>
-          <tr class="internal"><td>12-17 18:40</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17607239024</span><span class="unick">施昌盛</span><span style="background:#FBF3E4;color:#B9822B;font-size:10px;padding:1px 5px;border-radius:8px;margin-left:4px">内部</span></div><div class="u-line2"><span class="uplan">内部测试套餐</span><span class="uexp internal">到期 长期有效</span><span class="ucred">剩余 9,999 积分</span></div></div></td><td><span class="evt-tag evt-send">对话发送</span></td><td class="obj-cell"><span class="type-tag type-skill">技能</span><span class="plat-tag">1688</span><span class="obj-name">供应商分析</span></td><td><span class="plat-tag">工作台</span></td><td>1688选品专家</td><td class="qtext">我是LOTMI跨境买家帮我在1688上找高客单价利润高的货品</td><td><button class="link-btn" @click="openDrawer(9)">对话</button></td></tr>
-          <tr><td>12-17 17:22</td><td><div class="ucell"><div class="u-line1"><span class="uphone">15088378214</span><span class="unick">Fiona</span></div><div class="u-line2"><span class="uplan">专业版</span><span class="uexp soon">到期 2026-12-25（剩 7 天）</span><span class="ucred">剩余 412 积分</span></div></div></td><td><span class="evt-tag evt-dl">报告下载</span></td><td class="obj-cell"><span class="type-tag type-report">报告</span><span class="plat-tag">OZON</span><span class="obj-name">俄区店铺体检报告</span></td><td><span class="plat-tag">工作台</span></td><td>OZON选品专家</td><td class="qtext">下载格式 PDF（接口成功）</td><td><button class="link-btn" @click="openDrawer(10)">对话</button></td></tr>
-        </tbody>
-      </table>
+    <div v-if="trackTab === 'evt'" class="table-panel">
+      <div class="panel-head"><h3>事件明细 <small class="guide">{{ data.eventRows.length }} 条 · 时间倒序</small></h3>
+        <span class="guide">按钮点击与请求结果分别记录，只有成功结果计入下载次数</span>
       </div>
-      <div class="table-foot"><span class="tf-info">共 3,250 条记录 · 当前筛选出 12 条</span><div class="pager"><span class="pg-total">共 1 页</span><button class="pg-btn" disabled title="首页">«</button><button class="pg-btn" disabled title="上一页">‹</button><button class="pg-num active">1</button><button class="pg-btn" disabled title="下一页">›</button><button class="pg-btn" disabled title="末页">»</button></div></div>
+      <div class="table-scroll">
+        <table class="tracking-table">
+          <thead><tr><th>时间</th><th>用户</th><th>事件 / 结果</th><th>对象 / 平台</th><th>页面 / 专家</th><th>对话内容 / 行为说明</th><th class="ops">操作</th></tr></thead>
+          <tbody>
+            <tr v-for="e in pageEvents" :key="e.id" :class="{internal: e.user.internal}">
+              <td>{{ e.time.slice(5) }}<small v-if="e.openId || e.visitId">{{ e.openId || e.visitId }}</small></td>
+              <td><TrackingUserCell :user="e.user" /></td>
+              <td>
+                <span class="evt-tag" :class="e.ok === false ? 'stt-fail' : 'evt-' + e.tone">{{ e.label }}</span>
+                <small :class="{ 'failure-text': e.ok === false }">{{ [e.source, phaseText(e)].filter(Boolean).join(' · ') }}</small>
+              </td>
+              <td>
+                <button v-if="e.doc" class="file-link" @click="locate('rdl', e.doc)">{{ e.doc.report.name }}</button>
+                <span v-else>{{ eventObject(e) }}</span>
+                <small>{{ e.platform }}</small>
+              </td>
+              <td>{{ e.page }}<small>{{ e.expert }}</small></td>
+              <td class="qtext" :title="e.note">{{ e.note }}</td>
+              <td class="ops">
+                <button class="link-btn" @click="openDrawer(e)">{{ e.record.convId ? '对话' : '详情' }}</button>
+                <button v-if="e.doc" class="link-btn" @click="showTrace(e.doc, e.openId)">行为明细</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-if="!pageEvents.length" class="tracking-empty">暂无符合条件的事件，请调整筛选条件。</div>
+      <div v-else class="table-foot">
+        <span>第 {{ (eventPage - 1) * pageSize + 1 }}–{{ (eventPage - 1) * pageSize + pageEvents.length }} 条 / 共 {{ data.eventRows.length }} 条</span>
+        <div class="pager">
+          <button class="pg-btn" :disabled="eventPage === 1" @click="eventPage--">上一页</button>
+          <button v-for="n in pageCount" :key="n" class="pg-num" :class="{active: n === eventPage}" @click="eventPage = n">{{ n }}</button>
+          <button class="pg-btn" :disabled="eventPage === pageCount" @click="eventPage++">下一页</button>
+        </div>
+      </div>
     </div>
 
     <!-- ② 技能明细 -->
@@ -125,25 +142,8 @@
     </div>
 
     <!-- ④ 报告明细 -->
-    <div class="table-panel" v-show="trackTab === 'rdl'">
-      <div class="panel-head"><h3>报告明细<small style="color:var(--muted);font-weight:normal;font-size:11px;margin-left:8px">近 14 天 · 共 23 条 · 展示最近 8 条</small></h3><span style="font-size:11px;color:var(--muted)">每行可看：报告名称 / 平台 / 专家 / 下载人 / 格式 / 结果</span></div>
-      <div class="table-scroll">
-        <table>
-        <thead><tr><th>时间</th><th>报告名称</th><th>平台</th><th>所属专家</th><th>下载人</th><th>行为</th><th>格式</th><th>状态</th></tr></thead>
-        <tbody>
-          <tr><td>12-18 09:47</td><td><b>达人带货分析报告</b></td><td><span class="plat-tag">TikTok</span></td><td>TikTok 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17689946861</span><span class="unick">有维6861</span></div><div class="u-line2"><span class="uplan">运营赠送套餐</span><span class="uexp soon">到期 2027-01-11（剩 24 天）</span><span class="ucred">剩余 51,709 积分</span></div></div></td><td><span class="evt-tag evt-dl">下载</span></td><td>HTML</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-18 10:02</td><td><b>宠物用品选品报告</b></td><td><span class="plat-tag">TEMU</span></td><td>TEMU 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">13762429498</span><span class="unick">五尺二寸11</span></div><div class="u-line2"><span class="uplan">专业版</span><span class="uexp ok">到期 2027-02-28</span><span class="ucred">剩余 8,420 积分</span></div></div></td><td><span class="evt-tag evt-gen">生成</span></td><td>HTML</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-18 09:12</td><td><b>高可调节书桌竞品报告</b></td><td><span class="plat-tag">亚马逊</span></td><td>亚马逊选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">18850649822</span><span class="unick">阿澄</span></div><div class="u-line2"><span class="uplan">旗舰版</span><span class="uexp ok">到期 2027-03-15</span><span class="ucred">剩余 13,900 积分</span></div></div></td><td><span class="evt-tag evt-gen">生成</span></td><td>HTML</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-17 17:22</td><td><b>俄区店铺体检报告</b></td><td><span class="plat-tag">OZON</span></td><td>OZON 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">15088378214</span><span class="unick">Fiona</span></div><div class="u-line2"><span class="uplan">专业版</span><span class="uexp soon">到期 2026-12-25（剩 7 天）</span><span class="ucred">剩余 412 积分</span></div></div></td><td><span class="evt-tag evt-dl">下载</span></td><td>PDF</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-17 16:20</td><td><b>TEMU 宠物用品选品报告</b></td><td><span class="plat-tag">TEMU</span></td><td>TEMU 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">13762429498</span><span class="unick">五尺二寸11</span></div><div class="u-line2"><span class="uplan">专业版</span><span class="uexp ok">到期 2027-02-28</span><span class="ucred">剩余 8,420 积分</span></div></div></td><td><span class="evt-tag evt-dl">下载</span></td><td>XLSX</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-17 15:05</td><td><b>亚马逊宠物用品趋势报告</b></td><td><span class="plat-tag">亚马逊</span></td><td>亚马逊选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17607239024</span><span class="unick">施昌盛</span></div><div class="u-line2"><span class="uplan">内部测试套餐</span><span class="uexp internal">到期 长期有效</span><span class="ucred">剩余 9,999 积分</span></div></div></td><td><span class="evt-tag evt-gen">生成</span></td><td>HTML</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-16 19:30</td><td><b>1688 供应商比价报告</b></td><td><span class="plat-tag">1688</span></td><td>1688 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">13722107654</span><span class="unick">栗子喵</span></div><div class="u-line2"><span class="uplan">专业版</span><span class="uexp soon">到期 2026-12-31（剩 13 天）</span><span class="ucred">剩余 1,265 积分</span></div></div></td><td><span class="evt-tag evt-dl">下载</span></td><td>PDF</td><td><span class="stt-ok">成功</span></td></tr>
-          <tr><td>12-16 14:12</td><td><b>TikTok 直播家居选品报告</b></td><td><span class="plat-tag">TikTok</span></td><td>TikTok 选品专家</td><td><div class="ucell"><div class="u-line1"><span class="uphone">17689946861</span><span class="unick">有维6861</span></div><div class="u-line2"><span class="uplan">运营赠送套餐</span><span class="uexp soon">到期 2027-01-11（剩 24 天）</span><span class="ucred">剩余 51,709 积分</span></div></div></td><td><span class="evt-tag evt-dl">下载</span></td><td>HTML</td><td><span class="stt-fail">失败</span></td></tr>
-        </tbody>
-      </table>
-      </div>
-      <div class="table-foot"><span class="tf-info">近 14 天共 23 条（生成 9 · 下载 14）· 失败 1 次</span><div class="pager"><span class="pg-total">共 3 页</span><button class="pg-btn" disabled title="首页">«</button><button class="pg-btn" disabled title="上一页">‹</button><button class="pg-num active">1</button><button class="pg-num">2</button><button class="pg-num">3</button><button class="pg-btn" title="下一页">›</button><button class="pg-btn" title="末页">»</button></div></div>
-    </div>
+    <ReportAnalysis v-if="trackTab === 'rdl'" v-model:source="trackFilters.source" :data="data"
+      @preview="openReport" @trace="showTrace" @chat="openChat" />
 
     <!-- ⑤ 专家明细 -->
     <div v-show="trackTab === 'exp'">
@@ -183,32 +183,62 @@
     </div>
 
     <!-- ⑥ 导出明细 -->
-    <div class="table-panel" v-show="trackTab === 'rex'">
-      <div class="panel-head"><h3>导出明细<small style="color:var(--muted);font-weight:normal;font-size:11px;margin-left:8px">近 14 天 · 共 17 次导出 · 展示最近 6 次</small></h3><span style="font-size:11px;color:var(--muted)">导出文件名可点击下载 · 行尾「对话明细」跳转前台对应会话</span></div>
-      <div class="table-scroll">
-        <table>
-        <thead><tr><th>导出时间</th><th>导出文件名</th><th>平台</th><th>所属专家</th><th>导出人</th><th>导出条数</th><th>状态</th><th>操作</th></tr></thead>
-        <tbody>
-          <tr v-for="(r, ri) in exportRows" :key="ri">
-            <td>{{ r.time }}</td>
-            <td>
-              <button class="file-link" :class="{ 'is-failed': !r.ok }" :title="r.ok ? `点击下载 ${r.file}` : `导出失败（${r.status}），未生成文件`" @click="downloadExport(r)">
-                <span class="file-ext" :class="r.ext">{{ r.ext.toUpperCase() }}</span>{{ r.file }}<span v-if="r.ok" class="file-dl">↓</span>
-              </button>
-            </td>
-            <td><span class="plat-tag">{{ r.platform }}</span></td>
-            <td>{{ r.expert }}</td>
-            <td><div class="ucell"><div class="u-line1"><span class="uphone">{{ r.phone }}</span><span class="unick">{{ r.nick }}</span></div><div class="u-line2"><span class="uplan">{{ r.plan }}</span><span class="uexp" :class="r.expTone">{{ r.exp }}</span><span class="ucred">{{ r.cred }}</span></div></div></td>
-            <td>{{ r.count }} 条</td>
-            <td><span :class="r.ok ? 'stt-ok' : 'stt-fail'">{{ r.status }}</span></td>
-            <td><button class="link-btn" title="跳转到前台对应会话的对话明细" @click="openExportChat(r)">对话明细 ↗</button></td>
-          </tr>
-        </tbody>
-      </table>
+    <div v-if="trackTab === 'rex'" class="table-panel">
+      <div class="panel-head"><h3>导出明细 <small class="guide">共 {{ data.exportRows.length }} 次请求</small></h3>
+        <span class="guide">点击文件名下载演示文件，点击所属报告查看转化</span>
       </div>
-      <div class="table-foot"><span class="tf-info">近 14 天共导出 17 次 · 2,463 条商品（失败 1 次）</span><div class="pager"><span class="pg-total">共 3 页</span><button class="pg-btn" disabled title="首页">«</button><button class="pg-btn" disabled title="上一页">‹</button><button class="pg-num active">1</button><button class="pg-num">2</button><button class="pg-num">3</button><button class="pg-btn" title="下一页">›</button><button class="pg-btn" title="末页">»</button></div></div>
+      <div class="table-scroll">
+        <table class="tracking-table">
+          <thead><tr><th>导出时间</th><th>导出文件名</th><th>导出来源 / 所属报告</th><th>平台 / 专家</th><th>导出人</th><th>条数</th><th>状态</th><th class="ops">操作</th></tr></thead>
+          <tbody>
+            <tr v-for="r in data.exportRows" :key="r.id" :class="{internal: r.user.internal}">
+              <td>{{ r.time.slice(5) }}<small>{{ r.openId || '直接导出' }}</small></td>
+              <td><button class="file-link" :class="{ 'is-failed': !r.ok }" :title="r.ok ? `点击下载 ${r.file}` : `导出失败（${r.failReason}），未生成文件`" @click="downloadExport(r)">
+                <span class="file-ext" :class="r.ext">{{ r.ext.toUpperCase() }}</span>{{ r.file }}<span v-if="r.ok" class="file-dl">↓</span>
+              </button></td>
+              <td><span class="evt-tag" :class="r.doc ? 'evt-ex' : 'evt-aux'">{{ r.source }}</span>
+                <small v-if="r.doc"><button class="file-link" @click="locate('rdl', r.doc)">{{ r.doc.report.name }}</button></small>
+              </td>
+              <td>{{ r.platform }}<small>{{ r.expert }}</small></td>
+              <td><TrackingUserCell :user="r.user" /></td>
+              <td>{{ r.count }} 条</td>
+              <td><span :class="r.ok ? 'stt-ok' : 'stt-fail'">{{ r.ok ? '成功' : '失败' }}</span><small>{{ r.failReason || r.attribution }}</small></td>
+              <td class="ops"><button v-if="r.doc" class="link-btn" @click="showTrace(r.doc, r.openId)">行为明细</button>
+                <button class="link-btn" @click="openChat(r)">对话明细 ↗</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-if="!data.exportRows.length" class="tracking-empty">暂无符合条件的导出记录，请调整筛选条件。</div>
+      <div v-else class="table-foot">成功 {{ successfulExports.length }} 次 · 共 {{ exportedCount }} 条商品 · 失败 {{ data.exportRows.length - successfulExports.length }} 次（失败行展示申请条数）</div>
     </div>
-  
+
+    <!-- 报告行为时间线：不截断用户的完整历史，来源和打开编号可核对到请求。 -->
+    <template v-if="traceDoc">
+      <div class="drawer-mask show" @click="traceDoc = null"></div>
+      <aside class="drawer open report-trace" role="dialog" aria-label="报告行为明细">
+        <div class="drawer-head"><h3>报告行为明细</h3><button class="drawer-close" aria-label="关闭行为明细" @click="traceDoc = null">×</button></div>
+        <div class="drawer-body">
+          <div class="trace-card">
+            <button class="file-link" @click="openReport(traceDoc.report)">{{ traceDoc.report.name }} · 预览报告</button>
+            <p>{{ traceDoc.id }} · {{ traceDoc.user.nick }} · {{ traceDoc.expert }}</p>
+            <div class="trace-links">
+              <button class="link-btn" @click="locate('evt', traceDoc)">查看关联事件</button>
+              <button class="link-btn" @click="locate('rex', traceDoc)">查看关联导出</button>
+              <button class="link-btn" @click="openChat(traceDoc)">对话跳转 ↗</button>
+            </div>
+          </div>
+          <p class="guide">完整历史 · 按时间正序，不受列表日期限制。相同打开编号只计一次转化。</p>
+          <ol class="timeline">
+            <li v-for="e in timeline" :key="e.id" :class="{highlight: traceOpen && e.openId === traceOpen, failed: e.ok === false}">
+              <div><time>{{ e.time.slice(5) }}</time><b>{{ e.label }}</b> {{ phaseText(e) }}</div>
+              <div class="trace-meta">{{ [e.source, e.visitId, e.openId, e.requestId].filter(Boolean).join(' · ') }}</div>
+              <div>{{ e.note }}</div>
+            </li>
+          </ol>
+        </div>
+      </aside>
+    </template>
 
     <!-- ===== 对话内容追溯抽屉 ===== -->
     <div class="drawer-mask" :class="{ show: drawerOpen }" @click="closeDrawer"></div>
@@ -307,8 +337,8 @@
             <div class="rc-h">{{ reportView.conclHead }}</div>
             <div v-for="(t, ti) in reportView.tier" :key="ti" class="rc-tier"><b>{{ t[0] }}</b>：{{ t[1] }}</div>
           </div>
-          <div class="rpt-sec-h">TOP 商品明细（节选 5 行）</div>
-          <table class="rpt-table">
+          <div v-if="reportView.rows.length" class="rpt-sec-h">TOP 商品明细（节选 {{ reportView.rows.length }} 行）</div>
+          <table v-if="reportView.rows.length" class="rpt-table">
             <thead><tr><th v-for="(c, ci) in reportView.cols" :key="ci">{{ c }}</th></tr></thead>
             <tbody><tr v-for="(r, ri) in reportView.rows" :key="ri"><td v-for="(c, ci) in r" :key="ci">{{ c }}</td></tr></tbody>
           </table>
@@ -332,10 +362,13 @@
  * 事件明细行可打开「对话内容追溯」抽屉，抽屉内可预览报告原文、查看积分明细与行为链路。
  * 当前为内嵌演示数据，正式版接入真实埋点 API 后替换取数即可。
  */
-import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { demoRecords, demoReportData, type DemoRecord, type DemoReport } from '@/constants/workbenchDemoData'
 import { createExcelBlob } from '@/utils/excel'
+import ReportAnalysis from '@/components/ReportAnalysis.vue'
+import TrackingUserCell from '@/components/TrackingUserCell.vue'
+import { defaults, events, eventTypes, rate, reports, selectTracking, type TrackEvent, type ExportRow, type TrackedReport } from '@/constants/reportTracking'
 
 type TrackTabKey = 'evt' | 'skl' | 'mcpd' | 'rdl' | 'exp' | 'rex'
 const TRACK_TAB_NAMES: Record<TrackTabKey, string> = {
@@ -352,23 +385,63 @@ function showToast(msg: string): void {
 }
 onBeforeUnmount(() => { if (toastTimer) clearTimeout(toastTimer) })
 
-/** 筛选条件（对齐演示稿：用户类型 / 事件类型 / 页面 / 平台 / 专家 5 个下拉 + 用户关键词 + 起止日期）；用户类型默认选中「有维AI 用户」 */
-const DEFAULT_USER_TYPE = '有维AI 用户'
-const trackFilters = reactive({
-  userType: DEFAULT_USER_TYPE, eventType: '全部', page: '全部', platform: '全部', expert: '全部',
-  user: '', dateFrom: '2026-12-04', dateTo: '2026-12-18'
+const trackFilters = reactive({ ...defaults })
+const linkedTab = computed(() => ['evt', 'rdl', 'rex'].includes(trackTab.value))
+const focusDoc = computed(() => reports.find(d => d.id === trackFilters.reportId))
+const invalidDate = computed(() => !!trackFilters.dateTo && trackFilters.dateFrom > trackFilters.dateTo)
+const data = computed(() => selectTracking(trackFilters))
+const eventPage = ref(1)
+const pageSize = 12
+const pageCount = computed(() => Math.ceil(data.value.eventRows.length / pageSize))
+const pageEvents = computed(() => data.value.eventRows.slice((eventPage.value - 1) * pageSize, eventPage.value * pageSize))
+const successfulExports = computed(() => data.value.exportRows.filter(e => e.ok))
+const exportedCount = computed(() => successfulExports.value.reduce((sum, e) => sum + e.count, 0))
+const summaryCards = computed(() => {
+  if (trackTab.value === 'rex') {
+    const rows = data.value.exportRows
+    const ok = successfulExports.value.length
+    const tables = rows.filter(e => e.doc)
+    return [
+      ['导出请求', rows.length, '含失败请求'], ['报告内表格下载', tables.length, `成功 ${tables.filter(e => e.ok).length} 次`],
+      ['对话内直接导出', rows.length - tables.length, '不计入报告转化'], ['成功导出', ok, `共 ${exportedCount.value} 条商品`],
+      ['导出失败', rows.length - ok, '不生成下载文件'], ['导出成功率', rate(ok, rows.length), '成功请求 / 全部请求']
+    ] as const
+  }
+  const rows = linkedTab.value ? data.value.eventRows : events
+  const count = (category: string) => rows.filter(e => e.category === category).length
+  const downloads = rows.filter(e => e.phase === '结果' && e.ok)
+  return [
+    [linkedTab.value ? '事件数' : '全部演示事件', rows.length, `活跃用户 ${new Set(rows.map(e => e.user.id)).size} 人`],
+    ['对话发送（使用量）', count('对话发送（使用量）'), '仅统计开始查询'], ['历史对话点击', count('历史对话点击'), '仅打开会话不计使用量'],
+    ['报告卡片点击', count('报告卡片点击'), `另有自动展开 ${count('自动展开报告')} 次`],
+    ['原报告下载', downloads.filter(e => e.category === '原报告下载').length, '仅统计成功返回'],
+    ['报告内表格下载', downloads.filter(e => e.category === '报告内表格下载').length, `另有直接导出成功 ${downloads.filter(e => e.category === '对话内直接导出').length} 次`]
+  ] as const
 })
+function phaseText(e: TrackEvent) {
+  return e.phase === '点击' ? '按钮点击' : e.phase === '结果' ? (e.ok ? '请求成功' : '请求失败') : ''
+}
+function eventObject(e: TrackEvent) {
+  if (e.category === '历史对话点击') return '历史对话'
+  if (e.page === '定价页') return '专业版套餐'
+  if (e.category === '对话内直接导出') return '对话内表格'
+  return e.record.src.split(' → ').pop() || '—'
+}
 const echoPrefix = ref('当前筛选')
+watch(trackFilters, () => { eventPage.value = 1; echoPrefix.value = '当前筛选' }, { flush: 'sync' })
 const trackParts = computed<string[]>(() => {
   const f = trackFilters
   const parts: string[] = []
   if (f.userType !== '全部') parts.push('用户类型=' + f.userType)
-  if (f.eventType !== '全部') parts.push('事件类型=' + f.eventType)
+  if (trackTab.value === 'evt' && f.eventType !== '全部') parts.push('事件类型=' + f.eventType)
+  if (trackTab.value === 'rdl' && f.status !== '全部') parts.push('下载状态=' + f.status)
+  if (trackTab.value === 'rdl' && f.source !== '全部') parts.push('查看来源=' + f.source)
+  if (trackTab.value === 'rex' && f.exportSource !== '全部') parts.push('导出来源=' + f.exportSource)
   if (f.page !== '全部') parts.push('页面=' + f.page)
   if (f.platform !== '全部') parts.push('平台=' + f.platform)
   if (f.expert !== '全部') parts.push('专家=' + f.expert)
   if (f.user.trim()) parts.push('用户=' + f.user.trim())
-  if (f.dateFrom && f.dateTo) parts.push('日期 ' + f.dateFrom + ' ~ ' + f.dateTo)
+  if (f.dateFrom || f.dateTo) parts.push(`日期 ${f.dateFrom || '不限'} ~ ${f.dateTo || '不限'}`)
   return parts
 })
 const echoBody = computed<string>(() => {
@@ -387,19 +460,15 @@ function switchTrackTab(t: TrackTabKey): void {
   }
 }
 function trackSearch(): void {
+  if (invalidDate.value) { showToast('开始日期不能晚于结束日期'); return }
+  eventPage.value = 1
   echoPrefix.value = '已按筛选条件查询'
   const parts = trackParts.value
   showToast(`已按「${TRACK_TAB_NAMES[trackTab.value]}」筛选条件查询：${parts.length ? parts.join(' · ') : '全部条件'}`)
 }
 function trackReset(): void {
-  trackFilters.userType = DEFAULT_USER_TYPE
-  trackFilters.eventType = '全部'
-  trackFilters.page = '全部'
-  trackFilters.platform = '全部'
-  trackFilters.expert = '全部'
-  trackFilters.user = ''
-  trackFilters.dateFrom = '2026-12-04'
-  trackFilters.dateTo = '2026-12-18'
+  Object.assign(trackFilters, defaults)
+  eventPage.value = 1
   echoPrefix.value = '当前筛选'
   showToast('已重置筛选条件')
 }
@@ -439,25 +508,31 @@ const expertBreakdown = withBar([
 ])
 
 /* ---------- 导出明细：导出文件下载 + 跳转前台对话明细 ---------- */
-interface ExportRow {
-  time: string; file: string; ext: 'xlsx' | 'csv'; platform: string; expert: string
-  phone: string; nick: string; plan: string; exp: string; expTone: 'ok' | 'soon'; cred: string
-  count: number; ok: boolean; status: string; failReason?: string; convId: string
-}
-const exportRows: ExportRow[] = [
-  { time: '12-18 10:02', file: '宠物用品选品报告_TEMU_120条.xlsx', ext: 'xlsx', platform: 'TEMU', expert: 'TEMU 选品专家', phone: '13762429498', nick: '五尺二寸11', plan: '专业版', exp: '到期 2027-02-28', expTone: 'ok', cred: '剩余 8,420 积分', count: 120, ok: true, status: '成功', convId: 'conv-20261218-1002-temu' },
-  { time: '12-18 08:55', file: '直播家居选品报告_TikTok_86条.xlsx', ext: 'xlsx', platform: 'TikTok', expert: 'TikTok 选品专家', phone: '17689946861', nick: '有维6861', plan: '运营赠送套餐', exp: '到期 2027-01-11（剩 24 天）', expTone: 'soon', cred: '剩余 51,709 积分', count: 86, ok: false, status: '失败（MCP 超时）', failReason: 'MCP 超时', convId: 'conv-20261218-0855-tiktok' },
-  { time: '12-17 18:12', file: '达人带货分析_TikTok_47条.csv', ext: 'csv', platform: 'TikTok', expert: 'TikTok 选品专家', phone: '17689946861', nick: '有维6861', plan: '运营赠送套餐', exp: '到期 2027-01-11（剩 24 天）', expTone: 'soon', cred: '剩余 51,709 积分', count: 47, ok: true, status: '成功', convId: 'conv-20261218-1021-tiktok' },
-  { time: '12-17 16:20', file: 'TEMU宠物用品_近30天热销_210条.xlsx', ext: 'xlsx', platform: 'TEMU', expert: 'TEMU 选品专家', phone: '13762429498', nick: '五尺二寸11', plan: '专业版', exp: '到期 2027-02-28', expTone: 'ok', cred: '剩余 8,420 积分', count: 210, ok: true, status: '成功', convId: 'conv-20261217-1620-temu' },
-  { time: '12-17 11:05', file: '亚马逊宠物用品_销量500-5000_158条.csv', ext: 'csv', platform: '亚马逊', expert: '亚马逊选品专家', phone: '17607239024', nick: '施昌盛', plan: '内部测试套餐', exp: '到期 长期有效', expTone: 'ok', cred: '剩余 9,999 积分', count: 158, ok: true, status: '成功', convId: 'conv-20261218-0958-amazon' },
-  { time: '12-16 20:41', file: '1688高客单价货源_96条.xlsx', ext: 'xlsx', platform: '1688', expert: '1688 选品专家', phone: '13722107654', nick: '栗子喵', plan: '专业版', exp: '到期 2026-12-31（剩 13 天）', expTone: 'soon', cred: '剩余 1,265 积分', count: 96, ok: true, status: '成功', convId: 'conv-20261217-1840-1688' }
-]
 const FRONTEND_CHAT_URL = 'https://www.youweiai.net/agent/draft'
-
-/** 行尾「对话明细」：新标签页打开前台对应会话的对话明细并定位到导出该文件的对话 */
-function openExportChat(r: ExportRow): void {
-  window.open(`${FRONTEND_CHAT_URL}?conversationId=${r.convId}`, '_blank')
-  showToast(`已在新标签页打开前台对话明细 ${r.convId}，并定位到导出该文件的对话`)
+function openChat(item: TrackedReport | ExportRow) {
+  const { convId, msgId } = item.record
+  if (!convId) { showToast('未关联前台会话'); return }
+  const query = new URLSearchParams({ conversationId: convId })
+  if (msgId) query.set('msgId', msgId)
+  window.open(`${FRONTEND_CHAT_URL}?${query}`, '_blank', 'noopener')
+  showToast('已请求新标签页打开对应前台对话')
+}
+const traceDoc = ref<TrackedReport | null>(null)
+const traceOpen = ref('')
+const timeline = computed(() => events.filter(e => e.doc?.id === traceDoc.value?.id).reverse())
+function showTrace(doc: TrackedReport, openId = '') {
+  traceDoc.value = doc
+  traceOpen.value = openId
+}
+function locate(tab: 'evt' | 'rdl' | 'rex', doc: TrackedReport) {
+  traceDoc.value = null
+  trackFilters.reportId = doc.id
+  if (tab === 'evt') trackFilters.eventType = '全部'
+  if (tab === 'rdl') { trackFilters.status = '全部'; trackFilters.source = '全部' }
+  if (tab === 'rex') trackFilters.exportSource = '全部'
+  eventPage.value = 1
+  switchTrackTab(tab)
+  showToast(`已定位到「${doc.report.name}」的${TRACK_TAB_NAMES[tab]}`)
 }
 
 const EXPORT_COLS: Array<{ header: string; width: number; kind?: 'text' | 'integer' | 'money' }> = [
@@ -544,10 +619,15 @@ async function downloadExport(r: ExportRow): Promise<void> {
 /* ---------- 对话内容追溯抽屉 ---------- */
 const drawerOpen = ref(false)
 const activeRecord = ref<DemoRecord>(demoRecords[0])
-function openDrawer(i: number): void {
-  const d = demoRecords[i]
-  if (!d) return
-  activeRecord.value = d
+function openDrawer(e: TrackEvent): void {
+  const { record: d, user } = e
+  const linked = d.convId ? events.filter(item => item.record.convId === d.convId && item.record.msgId === d.msgId && item.user.id === user.id).reverse() : []
+  activeRecord.value = {
+    ...d, t: e.time.slice(5), u: `${user.internal ? '内部-' : ''}${user.nick}（${user.phone.slice(0, 3)}****${user.phone.slice(-4)}）`,
+    e: [e.label, phaseText(e)].filter(Boolean).join(' · '), pg: e.page,
+    src: [e.source, e.openId, e.doc ? e.note : d.src].filter(Boolean).join(' · '),
+    chain: linked.length ? linked.map(a => `${a.time.slice(5)} ${a.label} ${phaseText(a)} ${a.openId || ''}${a.label === '对话发送' ? ' 使用量 +1' : ''}`) : d.chain
+  }
   drawerOpen.value = true
 }
 function closeDrawer(): void { drawerOpen.value = false }
@@ -614,10 +694,50 @@ const reportView = computed(() => {
   const rep = activeReport.value
   if (!rep) return null
   const detail = demoReportData[rep.filename]
-  if (!detail) return null
+  if (!detail) return {
+    filename: rep.filename, title: rep.name, sub: rep.meta, tags: [rep.platform, '演示摘要'], kpis: [],
+    conclHead: '报告摘要', tier: rep.preview.map((text, i) => [`要点 ${i + 1}`, text]), cols: [], rows: []
+  }
   return { filename: rep.filename, ...detail }
 })
 function openReport(rep: DemoReport | null): void { if (rep) activeReport.value = rep }
 function closeReport(): void { activeReport.value = null }
 function notify(msg: string): void { ElMessage.info(msg) }
 </script>
+
+<style>
+.wb-track .tabs{overflow-x:auto}
+.wb-track .tabs .tab{white-space:nowrap;padding:9px clamp(10px,1.25vw,22px);margin-bottom:0}
+.wb-track .filter-echo,.wb-track .panel-head{flex-wrap:wrap;gap:6px}
+.wb-track .guide,.wb-track .tracking-table small{font-size:11px;font-weight:400;color:var(--muted)}
+.wb-track .tracking-kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.wb-track .tracking-kpis .kpi{padding:12px 13px}
+.wb-track .tracking-kpis .k-value{font-variant-numeric:tabular-nums}
+.wb-track .tracking-table{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wb-track .tracking-table small:not(:empty){display:block;margin-top:4px}
+.wb-track .tracking-table small.failure-text,.wb-track .tracking-table small.error{color:#b64635}
+.wb-track .tracking-table .qtext{min-width:160px;max-width:260px}
+.wb-track .tracking-table td,.wb-track .tracking-table th{padding:10px}
+.wb-track .tracking-table tbody tr:nth-child(odd){background:white}
+.wb-track .tracking-table tbody tr:hover{background:var(--green-light)}
+.wb-track .tracking-table .ops{position:sticky;right:0;background:inherit;box-shadow:-6px 0 9px -7px #26463d55;z-index:2}
+.wb-track .tracking-table th.ops{background:#f7faf9}
+.wb-track .tracking-table .link-btn{white-space:nowrap}
+.wb-track .tracking-empty{padding:38px 16px;text-align:center;color:var(--muted)}
+.wb-track .focus-doc{background:white;border:1px solid #bbd4ce;border-radius:6px;padding:3px 6px;color:var(--green);cursor:pointer;font:inherit}
+.wb-track .report-trace{max-width:96vw}
+.wb-track .trace-card{padding:14px 16px;background:var(--green-light);border-radius:10px;margin-bottom:14px}
+.wb-track .trace-card .file-link{font-size:15px}
+.wb-track .trace-card p{font-size:12px;margin:7px 0}
+.wb-track .trace-links{display:flex;flex-wrap:wrap;gap:10px}
+.wb-track .timeline{list-style:none;padding:0 0 0 12px;margin:16px 0;font-size:12px}
+.wb-track .timeline li{position:relative;padding:6px 14px 12px;border-left:1px solid #cce0db;line-height:1.65;overflow-wrap:anywhere}
+.wb-track .timeline li:before{content:'';position:absolute;left:-5px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--green)}
+.wb-track .timeline li.highlight{background:#f1f8f6}
+.wb-track .timeline li.failed,.wb-track .timeline li.failed b{color:#af412c}
+.wb-track .timeline li.failed:before{background:#af412c}
+.wb-track .timeline time,.wb-track .trace-meta{color:var(--muted);font-size:11px;margin-right:10px;font-variant-numeric:tabular-nums}
+.wb-track .timeline b{color:var(--green-deep);margin-right:6px}
+@media(max-width:1280px){.wb-track .tracking-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){.wb-track .tracking-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
