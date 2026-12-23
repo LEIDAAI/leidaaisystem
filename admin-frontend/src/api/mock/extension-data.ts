@@ -611,7 +611,66 @@ realFBS 模式下卖家自发货，物流线路选择直接影响时效与履约
       ] }
       appendAskRounds(chat) // v13：每个种子会话含 2 轮问话（第 2 轮为用户追问）
       return chat
-    }),
+    })
+      // v36 客户分析口径样本：在 24 条基础会话后追加 12 条特殊会话（id 25~36），
+      // 覆盖 推进轮（反问悬置）/ 失败轮（执行失败·部分完成·用户停止）/ 无效轮（0 消息），
+      // 让「对话结果」筛选四类都有演示数据；分属 userId 1~8 中的高活跃用户，便于客户级标签（追问未闭环/失败轮）联动演示。
+      .concat([
+        // 推进轮 ×2：专家反问后用户未回复（最后一条为 assistant 追问）
+        { id:25,userId:1,expertId:1,title:'毛毡制品选品',createdAt:'2026-12-21 07:25:00',deletedAt:null,deleteReason:'',messages:[
+          { role:'user',content:'想做毛毡相关产品，帮我看看有什么可做的',createdAt:'2026-12-21 07:25:00' },
+          { role:'assistant',content:'请问目标平台是哪个？期望价位区间是多少？补充后我按平台和价位筛选候选商品并出对比结论。',createdAt:'2026-12-21 07:32:00' }
+        ] },
+        { id:26,userId:3,expertId:3,title:'汽车方向盘套选品',createdAt:'2026-12-21 20:05:00',deletedAt:null,deleteReason:'',messages:[
+          { role:'user',content:'汽车方向盘套在 TikTok 美区能推吗',createdAt:'2026-12-21 20:05:00' },
+          { role:'assistant',content:'请问目标车型范围与客单价预期是多少？确认后我拉 TikTok 商品榜做趋势与竞争度对比。',createdAt:'2026-12-21 20:12:00' }
+        ] },
+        // 失败轮 ×3：执行失败 / 部分完成 / 用户停止
+        { id:27,userId:4,expertId:2,title:'OZON 饰品热销 TOP200',createdAt:'2026-12-21 14:30:00',deletedAt:null,deleteReason:'',messages:[
+          { role:'user',content:'OZON 俄罗斯站饰品热销 TOP200，要价格和销量数据',createdAt:'2026-12-21 14:30:00' },
+          { role:'assistant',content:'已拆解任务：类目树定位 + 分页抓取候选商品。',createdAt:'2026-12-21 14:36:00' },
+          { role:'assistant',content:'抓取中断：OZON 类目接口返回异常，任务失败，本轮已消耗积分不退。',createdAt:'2026-12-21 15:02:00' }
+        ] },
+        { id:28,userId:5,expertId:1,title:'Amazon+TikTok 美区 Top30',createdAt:'2026-12-22 17:30:00',deletedAt:null,deleteReason:'',messages:[
+          { role:'user',content:'Amazon + TikTok 美区连续销量 Top30 帮我拉一份对比清单',createdAt:'2026-12-22 17:30:00' },
+          { role:'assistant',content:'Amazon 部分完成：榜单与候选对比表格已生成；TikTok 部分数据缺失，视频榜接口超时。',createdAt:'2026-12-22 18:02:00' }
+        ] },
+        { id:29,userId:6,expertId:3,title:'TikTok 马来银饰抓取',createdAt:'2026-12-22 13:03:00',deletedAt:null,deleteReason:'',messages:[
+          { role:'user',content:'TikTok 马来站银饰类目热销视频帮我看下',createdAt:'2026-12-22 13:03:00' },
+          { role:'assistant',content:'视频榜抓取中，预计还需 2 分钟…',createdAt:'2026-12-22 13:10:00' },
+          { role:'user',content:'太慢了，不用查了',createdAt:'2026-12-22 13:15:00' },
+          { role:'assistant',content:'任务已停止，本轮终止。',createdAt:'2026-12-22 13:15:30' }
+        ] },
+        // 无效轮 ×1：0 条消息（发起即失败）
+        { id:30,userId:2,expertId:1,title:'1688 办公家具跨境下游选品',createdAt:'2026-12-20 08:05:00',deletedAt:null,deleteReason:'',messages:[] },
+        // 推进轮 ×1：复杂条件澄清后悬置（首用客户）
+        { id:31,userId:7,expertId:2,title:'亚马逊产品筛选',createdAt:'2026-12-21 16:44:00',deletedAt:null,deleteReason:'',messages:[
+          { role:'user',content:'亚马逊找重量轻、利润高、上架时间短的产品',createdAt:'2026-12-21 16:44:00' },
+          { role:'assistant',content:'请给出重量上限、价格区间与上架时间范围，确认后我按条件跑候选筛选并输出对比结论。',createdAt:'2026-12-21 16:52:00' }
+        ] },
+        // 失败轮 ×1：数据源返回为空
+        { id:32,userId:8,expertId:1,title:'1688 夜灯近 30 天新品',createdAt:'2026-12-21 11:20:00',deletedAt:null,deleteReason:'',messages:[
+          { role:'user',content:'1688 近 30 天新上架的夜灯，按销量排序',createdAt:'2026-12-21 11:20:00' },
+          { role:'assistant',content:'新品榜接口返回为空，重试仍失败，任务失败。',createdAt:'2026-12-21 11:37:00' }
+        ] },
+        // 无效轮 ×1：0 消息
+        { id:33,userId:5,expertId:2,title:'宠物烘干箱快速评估',createdAt:'2026-12-19 09:00:00',deletedAt:null,deleteReason:'',messages:[] },
+        // 推进轮 ×1：全平台总专家反问悬置
+        { id:34,userId:2,expertId:3,title:'欧洲热门类目咨询',createdAt:'2026-12-23 09:12:00',deletedAt:null,deleteReason:'',messages:[
+          { role:'user',content:'欧洲现在什么类目热门',createdAt:'2026-12-23 09:12:00' },
+          { role:'assistant',content:'请问关注哪些国家？倾向大件还是小件？确认范围后我按站点拉热门类目与趋势榜单。',createdAt:'2026-12-23 09:20:00' }
+        ] },
+        // 有效轮 ×1（一问一答、有产出但只有 1 条用户消息 → 客户级归「单轮走」演示）
+        { id:35,userId:6,expertId:1,title:'宠物烘干箱市场分析',createdAt:'2026-12-20 15:00:00',deletedAt:null,deleteReason:'',messages:[
+          { role:'user',content:'宠物烘干箱美国站需求与竞争分析，预算 200 元内',createdAt:'2026-12-20 15:00:00' },
+          { role:'assistant',content:'候选商品对比表格与结论已生成：输出价格带、竞争度与 6 个候选，综合推荐指数已排序。',createdAt:'2026-12-20 15:24:00' }
+        ] },
+        // 失败轮 ×1：部分完成（供应商数据缺失）
+        { id:36,userId:7,expertId:1,title:'DIY 捏捏乐套装评估',createdAt:'2026-12-22 19:10:00',deletedAt:null,deleteReason:'',messages:[
+          { role:'user',content:'DIY 捏捏乐套装这个品能不能做，帮我评估下',createdAt:'2026-12-22 19:10:00' },
+          { role:'assistant',content:'部分完成：需求趋势与竞争度结论已生成；供应商数据缺失，1688 供应链路超时。',createdAt:'2026-12-22 19:40:00' }
+        ] }
+      ]),
     promptHistory:Object.fromEntries(experts.map(e => [e.id,[{ version:1, systemPrompt:e.systemPrompt!,createdAt:e.updatedAt }]])),
     skillCalls:Array.from({ length:24 },(_,i) => ({ skillId:i%2+11, success:i%5!==0,createdAt:new Date(Date.now()-i*86400000).toISOString() })),
     expertVersions: Object.fromEntries(experts.map(e => [e.id, [{ version: e.version, versionName: 'v1（初始种子）', operator: 'admin', note: '初始种子数据', createdAt: e.updatedAt, snapshot: structuredClone(e) }]])),

@@ -6,7 +6,9 @@ import { beijingTime } from '@/utils/chat-time'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import { useTableMaxHeight } from '@/composables/useTableMax'
-import { listChatUsers,listChats,chatMessages,chatAnalysis,deleteChat,restoreChat,exportChat,type ChatItem,type UserChatRow,type ChatAnalysis,type Message } from '@/api/operations'
+import { listChatUsers,listChats,chatMessages,chatAnalysis,deleteChat,restoreChat,exportChat,chatRoundStats,type ChatItem,type UserChatRow,type ChatAnalysis,type Message,type RoundStats } from '@/api/operations'
+import { ROUND_OPTIONS,CUSTOMER_TAG_OPTIONS } from '@/constants/chat-analysis'
+import type { RoundResult,CustomerTag } from '@/constants/chat-analysis'
 import { downloadBlobFile } from '@/utils/download'
 const auth=useAuthStore()
 /** 两级列表表格限高内滚：横向滚动条固定在表格底部，分页吸底悬浮 */
@@ -14,7 +16,7 @@ const {max:listMax,bind:bindList}=useTableMaxHeight(96)
 const {max:chatsMax,bind:bindChats}=useTableMaxHeight(96)
 /** 三级视图：list 用户聚合列表 → user 某用户的对话列表 → chat 单次对话详情 */
 const view=ref<'list'|'user'|'chat'>('list')
-const query=reactive({phone:'',expertIds:[] as string[],keyword:'',start:'',end:'',page:1,pageSize:20})
+const query=reactive({phone:'',expertIds:[] as string[],keyword:'',start:'',end:'',round:'all' as string,custTag:'all' as string,page:1,pageSize:20})
 const userRows=ref<UserChatRow[]>([]),total=ref(0),loading=ref(false)
 const curUser=ref<UserChatRow>(),userChats=ref<ChatItem[]>([]),userLoading=ref(false)
 const curChat=ref<ChatItem>(),messages=ref<Message[]>([]),analysis=ref<ChatAnalysis>(),detailLoading=ref(false)
@@ -29,9 +31,9 @@ const loadedChatId=ref<number>()
 const expertOptions=ref<Array<{id:number;name:string}>>([]),expertLoading=ref(false),expertError=ref(false)
 let expertRequest=0
 async function loadExperts(){const request=++expertRequest;expertLoading.value=true;expertError.value=false;try{const options=await get<Array<{id:number;name:string}>>('/chats/expert-options');if(request===expertRequest)expertOptions.value=options}catch{if(request===expertRequest)expertError.value=true}finally{if(request===expertRequest)expertLoading.value=false}}
-async function load(){const request=++listRequest;loading.value=true;listError.value=false;try{const data=await listChatUsers({expertIds:query.expertIds.join(','),phone:query.phone,keyword:query.keyword,start:query.start,end:query.end,page:query.page,pageSize:query.pageSize,scope:'user-aggregate'});if(request!==listRequest)return;if(!data.list.length&&query.page>1){query.page=Math.max(1,Math.ceil(data.total/query.pageSize));await load();return}userRows.value=data.list;total.value=data.total}catch{if(request===listRequest){listError.value=true;userRows.value=[];total.value=0}}finally{if(request===listRequest)loading.value=false}}
+async function load(){const request=++listRequest;loading.value=true;listError.value=false;try{const data=await listChatUsers({expertIds:query.expertIds.join(','),phone:query.phone,keyword:query.keyword,start:query.start,end:query.end,round:query.round,custTag:query.custTag,page:query.page,pageSize:query.pageSize,scope:'user-aggregate'});if(request!==listRequest)return;if(!data.list.length&&query.page>1){query.page=Math.max(1,Math.ceil(data.total/query.pageSize));await load();return}userRows.value=data.list;total.value=data.total}catch{if(request===listRequest){listError.value=true;userRows.value=[];total.value=0}}finally{if(request===listRequest)loading.value=false}}
 async function search(){if(query.start&&query.end&&query.start>query.end){ElMessage.warning('开始日期不能晚于结束日期');return}query.page=1;await load()}
-function resetSearch(){Object.assign(query,{phone:'',expertIds:[],keyword:'',start:'',end:'',page:1,pageSize:20});load()}
+function resetSearch(){Object.assign(query,{phone:'',expertIds:[],keyword:'',start:'',end:'',round:'all',custTag:'all',page:1,pageSize:20});load()}
 /** 二级视图分页（服务端真实分页，不再一次拉 100 条） */
 const userQuery=reactive({page:1,pageSize:20}),userTotal=ref(0)
 async function openUser(row:UserChatRow){view.value='user';curUser.value=row;userQuery.page=1;askCache.value={};askLoading.value={};askErrors.value={};++expansionVersion;await loadUserChats()}
@@ -58,6 +60,28 @@ async function restoreCurrent(){const c=curChat.value,request=detailRequest;if(!
 const canDelete=computed(()=>auth.hasPerm('chat:delete')),canRestore=computed(()=>auth.hasPerm('chat:restore')),canExport=computed(()=>auth.hasPerm('chat:export'))
 async function download(row:ChatItem,format:'json'|'xlsx'){if(!canExport.value)return;try{const data=await exportChat(row.id,format);const blob=data instanceof Blob?data:new Blob([data.content],{type:'application/json'});downloadBlobFile(data instanceof Blob?`chat-${row.id}.${format}`:data.filename,blob);ElMessage.success('导出成功，已开始下载')}catch(e){console.error('导出失败',e);ElMessage.error('导出失败，请稍后重试')}}
 const safeReport=computed(()=>analysis.value&&loadedChatId.value===curChat.value?.id?staticChatReport(analysis.value.reportHtml):'')
+/** v36 客户分析口径：标签类型 → el-tag 语义色 */
+const TAG_TYPE:Record<string,'success'|'warning'|'danger'|'info'|'primary'>={'有效轮':'success','推进轮':'warning','失败轮':'danger','无效轮':'info','有效多轮':'success','追问未闭环':'warning','单轮走':'info','跨日复访':'primary'}
+function roundTagType(r?:RoundResult){return r?TAG_TYPE[r]??'info':'info'}
+/** 标签悬停口径说明（与客户分析文档判定口径一致） */
+const ROUND_TIPS:Record<string,string>={'有效轮':'有用户提问且产出结构化结论（表格/报告/榜单/对比等）','推进轮':'专家反问澄清后用户未继续回复（待用户补充）','失败轮':'执行失败 / 部分完成 / 用户停止 / 数据源中断','无效轮':'0 条消息：发起即失败或打开即退出'}
+const CUST_TIPS:Record<string,string>={'有效多轮':'存在消息数 ≥ 4 且判为有效轮的会话','追问未闭环':'存在专家反问后未继续的会话（推进轮）','单轮走':'无有效多轮也无追问未闭环（每个会话一问一答即结束）','跨日复访':'不同日期（北京时间）都有会话'}
+const roundTip=(r?:RoundResult)=>r?ROUND_TIPS[r]||'':''
+const custTip=(t:string)=>CUST_TIPS[t]||t
+/** v36 Tab 快捷筛选：点击即筛（替代下拉+查询），带统计徽标；all=全部 */
+const stats=ref<RoundStats>()
+const statsError=ref(false)
+async function loadStats(){statsError.value=false;try{stats.value=await chatRoundStats()}catch{statsError.value=true}}
+function setRound(v:string){query.round=v;query.page=1;load()}
+function setCustTag(v:string){query.custTag=v;query.page=1;load()}
+const roundCount=(v:RoundResult)=>stats.value?.round[v]
+const custCount=(v:CustomerTag)=>stats.value?.cust[v]
+const totalRoundChats=computed(()=>stats.value?Object.values(stats.value.round).reduce((s,n)=>s+n,0):0)
+const totalCustUsers=computed(()=>stats.value?Object.values(stats.value.cust).reduce((s,n)=>s+n,0):0)
+/** 筛选生效回显：非默认的分析口径条件拼进提示（兼容 clearable 清空后的空字符串） */
+const normRound=computed(()=>query.round||'all'),normCustTag=computed(()=>query.custTag||'all')
+const analysisFilterActive=computed(()=>normRound.value!=='all'||normCustTag.value!=='all')
+const analysisFilterText=computed(()=>{const parts:string[]=[];if(normRound.value!=='all')parts.push(`对话结果=${normRound.value}`);if(normCustTag.value!=='all')parts.push(`客户分类=${normCustTag.value}`);return parts.join('，')})
 function downloadReport(){if(!safeReport.value||!curChat.value||!canExport.value)return;downloadBlobFile(`chat-report-${curChat.value.id}.html`,new Blob([safeReport.value],{type:'text/html;charset=utf-8'}))}
 function openReport(){if(!safeReport.value)return;const url=URL.createObjectURL(new Blob([safeReport.value],{type:'text/html;charset=utf-8'}));window.open(url,'_blank','noopener,noreferrer');setTimeout(()=>URL.revokeObjectURL(url),60000)}
 /** 右侧预览面板（对齐前台 AI 对话交互：点击结果卡片 → 右侧标签页预览，可多开） */
@@ -73,7 +97,7 @@ const reportFrameStyle=computed(()=>({width:`${100/reportZoom.value}%`,height:`$
 function zoomStep(d:number){reportZoom.value=Math.min(2,Math.max(0.5,Math.round((reportZoom.value+d*0.1)*10)/10))}
 function zoomReset(){reportZoom.value=1}
 function fullscreenReport(){const el=reportPaneEl.value;if(!el)return;if(document.fullscreenElement){document.exitFullscreen();return}el.requestFullscreen?.().catch(()=>{})}
-onMounted(()=>{load();loadExperts()})
+onMounted(()=>{load();loadExperts();loadStats()})
 </script>
 <template>
 <el-alert title="对话为敏感数据；摘要与消息默认脱敏，查看消息/分析过程及导出均留审计。" type="warning" :closable="false" style="margin-bottom:16px"/>
@@ -89,11 +113,36 @@ onMounted(()=>{load();loadExperts()})
     <el-button @click="resetSearch">重置</el-button>
     <small>日期与时间均为北京时间（UTC+08:00）</small>
   </el-form>
+  <!-- v36 客户分析口径：快捷筛选（对齐客户分析文档样式：两组小药丸 + 底部口径说明；点击即筛，悬停看口径） -->
+  <div class="analysis-panel">
+    <div class="ap-row">
+      <span class="ap-label">对话结果</span>
+      <div class="ap-tabs">
+        <button type="button" class="ap-tab" :class="{active:query.round==='all'}" @click="setRound('all')">全部<i v-if="stats" class="ap-num">{{totalRoundChats}}</i></button>
+        <button v-for="o in ROUND_OPTIONS" :key="o.value" type="button" class="ap-tab" :class="{active:query.round===o.value}" :title="`${o.label}：${o.tip}`" @click="setRound(o.value)">{{o.label}}<i v-if="roundCount(o.value)!==undefined" class="ap-num">{{roundCount(o.value)}}</i></button>
+      </div>
+    </div>
+    <div class="ap-row">
+      <span class="ap-label">客户分类</span>
+      <div class="ap-tabs">
+        <button type="button" class="ap-tab" :class="{active:query.custTag==='all'}" @click="setCustTag('all')">全部<i v-if="stats" class="ap-num">{{totalCustUsers}}</i></button>
+        <button v-for="o in CUSTOMER_TAG_OPTIONS" :key="o.value" type="button" class="ap-tab" :class="{active:query.custTag===o.value}" :title="`${o.label}：${o.tip}`" @click="setCustTag(o.value)">{{o.label}}<i v-if="custCount(o.value)!==undefined" class="ap-num">{{custCount(o.value)}}</i></button>
+      </div>
+    </div>
+    <div class="ap-caption">判定口径：有效轮=有产出结论的会话 · 推进轮=反问后待用户补充 · 失败轮=失败/部分完成/停止 · 无效轮=0 消息；客户分类按客户聚合、分类间不互斥（信号推断口径，非人工复核）</div>
+    <div v-if="analysisFilterActive" class="ap-active">
+      <span class="ap-active-text">已筛：{{analysisFilterText}}</span>
+      <button type="button" class="ap-clear" @click="setRound('all');setCustTag('all')">清除</button>
+    </div>
+    <div v-if="statsError" class="ap-stats-error">统计数字加载失败 <el-button link type="primary" @click="loadStats">重试</el-button></div>
+  </div>
   <el-alert v-if="listError" title="对话列表加载失败" type="error" :closable="false"><el-button link @click="load">重试</el-button></el-alert>
   <el-table v-loading="loading" :data="userRows" :empty-text="listError?'列表加载失败，请重试':'没有符合筛选条件的会话，可重置筛选查看全部'" :max-height="listMax" scrollbar-always-on :ref="bindList">
     <el-table-column label="用户" min-width="140"><template #default="{row}"><b>{{row.wechatNickname}}</b> <small style="color:#999">#{{row.userId}}</small><br/><small style="color:#999">{{row.region}}</small></template></el-table-column>
     <el-table-column prop="phone" label="手机号" width="125"/>
     <el-table-column label="对话数" width="85" align="center"><template #default="{row}">{{row.chatCount}}<small v-if="row.chatCount>row.activeCount" style="color:#f56c6c"><br/>删{{row.chatCount-row.activeCount}}</small></template></el-table-column>
+    <el-table-column label="客户标签" min-width="200"><template #default="{row}"><template v-if="row.tags?.length"><el-tag v-for="t in row.tags" :key="t" :type="TAG_TYPE[t]" size="small" style="margin-right:4px" :title="custTip(t)">{{t}}</el-tag></template><span v-else style="color:#999">—</span></template></el-table-column>
+    <el-table-column label="最新轮次" width="92" align="center"><template #default="{row}"><el-tag v-if="row.latestRound" :type="roundTagType(row.latestRound)" size="small" :title="roundTip(row.latestRound)">{{row.latestRound}}</el-tag><span v-else style="color:#999">—</span></template></el-table-column>
     <el-table-column label="对话标题" min-width="180"><template #default="{row}"><span class="ellipsis" :title="row.latest.title">{{row.latest.title || '—'}}</span></template></el-table-column>
     <el-table-column label="最新对话" min-width="270"><template #default="{row}"><el-tag size="small">{{row.latest.expertName || '—'}}</el-tag><div class="ellipsis">{{row.latest.summary}}</div></template></el-table-column>
     <el-table-column label="最新对话时间（北京）" min-width="185"><template #default="{row}">{{beijingTime(row.latest.createdAt)}}</template></el-table-column>
@@ -135,6 +184,7 @@ onMounted(()=>{load();loadExperts()})
     <el-table-column label="发起时间（北京）" min-width="185"><template #default="{row}">{{beijingTime(row.createdAt)}}</template></el-table-column>
     <el-table-column label="专家" min-width="130"><template #default="{row}">{{row.expertName || '—'}}</template></el-table-column>
     <el-table-column prop="messageCount" label="消息数" width="80" align="center"/>
+    <el-table-column label="轮次" width="92" align="center"><template #default="{row}"><el-tag :type="roundTagType(row.round)" size="small" :title="roundTip(row.round)">{{row.round}}</el-tag></template></el-table-column>
     <el-table-column prop="summary" label="脱敏摘要" min-width="240" show-overflow-tooltip/>
     <el-table-column label="状态" width="100"><template #default="{row}">{{row.deletedAt?'已删除':'正常'}}</template></el-table-column>
     <el-table-column label="操作" min-width="215" fixed="right"><template #default="{row}"><div class="cell-ops"><el-button link type="primary" @click="openChat(row)">查看分析</el-button><el-button v-if="row.deletedAt && canRestore" link @click="restore(row)">恢复</el-button><el-dropdown v-if="canExport" @command="(cmd: string | number | object) => download(row, cmd === 'json' ? 'json' : 'xlsx')"><el-button link type="primary">导出 ▾</el-button><template #dropdown><el-dropdown-menu><el-dropdown-item command="json">JSON</el-dropdown-item><el-dropdown-item command="xlsx">XLSX</el-dropdown-item></el-dropdown-menu></template></el-dropdown></div></template></el-table-column>
@@ -242,6 +292,22 @@ onMounted(()=>{load();loadExperts()})
 </el-card>
 </template>
 <style scoped>
+/* ===== v36 客户分析口径快捷筛选（对齐客户分析文档样式：紧凑小药丸，数字跟排在名称后） ===== */
+.analysis-panel{margin:0 0 14px;padding:10px 14px 8px;background:#fff;border:1px solid #e4eae6;border-radius:8px;display:flex;flex-direction:column;gap:6px}
+.ap-row{display:flex;align-items:center;gap:10px;min-width:0}
+.ap-label{flex:none;font-size:12px;font-weight:600;color:#6b8a81}
+.ap-tabs{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.ap-tab{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border:1px solid #dfe7e2;border-radius:4px;background:#fff;color:#52665b;font-size:12px;line-height:1.7;cursor:pointer;transition:all .12s ease;white-space:nowrap}
+.ap-tab:hover{border-color:#169b82;color:#169b82}
+.ap-tab.active{background:#eef7f3;border-color:#169b82;color:#0f7d68;font-weight:600}
+.ap-tab.active .ap-num{color:#0f7d68}
+.ap-num{font-style:normal;font-size:12px;font-weight:600;color:#8aa39b}
+.ap-caption{font-size:11px;color:#95a49c;line-height:1.6}
+.ap-active{display:flex;align-items:center;gap:10px;padding:3px 10px;background:#eef7f3;border-radius:4px}
+.ap-active-text{font-size:12px;color:#0f7d68;font-weight:600}
+.ap-clear{border:none;background:none;padding:0;color:#169b82;font-size:12px;cursor:pointer}
+.ap-clear:hover{color:#107b67;text-decoration:underline;text-underline-offset:2px}
+.ap-stats-error{font-size:12px;color:#b88230}
 .ellipsis{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#666;font-size:13px;margin-top:4px}
 /* 二级操作列：flex 容器统一基线（裸 link 按钮与 el-dropdown 内嵌按钮垂直对齐） */
 .cell-ops{display:flex;align-items:center;flex-wrap:wrap;gap:12px}

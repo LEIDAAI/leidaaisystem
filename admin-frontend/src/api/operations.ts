@@ -1,8 +1,9 @@
 import { get, post, del, exportFile } from './request'
-export interface ChatItem { id:number;userId:number;expertId:number;title:string;expertName:string|null;summary:string;messageCount:number;createdAt:string;deletedAt:string|null;deleteReason:string;phone?:string;wechatNickname?:string }
+import type { RoundResult, CustomerTag } from '@/constants/chat-analysis'
+export interface ChatItem { id:number;userId:number;expertId:number;title:string;expertName:string|null;summary:string;messageCount:number;createdAt:string;deletedAt:string|null;deleteReason:string;phone?:string;wechatNickname?:string;round?:RoundResult;tags?:CustomerTag[] }
 export interface Message { role:string;content:string;createdAt:string }
-/** 对话管理（用户视角）：一行 = 一个用户 + 其最新一条对话 */
-export interface UserChatRow { userId:number;wechatNickname:string;phone:string;region:string;chatCount:number;activeCount:number;latest:Pick<ChatItem,'id'|'expertId'|'title'|'expertName'|'summary'|'messageCount'|'createdAt'|'deletedAt'|'deleteReason'> }
+/** 对话管理（用户视角）：一行 = 一个用户 + 其最新一条对话；v36 附客户分析标签与会话轮次 */
+export interface UserChatRow { userId:number;wechatNickname:string;phone:string;region:string;chatCount:number;activeCount:number;tags?:CustomerTag[];latestRound?:RoundResult;latest:Pick<ChatItem,'id'|'expertId'|'title'|'expertName'|'summary'|'messageCount'|'createdAt'|'deletedAt'|'deleteReason'> }
 /** 会话分析产物：分析过程步骤 + 候选对比表格 + HTML 报告 */
 export interface ChatAnalysisStep { title:string;detail:string;tools:string[];durationSec:number;at:string }
 export interface ChatAnalysisTable { title:string;columns:string[];rows:string[][] }
@@ -20,6 +21,9 @@ export interface Dashboard {
 }
 export const listChats=(query:object)=>get<{total:number;list:ChatItem[]}>('/chats',query)
 export const listChatUsers=(query:object)=>get<{total:number;list:UserChatRow[]}>('/chats/users',query)
+/** v36 客户分析口径：Tab 快捷筛选统计（四类轮次会话数 + 四类客户分类人数） */
+export interface RoundStats { round:Record<RoundResult,number>;cust:Record<CustomerTag,number> }
+export const chatRoundStats=()=>get<RoundStats>('/chats/round-stats')
 export const chatMessages=(id:number)=>get<Message[]>(`/chats/${id}/messages`)
 /** askIdx 传参时返回该问话（第 askIdx 条用户消息）的分析，否则返回整个会话的分析 */
 export const chatAnalysis=(id:number,askIdx?:number)=>get<ChatAnalysis>(`/chats/${id}/analysis`,askIdx===undefined?undefined:{askIdx})

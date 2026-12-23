@@ -91,7 +91,7 @@ const routes: RouteRecordRaw[] = [
         path: 'chats',
         name: 'chats',
         component: () => import('@/views/ChatsView.vue'),
-        meta: { title: '对话管理', perm: 'chat:view', menuGroup: '业务运营', menuOrder: 3 }
+        meta: { title: '对话管理', perm: 'chat:view', menuGroup: '业务运营', menuOrder: 3, menuBadge: '改', menuBadgeNote: '本次更新：新增客户分析口径快捷筛选（对话结果 / 客户分类 Tab 点击即筛）+ 客户标签与轮次列' }
       },
       {
         path: 'credits',
