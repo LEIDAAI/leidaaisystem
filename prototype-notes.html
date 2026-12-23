@@ -70,6 +70,12 @@
 <li><a href="#PN-T03-06">创建/编辑弹窗</a></li>
 <li><a href="#PN-T03-07">提现审核弹窗</a></li>
 </ol></div>
+<div class="toc-group"><strong>对话管理</strong><ol>
+<li><a href="#pn-T05">T05 对话管理</a></li>
+<li><a href="#PN-T05-01">三级视图结构</a></li>
+<li><a href="#PN-T05-02">客户分析口径快捷筛选</a></li>
+<li><a href="#PN-T05-03">客户标签与轮次列</a></li>
+</ol></div>
 <div class="toc-group"><strong>通用交互</strong><ol>
 <li><a href="#pn-T04">T04 通用交互与布局</a></li>
 <li><a href="#PN-T04-01">表格卡片与分页条</a></li>
@@ -104,6 +110,7 @@
 <tr><td>操作列悬浮固定<span class="tag-upd">改</span></td><td>代理主名单 / 邀请提现</td><td>操作列 <code>position:sticky; right:0</code> 固定在表格右侧，横向滚动时始终可见；行背景显式声明，固定列背景 <code>inherit</code> 跟随行高亮</td><td><a href="#PN-T04-02">PN-T04-02</a></td></tr>
 <tr><td>提现审核弹窗<span class="tag-upd">改</span></td><td>邀请提现 · 待审核行</td><td>「同意 / 拒绝」由浏览器 alert 改为页内弹窗：回填该行信息、填审核意见、拒绝必填原因，确认后回写行状态并 Toast</td><td><a href="#PN-T03-07">PN-T03-07</a></td></tr>
 <tr><td>类型说明列换行<span class="tag-upd">改</span></td><td>代理主名单</td><td>「类型说明」列 <code>.type-note</code> 最大宽 220px、<code>white-space:normal; line-height:1.55</code>，长文案换行不再溢出压到「返佣比例」列</td><td><a href="#PN-T03-02">PN-T03-02</a></td></tr>
+<tr><td>对话管理 · 客户分析口径快捷筛选<span class="tag-new">新</span></td><td>对话管理（<code>#/chats</code>）筛选栏下方</td><td>新增「客户分析口径」筛选面板：两组小药丸 Tab（对话结果：全部/有效轮/推进轮/失败轮/无效轮，按会话判定；客户分类：全部/有效多轮/追问未闭环/单轮走/跨日复访，按客户聚合非互斥），点击即筛无需点查询、数字徽标实时统计、悬停显示口径、两组可叠加（交集）；筛选生效时回显条 + 「清除」；列表新增「客户标签」「最新轮次」列（悬停看口径），二级会话表新增「轮次」列；侧边栏菜单加「改」角标</td><td><a href="#pn-T05">PN-T05-01～03</a></td></tr>
 </tbody>
 </table>
 </div>
@@ -254,6 +261,26 @@
 <details class="prototype-evidence"><summary>实现证据与限制</summary><p>通用交互由 <code>workbench-pages.css</code>（<code>.wb-page</code> 作用域）与三个视图组件内的少量状态逻辑（<code>switchTrackTab</code> / <code>showToast</code> / <code>trackSearch</code> / <code>trackReset</code> / <code>openDrawer</code> / <code>openReport</code> / <code>openFee</code> / <code>openAgModal</code> / <code>auditAgent</code>）实现。演示页不含真实接口、真实文件与真实账务；文中标注「正式版需补」的条目（日期区间校验、比例总和校验、推荐码查重、并发审核锁、打款对账、ESC 关闭等）为后续开发待办，不是演示页已实现能力。</p></details>
 </div>
 
+<!-- ===================== T05 对话管理 ===================== -->
+<div class="prototype-module" id="pn-T05">
+<h3>T05 · 对话管理</h3>
+<p class="pn-meta">路由：<code>#/chats</code>（<code>admin-frontend/src/views/ChatsView.vue</code>）　入口：左侧导航「对话管理」（带「改」角标）　页面说明：对话为敏感数据；摘要与消息默认脱敏，查看消息 / 分析过程及导出均留审计。三级视图：用户聚合列表 → 某用户会话列表 → 单会话详情（分析时间线 + 结果卡片 + 右侧预览面板）。本轮新增客户分析口径快捷筛选与标签列。</p>
+
+<h4 id="PN-T05-01">原型说明 · PN-T05-01 三级视图结构（既有能力，本轮未改）</h4>
+<table class="prototype-note"><tbody><tr><th scope="row">功能名称</th><td>用户聚合列表 → 用户会话列表 → 会话详情</td></tr>
+<tr><th scope="row">逻辑说明</th><td><p><b>入口与角色：</b>管理员进入「对话管理」，默认一级视图（用户聚合，一行 = 一个用户 + 其最新一条对话）。</p><ol><li>一级视图：手机号多号搜索、专家多选、消息关键词、日期区间（北京时间）；行尾「对话列表」进入二级。</li><li>二级视图：该用户每次发起的会话列表，行可展开看每次用户提问（脱敏），行尾「查看分析」进入三级。</li><li>三级视图：左侧分析过程时间线 + 结果卡片（候选表格 / HTML 报告，点击右侧预览面板多标签打开，支持缩放 / 全屏 / 下载），顶部可软删除 / 恢复。</li></ol><p><b>状态规则：</b>已删除会话在一级列表行内显示删除数，二级列表「状态」列显示已删除 + 理由，可恢复。<b>异常/边界：</b>导出需 <code>chat:export</code> 权限；软删除需填理由。<b>关联页面：</b>PN-T05-02、03。<b>验收依据：</b><code>ChatsView.vue</code> 的 <code>view</code>（'list'/'user'/'chat'）、<code>load()</code>、<code>openUser()</code>、<code>openChat()</code>。</p></td></tr></tbody></table>
+
+<h4 id="PN-T05-02">原型说明 · PN-T05-02 客户分析口径快捷筛选（本轮新增）</h4>
+<table class="prototype-note"><tbody><tr><th scope="row">功能名称</th><td>客户分析口径筛选面板（两组小药丸 Tab · 点击即筛 · 可叠加）</td></tr>
+<tr><th scope="row">逻辑说明</th><td><p><b>入口与角色：</b>一级视图筛选栏下方的独立面板（<code>.analysis-panel</code>）。<b>字段与默认：</b>两组药丸，默认均选「全部」——①「对话结果」（会话级，数的是所有会话，同一客户可贡献多条）：全部（总数）、有效轮（有用户提问且产出结构化结论：表格/报告/榜单/对比等）、推进轮（专家反问澄清后用户未继续回复，待用户补充）、失败轮（执行失败/部分完成/用户停止/数据源中断）、无效轮（0 条消息，发起即失败或打开即退出）；②「客户分类」（客户级，数的是客户，一个客户每个标签内只记一次，标签间非互斥可同时命中）：全部（客户总数）、有效多轮（存在消息数 ≥ 4 且判为有效轮的会话）、追问未闭环（存在推进轮会话）、单轮走（无有效多轮也无追问未闭环）、跨日复访（不同北京时间日期都有会话）。</p><ol><li>点任一药丸立即按该口径过滤列表（<code>setRound()</code> / <code>setCustTag()</code>，无需点「查询」）；再点「全部」取消该组条件。</li><li>两组可叠加，取交集：如「推进轮 + 追问未闭环」= 最新会话悬置且历史有悬置记录的客户。</li><li>每个药丸带实时数量徽标（<code>/chats/round-stats</code> 接口），悬停显示该类判定口径（<code>title</code>）。</li><li>筛选生效时面板底部出现回显条「已筛：对话结果=…，客户分类=…」+「清除」按钮（一键归位两组「全部」）；面板底部固定一行灰色小字写明判定口径与「信号推断口径，非人工复核」。</li></ol><p><b>状态规则：</b>对话结果过滤会话（mock 层 <code>filtered()</code> 按 <code>judgeRound()</code> 逐条判定）；客户分类过滤客户聚合行（<code>customerTagsOf()</code> 按用户全部会话推导标签集合）；判定优先级：无效轮 → 失败轮 → 推进轮 → 有效轮。原「查询 / 重置」按钮仍对手机号 / 专家 / 关键词 / 日期生效，「重置」同时把两组口径归位「全部」。<b>异常/边界：</b>统计接口失败时药丸数字隐藏并显示「重试」；口径为信号推断（摘要 / 消息文本关键词规则），非人工复核结果；分类之间不互斥，数字之和可能大于客户数（每客户至少落入一个标签，演示数据中之和恰等于客户数）。<b>关联页面：</b>PN-T05-03、PN-T04-03。<b>验收依据：</b><code>src/constants/chat-analysis.ts</code>（<code>judgeRound</code> / <code>customerTagsOf</code> / <code>ROUND_OPTIONS</code> / <code>CUSTOMER_TAG_OPTIONS</code>）、<code>ChatsView.vue</code> 的 <code>query.round</code> / <code>query.custTag</code> / <code>setRound()</code> / <code>setCustTag()</code> / <code>stats</code> / <code>analysisFilterActive</code>、<code>operations-handlers.ts</code> 的 <code>/chats/round-stats</code> 路由与 <code>round</code> / <code>custTag</code> 过滤参数、样式 <code>.analysis-panel</code> / <code>.ap-tab</code> / <code>.ap-num</code> / <code>.ap-caption</code> / <code>.ap-active</code>。</p></td></tr></tbody></table>
+
+<h4 id="PN-T05-03">原型说明 · PN-T05-03 客户标签与轮次列（本轮新增）</h4>
+<table class="prototype-note"><tbody><tr><th scope="row">功能名称</th><td>列表标签回显：客户标签 / 最新轮次 / 轮次 三列</td></tr>
+<tr><th scope="row">逻辑说明</th><td><p><b>入口与角色：</b>一级用户聚合表新增「客户标签」「最新轮次」两列，二级会话表新增「轮次」列。</p><ol><li>「客户标签」：该客户命中的全部分类标签（el-tag 多枚，悬停 <code>title</code> 显示口径），无标签显示「—」。</li><li>「最新轮次」：该客户<b>最新一条</b>会话的判定结果（单枚标签，悬停看口径）。注意口径差异：客户标签看历史全貌，最新轮次只看最近一次；两者错位（如「有效多轮 + 失败轮」= 曾经聊成过、最近一次失败）正是召回挽回的优先信号。</li><li>二级「轮次」：该行会话自身的判定结果，点「对话列表」可逐条核对每个客户的全部会话轮次。</li></ol><p><b>状态规则：</b>标签语义色与全局一致——有效轮 / 有效多轮绿（success）、推进轮 / 追问未闭环橙（warning）、失败轮红（danger）、无效轮 / 单轮走灰（info）、跨日复访主题青（primary）。<b>异常/边界：</b>「最新对话」列的标题、时间与「最新轮次」一一对应（同一条会话）；想看历史每一条的轮次需进二级列表，一级列表不展开历史。<b>关联页面：</b>PN-T05-02。<b>验收依据：</b><code>ChatsView.vue</code> 一级表 <code>row.tags</code> / <code>row.latestRound</code> 列模板与 <code>TAG_TYPE</code> / <code>roundTip()</code> / <code>custTip()</code>，二级表 <code>row.round</code> 列；<code>operations-handlers.ts</code> 的 <code>tagsOfUser()</code> / <code>roundOf()</code> 回显字段。</p></td></tr></tbody></table>
+
+<details class="prototype-evidence"><summary>实现证据与限制</summary><p>实现文件：<code>admin-frontend/src/constants/chat-analysis.ts</code>（判定规则常量与函数）、<code>src/api/mock/operations-handlers.ts</code>（round-stats 统计路由、round / custTag 过滤、标签回显）、<code>src/api/mock/extension-data.ts</code>（种子会话 36 条，覆盖四类轮次与四类客户标签样本）、<code>src/api/operations.ts</code>（类型与 <code>chatRoundStats()</code>）、<code>src/views/ChatsView.vue</code>（筛选面板、标签列、口径提示）、<code>src/router/index.ts</code>（菜单「改」角标）。判定为前端信号推断（关键词规则），正式版应由服务端在会话结束 / 摘要生成时落库口径字段，避免每次列表请求全量重算；统计接口同理。演示数据 36 条会话 / 20 客户为手工构造样例，分布不代表真实业务。</p></details>
+</div>
+
 <details class="prototype-evidence"><summary>本文档覆盖范围与复核方式</summary><p>覆盖后台演示页三个页面共 12 个页签（功能埋点 6、消耗明细 2、代理模式 4）、14 张数据表（事件 8 列 / 技能 7 / MCP 7 / 报告 8 / 专家 7 / 导出 8 / Agent 消耗 13 / MCP 消耗 9 / 代理主名单 22 / 注册 13 / 下单 16 / 提现 14，另有费用明细弹窗内 9 列调用明细表与报告预览内 5 列节选表）与 5 个弹层（对话追溯抽屉、报告预览弹窗、费用明细弹窗、创建/编辑代理模式弹窗、提现审核弹窗）。复核方式：浏览器打开线上演示 <code>https://leidaai.github.io/leidaaisystem/</code>（演示账号 <code>admin / admin123</code>，登录后进入 <code>#/tracking</code>、<code>#/credits</code>、<code>#/agent-mode</code>），逐页签对照本文「验收依据」中的状态名、函数名与样式类；或在仓库 <code>admin-frontend/</code> 下执行 <code>npm run dev</code> 本地复核。代码位置：<code>src/views/TrackingView.vue</code>、<code>src/views/CreditsView.vue</code>、<code>src/views/AgentModeView.vue</code>、<code>src/styles/workbench-pages.css</code>、<code>src/constants/workbenchDemoData.ts</code>。</p></details>
 </section>
 </main>
@@ -263,7 +290,7 @@
 <li id="cite-1"><span>有维AI管理系统 · 前后台功能说明与测试验收清单（格式参考：report-head / toc / prototype-module / prototype-note 两行表 / prototype-evidence 折叠块 / footer 来源与维护）。本文沿用其版式与 PN 编号写法，仅填入后台演示页改动内容。</span><a class="src-url" href="https://leidaai.github.io/leidaaisystem/feature-spec.html" target="_blank" rel="noopener">leidaai.github.io/leidaaisystem/feature-spec.html</a></li>
 <li id="cite-2"><span>后台演示页实现文件：<code>admin-frontend/src/views/TrackingView.vue</code>、<code>CreditsView.vue</code>、<code>AgentModeView.vue</code>、<code>src/styles/workbench-pages.css</code>、<code>src/constants/workbenchDemoData.ts</code>、<code>src/constants/reportTracking.ts</code>、<code>src/components/ReportAnalysis.vue</code>、<code>src/components/TrackingUserCell.vue</code>（仓库 <code>LEIDAAI/leidaaisystem</code>）；本文随仓库 <code>admin-frontend/public/prototype-notes.html</code> 版本化并随构建发布到 <code>https://leidaai.github.io/leidaaisystem/prototype-notes.html</code>；旧静态演示稿 <code>output/功能埋点-后台效果演示.html</code>（2026-12-18 版）仅作历史原型参考。</span><a class="src-url" href="https://leidaai.github.io/leidaaisystem/" target="_blank" rel="noopener">leidaai.github.io/leidaaisystem</a></li>
 </ol></div>
-<p class="muted">维护约定：演示页改动后同步更新对应 PN 的「状态规则 / 异常边界」与「验收依据」；新增页签或弹层时按 T01~T04 编号顺延补 PN，不改动既有编号。文档版本 · 2026-12-22 · <a href="#top">回到顶部</a></p>
+<p class="muted">维护约定：演示页改动后同步更新对应 PN 的「状态规则 / 异常边界」与「验收依据」；新增页签或弹层时按 T01~T05 编号顺延补 PN，不改动既有编号。文档版本 · 2026-12-23 · <a href="#top">回到顶部</a></p>
 </footer>
 </div>
 </body>
