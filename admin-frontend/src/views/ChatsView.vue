@@ -16,7 +16,7 @@ const {max:listMax,bind:bindList}=useTableMaxHeight(96)
 const {max:chatsMax,bind:bindChats}=useTableMaxHeight(96)
 /** 三级视图：list 用户聚合列表 → user 某用户的对话列表 → chat 单次对话详情 */
 const view=ref<'list'|'user'|'chat'>('list')
-const query=reactive({phone:'',expertIds:[] as string[],keyword:'',start:'',end:'',round:'all' as string,custTag:'all' as string,page:1,pageSize:20})
+const query=reactive({phone:'',expertIds:[] as string[],keyword:'',start:'',end:'',userType:'all' as string,round:'all' as string,custTag:'all' as string,page:1,pageSize:20})
 const userRows=ref<UserChatRow[]>([]),total=ref(0),loading=ref(false)
 const curUser=ref<UserChatRow>(),userChats=ref<ChatItem[]>([]),userLoading=ref(false)
 const curChat=ref<ChatItem>(),messages=ref<Message[]>([]),analysis=ref<ChatAnalysis>(),detailLoading=ref(false)
@@ -31,12 +31,16 @@ const loadedChatId=ref<number>()
 const expertOptions=ref<Array<{id:number;name:string}>>([]),expertLoading=ref(false),expertError=ref(false)
 let expertRequest=0
 async function loadExperts(){const request=++expertRequest;expertLoading.value=true;expertError.value=false;try{const options=await get<Array<{id:number;name:string}>>('/chats/expert-options');if(request===expertRequest)expertOptions.value=options}catch{if(request===expertRequest)expertError.value=true}finally{if(request===expertRequest)expertLoading.value=false}}
-async function load(){const request=++listRequest;loading.value=true;listError.value=false;try{const data=await listChatUsers({expertIds:query.expertIds.join(','),phone:query.phone,keyword:query.keyword,start:query.start,end:query.end,round:query.round,custTag:query.custTag,page:query.page,pageSize:query.pageSize,scope:'user-aggregate'});if(request!==listRequest)return;if(!data.list.length&&query.page>1){query.page=Math.max(1,Math.ceil(data.total/query.pageSize));await load();return}userRows.value=data.list;total.value=data.total}catch{if(request===listRequest){listError.value=true;userRows.value=[];total.value=0}}finally{if(request===listRequest)loading.value=false}}
+async function load(){const request=++listRequest;loading.value=true;listError.value=false;try{const data=await listChatUsers({expertIds:query.expertIds.join(','),phone:query.phone,keyword:query.keyword,start:query.start,end:query.end,userType:query.userType,round:query.round,custTag:query.custTag,page:query.page,pageSize:query.pageSize,scope:'user-aggregate'});if(request!==listRequest)return;if(!data.list.length&&query.page>1){query.page=Math.max(1,Math.ceil(data.total/query.pageSize));await load();return}userRows.value=data.list;total.value=data.total}catch{if(request===listRequest){listError.value=true;userRows.value=[];total.value=0}}finally{if(request===listRequest)loading.value=false}}
 async function search(){if(query.start&&query.end&&query.start>query.end){ElMessage.warning('开始日期不能晚于结束日期');return}query.page=1;await load()}
-function resetSearch(){Object.assign(query,{phone:'',expertIds:[],keyword:'',start:'',end:'',round:'all',custTag:'all',page:1,pageSize:20});load()}
+function resetSearch(){Object.assign(query,{phone:'',expertIds:[],keyword:'',start:'',end:'',userType:'all',round:'all',custTag:'all',page:1,pageSize:20});load()}
+/** 用户类型下拉（对齐线上正式版）：all=全部 / normal=有维AI用户 / internal=内部人员 */
+function setUserType(v:string){query.userType=v||'all';query.page=1;load()}
 /** 二级视图分页（服务端真实分页，不再一次拉 100 条） */
 const userQuery=reactive({page:1,pageSize:20}),userTotal=ref(0)
 async function openUser(row:UserChatRow){view.value='user';curUser.value=row;userQuery.page=1;askCache.value={};askLoading.value={};askErrors.value={};++expansionVersion;await loadUserChats()}
+/** 「使用」按钮（对齐线上正式版）：以前台身份进入该用户最新会话；mock 演示仅提示 */
+function useAsUser(row:UserChatRow){ElMessage.info(`演示环境：将在前台打开 ${row.wechatNickname} 的最新会话「${row.latest.title||'—'}」（线上版为真实跳转前台）`)}
 async function loadUserChats(){const userId=curUser.value?.userId;if(userId===undefined)return;const request=++userRequest;userChats.value=[];userTotal.value=0;userLoading.value=true;userError.value=false;try{const data=await listChats({userId,deleted:'all',...userQuery});if(request!==userRequest||curUser.value?.userId!==userId||view.value!=='user')return;userChats.value=data.list;userTotal.value=data.total}catch{if(request===userRequest)userError.value=true}finally{if(request===userRequest)userLoading.value=false}}
 async function openChat(row:ChatItem,idx?:number){if(view.value!=='chat')chatFrom.value=view.value;view.value='chat';const request=++detailRequest;curChat.value={...row};askIdx.value=idx??null;loadedChatId.value=undefined;messages.value=[];analysis.value=undefined;openTabs.value=['table'];activeTab.value='table';previewCollapsed.value=false;reportZoom.value=1;detailLoading.value=true;detailError.value=false;try{const [ms,an]=await Promise.all([chatMessages(row.id),chatAnalysis(row.id,idx)]);if(request!==detailRequest||view.value!=='chat'||curChat.value?.id!==row.id)return;messages.value=ms;analysis.value=an;loadedChatId.value=row.id}catch{if(request===detailRequest)detailError.value=true}finally{if(request===detailRequest)detailLoading.value=false}}
 function retryDetail(){if(curChat.value)openChat(curChat.value,askIdx.value??undefined)}
@@ -105,6 +109,7 @@ onMounted(()=>{load();loadExperts();loadStats()})
 <el-card v-if="view==='list'" shadow="never">
   <el-form inline @submit.prevent="search">
     <el-form-item label="手机号"><el-input v-model="query.phone" placeholder="多号用顿号、逗号或空格分隔" clearable style="width:210px" @keyup.enter="search"/></el-form-item>
+    <el-form-item label="用户类型"><el-select v-model="query.userType" clearable style="width:130px" placeholder="全部" @change="setUserType"><el-option value="all" label="全部"/><el-option value="normal" label="有维AI用户"/><el-option value="internal" label="内部人员"/></el-select></el-form-item>
     <el-form-item label="专家"><el-select v-model="query.expertIds" multiple filterable clearable collapse-tags collapse-tags-tooltip :max-collapse-tags="2" :loading="expertLoading" placeholder="选择专家（可多选）" style="width:250px"><el-option v-for="expert in expertOptions" :key="expert.id" :value="String(expert.id)" :label="`${expert.name}（ID: ${expert.id}）`"/></el-select><el-button v-if="expertError" link type="warning" @click="loadExperts">名称加载失败，重试</el-button></el-form-item>
     <el-form-item><el-input v-model="query.keyword" placeholder="消息关键词" clearable/></el-form-item>
     <el-form-item><el-date-picker v-model="query.start" value-format="YYYY-MM-DD" placeholder="开始日期" style="width:145px"/></el-form-item>
@@ -140,14 +145,18 @@ onMounted(()=>{load();loadExperts();loadStats()})
   <el-table v-loading="loading" :data="userRows" :empty-text="listError?'列表加载失败，请重试':'没有符合筛选条件的会话，可重置筛选查看全部'" :max-height="listMax" scrollbar-always-on :ref="bindList">
     <el-table-column label="用户" min-width="140"><template #default="{row}"><b>{{row.wechatNickname}}</b> <small style="color:#999">#{{row.userId}}</small><br/><small style="color:#999">{{row.region}}</small></template></el-table-column>
     <el-table-column prop="phone" label="手机号" width="125"/>
+    <el-table-column label="当前套餐" min-width="110"><template #default="{row}"><span v-if="row.planName && row.planName!=='—'">{{row.planName}}</span><span v-else style="color:#999">—</span></template></el-table-column>
+    <el-table-column label="到期时间" width="110"><template #default="{row}">{{row.expiresAt?row.expiresAt.slice(0,10):'—'}}</template></el-table-column>
+    <el-table-column label="剩余积分" width="90" align="right"><template #default="{row}"><span v-if="row.remainingCredits!==undefined&&row.remainingCredits!==null" :style="row.remainingCredits<0?'color:#f56c6c':''">{{row.remainingCredits}}</span><span v-else style="color:#999">—</span></template></el-table-column>
     <el-table-column label="对话数" width="85" align="center"><template #default="{row}">{{row.chatCount}}<small v-if="row.chatCount>row.activeCount" style="color:#f56c6c"><br/>删{{row.chatCount-row.activeCount}}</small></template></el-table-column>
     <el-table-column label="客户标签" min-width="200"><template #default="{row}"><template v-if="row.tags?.length"><el-tag v-for="t in row.tags" :key="t" :type="TAG_TYPE[t]" size="small" style="margin-right:4px" :title="custTip(t)">{{t}}</el-tag></template><span v-else style="color:#999">—</span></template></el-table-column>
     <el-table-column label="最新轮次" width="92" align="center"><template #default="{row}"><el-tag v-if="row.latestRound" :type="roundTagType(row.latestRound)" size="small" :title="roundTip(row.latestRound)">{{row.latestRound}}</el-tag><span v-else style="color:#999">—</span></template></el-table-column>
     <el-table-column label="对话标题" min-width="180"><template #default="{row}"><span class="ellipsis" :title="row.latest.title">{{row.latest.title || '—'}}</span></template></el-table-column>
-    <el-table-column label="最新对话" min-width="270"><template #default="{row}"><el-tag size="small">{{row.latest.expertName || '—'}}</el-tag><div class="ellipsis">{{row.latest.summary}}</div></template></el-table-column>
+    <el-table-column label="最新用户问题" min-width="200"><template #default="{row}"><span v-if="row.latest.latestQuestion" class="ellipsis" :title="row.latest.latestQuestion">{{row.latest.latestQuestion}}</span><span v-else style="color:#999">—</span></template></el-table-column>
+    <el-table-column label="最新对话" min-width="240"><template #default="{row}"><el-tag size="small">{{row.latest.expertName || '—'}}</el-tag><div class="ellipsis">{{row.latest.summary}}</div></template></el-table-column>
     <el-table-column label="最新对话时间（北京）" min-width="185"><template #default="{row}">{{beijingTime(row.latest.createdAt)}}</template></el-table-column>
-    <el-table-column label="最新对话状态" width="115"><template #default="{row}">{{row.latest.deletedAt?'已删除':'正常'}}<small v-if="row.latest.deletedAt"><br/>{{row.latest.deleteReason}}</small></template></el-table-column>
-    <el-table-column label="操作" width="100" fixed="right"><template #default="{row}"><el-button link type="primary" @click="openUser(row)">对话列表</el-button></template></el-table-column>
+    <el-table-column label="最新对话状态" width="115"><template #default="{row}"><el-tag v-if="row.latest.running && !row.latest.deletedAt" size="small" type="warning">进行中</el-tag><template v-else>{{row.latest.deletedAt?'已删除':'正常'}}<small v-if="row.latest.deletedAt"><br/>{{row.latest.deleteReason}}</small></template></template></el-table-column>
+    <el-table-column label="操作" width="132" fixed="right"><template #default="{row}"><el-button link type="primary" title="在前台以该用户身份继续此会话（演示）" @click="useAsUser(row)">使用</el-button><el-button link type="primary" @click="openUser(row)">对话列表</el-button></template></el-table-column>
   </el-table>
   <el-pagination v-model:current-page="query.page" v-model:page-size="query.pageSize" :total="total" layout="total, sizes, prev, pager, next" @current-change="load" @size-change="search" style="margin-top:20px"/>
 </el-card>
@@ -186,7 +195,7 @@ onMounted(()=>{load();loadExperts();loadStats()})
     <el-table-column prop="messageCount" label="消息数" width="80" align="center"/>
     <el-table-column label="轮次" width="92" align="center"><template #default="{row}"><el-tag :type="roundTagType(row.round)" size="small" :title="roundTip(row.round)">{{row.round}}</el-tag></template></el-table-column>
     <el-table-column prop="summary" label="脱敏摘要" min-width="240" show-overflow-tooltip/>
-    <el-table-column label="状态" width="100"><template #default="{row}">{{row.deletedAt?'已删除':'正常'}}</template></el-table-column>
+    <el-table-column label="状态" width="100"><template #default="{row}"><el-tag v-if="row.running && !row.deletedAt" size="small" type="warning">进行中</el-tag><template v-else>{{row.deletedAt?'已删除':'正常'}}</template></template></el-table-column>
     <el-table-column label="操作" min-width="215" fixed="right"><template #default="{row}"><div class="cell-ops"><el-button link type="primary" @click="openChat(row)">查看分析</el-button><el-button v-if="row.deletedAt && canRestore" link @click="restore(row)">恢复</el-button><el-dropdown v-if="canExport" @command="(cmd: string | number | object) => download(row, cmd === 'json' ? 'json' : 'xlsx')"><el-button link type="primary">导出 ▾</el-button><template #dropdown><el-dropdown-menu><el-dropdown-item command="json">JSON</el-dropdown-item><el-dropdown-item command="xlsx">XLSX</el-dropdown-item></el-dropdown-menu></template></el-dropdown></div></template></el-table-column>
   </el-table>
   <el-pagination v-model:current-page="userQuery.page" v-model:page-size="userQuery.pageSize" :total="userTotal" layout="total, sizes, prev, pager, next" @current-change="loadUserChats" @size-change="(()=>{userQuery.page=1;loadUserChats()})" style="margin-top:12px;justify-content:flex-end"/>

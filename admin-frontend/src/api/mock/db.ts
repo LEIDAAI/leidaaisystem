@@ -689,7 +689,7 @@ try {
   const raw = localStorage.getItem(DB_KEY)
   if (raw) {
     const saved = JSON.parse(raw)
-    if (Number.isInteger(saved.version) && saved.version >= 1 && saved.version <= 34 && saved.data && typeof saved.data === 'object') {
+    if (Number.isInteger(saved.version) && saved.version >= 1 && saved.version <= 35 && saved.data && typeof saved.data === 'object') {
       // 结构校验：仅恢复对象/数组型集合，损坏条目丢弃回退种子数据
       const restored: Record<string, unknown> = {}
       for (const [key, value] of Object.entries(saved.data)) {
@@ -873,8 +873,19 @@ if (storedVersion < 12) {
   })
 }
 if (storedVersion < 13) {
-  // v13 会话多轮问话：存量会话幂等追加第 2 轮用户追问（种子已含 2 轮则自动跳过），支撑展开区按问话查看分析
-  db.chats.forEach(c => appendAskRounds(c))
+  // v13 会话多轮问话：存量会话幂等追加第 2 轮用户追问（种子已含 2 轮则自动跳过），支撑展开区按问话查看分析；
+  // v36 修复：跳过 id≥25 的客户分析口径特殊样本（推进轮悬置被追加问话、无效轮 0 消息被填充后即失真）
+  db.chats.forEach(c => { if (c.id < 25) appendAskRounds(c) })
+}
+if (storedVersion > 0 && storedVersion < 36) {
+  // v36 修复（存量库）：此前 v13 迁移会误把 id≥25 的客户分析特殊样本也追加问话——
+  // 推进轮（反问悬置）被补成有产出会话、无效轮（0 消息）被填 3 条消息，四分类统计失真。
+  // 从种子按 id 重置这 12 条样本（种子即权威口径），幂等：重复执行结果一致。
+  const seedChats = seedExtensions().chats.filter(c => c.id >= 25)
+  seedChats.forEach(seed => {
+    const idx = db.chats.findIndex(c => c.id === seed.id)
+    if (idx >= 0) db.chats[idx] = structuredClone(seed)
+  })
 }
 if (storedVersion < 14) {
   // v14 专家场景分组：存量未分组专家按种子 id 幂等回填演示场景（不覆盖用户已设分组）
@@ -1166,7 +1177,7 @@ export function persistMockDB(): void {
     localStorage.setItem(
       DB_KEY,
       JSON.stringify({
-        version: 35,
+        version: 36,
         data: {
           ...data,
           auditLogs: Array.isArray(auditLogs) ? [...auditLogs].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id).slice(0, PERSIST_AUDIT_LIMIT) : [],
