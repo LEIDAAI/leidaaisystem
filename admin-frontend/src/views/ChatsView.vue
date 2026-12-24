@@ -107,23 +107,39 @@ onMounted(()=>{load();loadExperts();loadStats()})
 <el-alert title="对话为敏感数据；摘要与消息默认脱敏，查看消息/分析过程及导出均留审计。" type="warning" :closable="false" style="margin-bottom:16px"/>
 <!-- 视图一：用户视角 —— 一行 = 一个用户 + 其最新一条对话，支持手机号搜索 -->
 <el-card v-if="view==='list'" shadow="never">
-  <el-form inline @submit.prevent="search">
-    <el-form-item label="手机号"><el-input v-model="query.phone" placeholder="多号用顿号、逗号或空格分隔" clearable style="width:190px" @keyup.enter="search"/></el-form-item>
+  <el-form class="filter-form" inline @submit.prevent="search">
+    <el-form-item label="手机号"><el-input v-model="query.phone" placeholder="多号用顿号、逗号或空格分隔" clearable style="width:170px" @keyup.enter="search"/></el-form-item>
     <el-form-item label="用户类型"><el-select v-model="query.userType" clearable style="width:120px" placeholder="全部" @change="setUserType"><el-option value="all" label="全部"/><el-option value="normal" label="有维AI用户"/><el-option value="internal" label="内部人员"/></el-select></el-form-item>
-    <!-- 迭代增量（正式站仅 全部/正常/失败 二值下拉）：对话结果升级为四分类下拉，选项带实时数量徽标与口径悬停 -->
-    <el-form-item label="对话结果"><el-select v-model="normRound" style="width:120px" @change="(v:string)=>setRound(v)"><el-option value="all" label="全部"><span>全部<i v-if="stats" style="font-style:normal;color:#8aa39b;font-size:12px;margin-left:4px">{{totalRoundChats}}</i></span></el-option><el-option v-for="o in ROUND_OPTIONS" :key="o.value" :value="o.value" :title="`${o.label}：${o.tip}`"><span>{{o.label}}<i v-if="roundCount(o.value)!==undefined" style="font-style:normal;color:#8aa39b;font-size:12px;margin-left:4px">{{roundCount(o.value)}}</i></span></el-option></el-select></el-form-item>
-    <!-- 迭代增量（正式站无）：客户分类下拉（客户聚合、非互斥），选项带数量徽标与口径悬停 -->
-    <el-form-item label="客户分类"><el-select v-model="normCustTag" style="width:130px" @change="(v:string)=>setCustTag(v)"><el-option value="all" label="全部"><span>全部<i v-if="stats" style="font-style:normal;color:#8aa39b;font-size:12px;margin-left:4px">{{totalCustUsers}}</i></span></el-option><el-option v-for="o in CUSTOMER_TAG_OPTIONS" :key="o.value" :value="o.value" :title="`${o.label}：${o.tip}`"><span>{{o.label}}<i v-if="custCount(o.value)!==undefined" style="font-style:normal;color:#8aa39b;font-size:12px;margin-left:4px">{{custCount(o.value)}}</i></span></el-option></el-select></el-form-item>
-    <el-form-item label="专家"><el-select v-model="query.expertIds" multiple filterable clearable collapse-tags collapse-tags-tooltip :max-collapse-tags="2" :loading="expertLoading" placeholder="选择专家（可多选）" style="width:210px"><el-option v-for="expert in expertOptions" :key="expert.id" :value="String(expert.id)" :label="`${expert.name}（ID: ${expert.id}）`"/></el-select><el-button v-if="expertError" link type="warning" @click="loadExperts">名称加载失败，重试</el-button></el-form-item>
-    <el-form-item><el-input v-model="query.keyword" placeholder="消息关键词" clearable style="width:150px"/></el-form-item>
-    <el-form-item><el-date-picker v-model="query.start" value-format="YYYY-MM-DD" placeholder="开始日期" style="width:138px"/></el-form-item>
-    <el-form-item><el-date-picker v-model="query.end" value-format="YYYY-MM-DD" placeholder="结束日期" style="width:138px"/></el-form-item>
-    <el-button type="primary" :loading="loading" @click="search">查询</el-button>
-    <el-button @click="resetSearch">重置</el-button>
-    <small>日期与时间均为北京时间（UTC+08:00）</small>
+    <el-form-item label="专家"><el-select v-model="query.expertIds" multiple filterable clearable collapse-tags collapse-tags-tooltip :max-collapse-tags="2" :loading="expertLoading" placeholder="选择专家（可多选）" style="width:190px"><el-option v-for="expert in expertOptions" :key="expert.id" :value="String(expert.id)" :label="`${expert.name}（ID: ${expert.id}）`"/></el-select><el-button v-if="expertError" link type="warning" @click="loadExperts">名称加载失败，重试</el-button></el-form-item>
+    <el-form-item><el-input v-model="query.keyword" placeholder="消息关键词" clearable style="width:140px"/></el-form-item>
+    <el-form-item><el-date-picker v-model="query.start" value-format="YYYY-MM-DD" placeholder="开始日期" style="width:132px"/></el-form-item>
+    <el-form-item><el-date-picker v-model="query.end" value-format="YYYY-MM-DD" placeholder="结束日期" style="width:132px"/></el-form-item>
+    <el-form-item class="filter-acts"><el-button type="primary" :loading="loading" @click="search">查询</el-button><el-button @click="resetSearch">重置</el-button></el-form-item>
+    <small class="filter-note">日期与时间均为北京时间（UTC+08:00）</small>
   </el-form>
-  <!-- 迭代增量：四分类/客户分类判定口径说明（一行灰色小字，替代原独立面板的底部 caption） -->
-  <div class="round-caption">判定口径：有效轮=有产出结论的会话 · 推进轮=反问后待用户补充（即进行中） · 失败轮=失败/部分完成/停止 · 无效轮=0 消息；客户分类按客户聚合、分类间不互斥（信号推断口径，非人工复核）<template v-if="analysisFilterActive">　<span class="rc-active">已筛：{{analysisFilterText}} <button type="button" class="rc-clear" @click="setRound('all');setCustTag('all')">清除</button></span></template><template v-if="statsError">　<span class="rc-stats-error">统计数字加载失败 <el-button link type="primary" @click="loadStats">重试</el-button></span></template></div>
+  <!-- v36 客户分析口径：快捷筛选（对齐客户分析文档样式：两组小药丸 + 底部口径说明；点击即筛，悬停看口径；迭代增量，正式站无此面板） -->
+  <div class="analysis-panel">
+    <div class="ap-row">
+      <span class="ap-label">对话结果</span>
+      <div class="ap-tabs">
+        <button type="button" class="ap-tab" :class="{active:query.round==='all'}" @click="setRound('all')">全部<i v-if="stats" class="ap-num">{{totalRoundChats}}</i></button>
+        <button v-for="o in ROUND_OPTIONS" :key="o.value" type="button" class="ap-tab" :class="{active:query.round===o.value}" :title="`${o.label}：${o.tip}`" @click="setRound(o.value)">{{o.label}}<i v-if="roundCount(o.value)!==undefined" class="ap-num">{{roundCount(o.value)}}</i></button>
+      </div>
+    </div>
+    <div class="ap-row">
+      <span class="ap-label">客户分类</span>
+      <div class="ap-tabs">
+        <button type="button" class="ap-tab" :class="{active:query.custTag==='all'}" @click="setCustTag('all')">全部<i v-if="stats" class="ap-num">{{totalCustUsers}}</i></button>
+        <button v-for="o in CUSTOMER_TAG_OPTIONS" :key="o.value" type="button" class="ap-tab" :class="{active:query.custTag===o.value}" :title="`${o.label}：${o.tip}`" @click="setCustTag(o.value)">{{o.label}}<i v-if="custCount(o.value)!==undefined" class="ap-num">{{custCount(o.value)}}</i></button>
+      </div>
+    </div>
+    <div class="ap-caption">判定口径：有效轮=有产出结论的会话 · 推进轮=反问后待用户补充（即进行中） · 失败轮=失败/部分完成/停止 · 无效轮=0 消息；客户分类按客户聚合、分类间不互斥（信号推断口径，非人工复核）</div>
+    <div v-if="analysisFilterActive" class="ap-active">
+      <span class="ap-active-text">已筛：{{analysisFilterText}}</span>
+      <button type="button" class="ap-clear" @click="setRound('all');setCustTag('all')">清除</button>
+    </div>
+    <div v-if="statsError" class="ap-stats-error">统计数字加载失败 <el-button link type="primary" @click="loadStats">重试</el-button></div>
+  </div>
   <el-alert v-if="listError" title="对话列表加载失败" type="error" :closable="false"><el-button link @click="load">重试</el-button></el-alert>
   <el-table v-loading="loading" :data="userRows" :empty-text="listError?'列表加载失败，请重试':'没有符合筛选条件的会话，可重置筛选查看全部'" :max-height="listMax" scrollbar-always-on :ref="bindList">
     <el-table-column prop="phone" label="手机号" min-width="118"/>
@@ -284,12 +300,26 @@ onMounted(()=>{load();loadExperts();loadStats()})
 </el-card>
 </template>
 <style scoped>
-/* ===== 迭代增量：四分类/客户分类口径说明行（筛选栏下方一行灰色小字 + 筛选生效回显） ===== */
-.round-caption{margin:2px 0 12px;font-size:11px;color:#95a49c;line-height:1.6}
-.rc-active{color:#0f7d68;font-weight:600}
-.rc-clear{border:none;background:none;padding:0;color:#169b82;font-size:12px;cursor:pointer}
-.rc-clear:hover{color:#107b67;text-decoration:underline;text-underline-offset:2px}
-.rc-stats-error{color:#b88230}
+/* ===== 筛选栏：受控换行（窄视口下 flex 逐项下移，行距一致不错乱） ===== */
+.filter-form{display:flex;flex-wrap:wrap;align-items:center;row-gap:4px}
+.filter-form :deep(.el-form-item){margin-right:10px;margin-bottom:8px}
+.filter-note{font-size:12px;color:#95a49c;align-self:center}
+/* ===== 客户分析快捷筛选面板（药丸 + 数量徽标 + 口径说明 + 已筛回显） ===== */
+.analysis-panel{margin:0 0 14px;padding:10px 14px 8px;background:#fff;border:1px solid #e4eae6;border-radius:8px;display:flex;flex-direction:column;gap:6px}
+.ap-row{display:flex;align-items:center;gap:10px;min-width:0}
+.ap-label{flex:none;font-size:12px;font-weight:600;color:#6b8a81}
+.ap-tabs{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.ap-tab{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border:1px solid #dfe7e2;border-radius:4px;background:#fff;color:#52665b;font-size:12px;line-height:1.7;cursor:pointer;transition:all .12s ease;white-space:nowrap}
+.ap-tab:hover{border-color:#169b82;color:#169b82}
+.ap-tab.active{background:#eef7f3;border-color:#169b82;color:#0f7d68;font-weight:600}
+.ap-tab.active .ap-num{color:#0f7d68}
+.ap-num{font-style:normal;font-size:12px;font-weight:600;color:#8aa39b}
+.ap-caption{font-size:11px;color:#95a49c;line-height:1.6}
+.ap-active{display:inline-flex;align-items:center;gap:10px;padding:3px 10px;background:#eef7f3;border-radius:4px;align-self:flex-start}
+.ap-active-text{font-size:12px;color:#0f7d68;font-weight:600}
+.ap-clear{border:none;background:none;padding:0;color:#169b82;font-size:12px;cursor:pointer}
+.ap-clear:hover{color:#107b67;text-decoration:underline;text-underline-offset:2px}
+.ap-stats-error{font-size:12px;color:#b88230}
 .ellipsis{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#666;font-size:13px;margin-top:4px}
 /* 二级操作列：flex 容器统一基线（裸 link 按钮与 el-dropdown 内嵌按钮垂直对齐） */
 .cell-ops{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
