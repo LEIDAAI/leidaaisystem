@@ -155,7 +155,7 @@ onMounted(()=>{load();loadExperts();loadStats()})
     <!-- 迭代增量列（正式站无）：客户分类标签 + 最新轮次，与上方筛选面板口径联动 -->
     <el-table-column label="客户分类" min-width="150"><template #default="{row}"><template v-if="row.tags?.length"><el-tag v-for="t in row.tags" :key="t" :type="TAG_TYPE[t]" size="small" style="margin-right:4px" :title="custTip(t)">{{t}}</el-tag></template><span v-else style="color:#999">—</span></template></el-table-column>
     <el-table-column label="最新轮次" width="85" align="center"><template #default="{row}"><el-tag v-if="row.latestRound" :type="roundTagType(row.latestRound)" size="small" :title="roundTip(row.latestRound)">{{row.latestRound}}</el-tag><span v-else style="color:#999">—</span></template></el-table-column>
-    <el-table-column label="操作" width="125" fixed="right"><template #default="{row}"><el-button link type="primary" title="在前台以该用户身份继续此会话（演示）" @click="useAsUser(row)">使用</el-button><el-button link type="primary" @click="openUser(row)">对话列表</el-button></template></el-table-column>
+    <el-table-column label="操作" width="132" class-name="op-col" fixed="right"><template #default="{row}"><el-button link type="primary" title="在前台以该用户身份继续此会话（演示）" @click="useAsUser(row)">使用</el-button><el-button link type="primary" @click="openUser(row)">对话列表</el-button></template></el-table-column>
   </el-table>
   <el-pagination v-model:current-page="query.page" v-model:page-size="query.pageSize" :total="total" layout="total, sizes, prev, pager, next" @current-change="load" @size-change="search" style="margin-top:20px"/>
 </el-card>
@@ -304,6 +304,9 @@ onMounted(()=>{load();loadExperts();loadStats()})
 .filter-form{display:flex;flex-wrap:wrap;align-items:center;row-gap:4px}
 .filter-form :deep(.el-form-item){margin-right:10px;margin-bottom:8px}
 .filter-note{font-size:12px;color:#95a49c;align-self:center}
+/* 一级操作列：两个 link 按钮横排不换行（125px 会把「对话列表」文字折断成两行） */
+.op-col .cell{white-space:nowrap;overflow:visible;text-overflow:clip}
+.op-col .el-button+.el-button{margin-left:0}
 /* ===== 客户分析快捷筛选面板（药丸 + 数量徽标 + 口径说明 + 已筛回显） ===== */
 .analysis-panel{margin:0 0 14px;padding:10px 14px 8px;background:#fff;border:1px solid #e4eae6;border-radius:8px;display:flex;flex-direction:column;gap:6px}
 .ap-row{display:flex;align-items:center;gap:10px;min-width:0}
