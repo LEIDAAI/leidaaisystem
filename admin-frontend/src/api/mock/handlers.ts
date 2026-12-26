@@ -484,6 +484,14 @@ route('GET', '/users', (ctx) => {
   const expiryStatus = qStr(ctx.query, 'expiryStatus')
   // v55 双平台注册比对：registered=手机号在店雷达注册过 / unregistered=未注册过
   const dldRegistered = qStr(ctx.query, 'dldRegistered')
+  // v56 能力使用类型：按消耗明细实际 breakdown 判定 Agent / MCP 使用情况
+  const userType = qStr(ctx.query, 'userType')
+  const usageOf = (userId: number) => {
+    const records = db.creditRecords.filter((r) => r.userId === userId)
+    const agent = records.some((r) => typeof r.agentId === 'number' || (r.breakdown || []).some((b) => b.type === 'SKILL'))
+    const mcp = records.some((r) => (r.breakdown || []).some((b) => b.type === 'MCP_TOOL'))
+    return { agent, mcp }
+  }
   const start = qStr(ctx.query, 'start')
   const end = qStr(ctx.query, 'end')
   let list = [...db.users].sort((a, b) => b.id - a.id)
@@ -522,6 +530,15 @@ route('GET', '/users', (ctx) => {
   if (expiryStatus) list = list.filter((u) => userExpiryStatus(u) === expiryStatus)
   if (dldRegistered === 'registered') list = list.filter((u) => !!u.dldRegisteredAt)
   else if (dldRegistered === 'unregistered') list = list.filter((u) => !u.dldRegisteredAt)
+  if (userType) {
+    list = list.filter((u) => {
+      const usage = usageOf(u.id)
+      if (userType === 'AGENT') return usage.agent && !usage.mcp
+      if (userType === 'MCP') return usage.mcp && !usage.agent
+      if (userType === 'AGENT_MCP') return usage.agent && usage.mcp
+      return true
+    })
+  }
   if (start) list = list.filter((u) => u.registeredAt.slice(0, 10) >= start)
   if (end) list = list.filter((u) => u.registeredAt.slice(0, 10) <= end)
   const p = paginate(list, ctx.query)
@@ -540,7 +557,11 @@ route('GET', '/users', (ctx) => {
       expireAt: readMockMembership(u).expiresAt,
       expiryStatus: readMockMembership(u).status,
       membership: readMockMembership(u),
-      dldRegisteredAt: u.dldRegisteredAt ?? null
+      dldRegisteredAt: u.dldRegisteredAt ?? null,
+      userType: (() => {
+        const usage = usageOf(u.id)
+        return usage.agent && usage.mcp ? 'AGENT_MCP' : usage.agent ? 'AGENT' : usage.mcp ? 'MCP' : ''
+      })()
     }))
   }
 })

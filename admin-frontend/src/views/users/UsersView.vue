@@ -13,10 +13,17 @@ import UserDetailDrawer from './UserDetailDrawer.vue'
 
 const tableRef = ref<ProTableHandle | null>(null)
 
-const filter = reactive<{ keyword: string; expiryStatus: UserExpiryStatus | ''; dldRegistered: '' | 'registered' | 'unregistered'; dateRange: string[] }>({
+type UserTypeFilter = '' | 'AGENT' | 'MCP' | 'AGENT_MCP'
+const USER_TYPE_OPTIONS: Array<{ value: Exclude<UserTypeFilter, ''>; label: string }> = [
+  { value: 'AGENT', label: 'Agent 用户' },
+  { value: 'MCP', label: 'MCP 用户' },
+  { value: 'AGENT_MCP', label: 'Agent + MCP 用户' }
+]
+const filter = reactive<{ keyword: string; expiryStatus: UserExpiryStatus | ''; dldRegistered: '' | 'registered' | 'unregistered'; userType: UserTypeFilter; dateRange: string[] }>({
   keyword: '',
   expiryStatus: '',
   dldRegistered: '',
+  userType: '',
   dateRange: []
 })
 
@@ -29,6 +36,7 @@ function handleSearch() {
     keyword: filter.keyword.trim(),
     expiryStatus: filter.expiryStatus,
     dldRegistered: filter.dldRegistered,
+    userType: filter.userType,
     start: filter.dateRange?.[0] ?? '',
     end: filter.dateRange?.[1] ?? ''
   })
@@ -38,6 +46,7 @@ function handleReset() {
   filter.keyword = ''
   filter.expiryStatus = ''
   filter.dldRegistered = ''
+  filter.userType = ''
   filter.dateRange = []
   handleSearch()
 }
@@ -103,6 +112,11 @@ function dldOf(row: UserWithMembership): 'registered' | 'unregistered' {
                 @clear="handleSearch"
               />
             </el-form-item>
+            <el-form-item label="用户类型">
+              <el-select v-model="filter.userType" clearable placeholder="请选择" style="width: 150px">
+                <el-option v-for="item in USER_TYPE_OPTIONS" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
             <el-form-item label="到期状态">
               <el-select v-model="filter.expiryStatus" clearable placeholder="全部" style="width: 140px" @change="handleSearch">
                 <el-option v-for="item in USER_EXPIRY_STATUS_OPTIONS" :key="item.value" :label="item.label" :value="item.value" />
@@ -142,6 +156,14 @@ function dldOf(row: UserWithMembership): 'registered' | 'unregistered' {
         </el-table-column>
         <el-table-column prop="planName" label="套餐" width="100">
           <template #default="{ row }">{{ row.planName || '-' }}</template>
+        </el-table-column>
+        <el-table-column label="用户类型" width="140" align="center">
+          <template #default="{ row }">
+            <el-tag v-if="row.userType === 'AGENT'" size="small" type="success">Agent 用户</el-tag>
+            <el-tag v-else-if="row.userType === 'MCP'" size="small" type="warning">MCP 用户</el-tag>
+            <el-tag v-else-if="row.userType === 'AGENT_MCP'" size="small" type="primary">Agent + MCP 用户</el-tag>
+            <span v-else style="color: #a8abb2">—</span>
+          </template>
         </el-table-column>
         <el-table-column prop="chatCount" label="对话数" width="90" sortable="custom" />
         <el-table-column prop="registeredAt" label="注册时间" width="170" sortable="custom">
