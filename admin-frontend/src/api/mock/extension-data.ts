@@ -1169,5 +1169,130 @@ export function seedCreditRecords(
       })
     })
   })
+  // v56：用户类型（Agent / MCP / Agent + MCP）演示画像
+  // 背景：上方消耗记录只按会话生成（会话仅挂在 userId 1..8），其余种子用户在用户管理
+  // 「用户类型」列恒为「—」，三类筛选也都筛不出人 → 演示起来像"没生效"。
+  // 这里给没有消耗记录的用户按 id 确定性分配画像，并写入与画像自洽的轻量消耗记录，
+  // 判定口径与 handlers.ts /users 的 usageOf 完全一致：
+  //   MCP 用户      ：breakdown 仅 MCP_TOOL + LLM_MODEL（不写 agentId、无 SKILL 行）
+  //   Agent 用户    ：breakdown 仅 SKILL + LLM_MODEL（写 agentId）
+  //   Agent+MCP 用户：MCP_TOOL + SKILL + LLM_MODEL 全有
+  // 其余用户保持无记录（保留「—」空态演示）。
+  const coveredUsers = new Set(records.map((r) => r.userId))
+  const idleUsers = users.filter((u) => !coveredUsers.has(u.id)).sort((a, b) => a.id - b.id)
+  const chainKeys = Object.keys(TASK_CHAINS)
+  const EXTRA_PROFILES: Array<'MCP' | 'AGENT' | 'AGENT_MCP' | ''> = ['MCP', 'AGENT', 'AGENT_MCP', '', 'MCP', 'AGENT', 'AGENT_MCP', 'AGENT', '']
+  const EXTRA_CHANNEL_PLATFORM: Record<string, PlatformType> = {
+    amazon: 'AMAZON', 'yunqi-ozon': 'OZON', 'yunqi-temu': 'TEMU',
+    'dld-1688': '1688', fastmoss: 'TIKTOK', shopee: 'SHOPEE'
+  }
+  const skillExperts = experts.filter((e) => (e.skillIds || []).length > 0)
+  const mcpHosts = experts.filter((e) => (e.mcpServerIds || []).length > 0)
+  idleUsers.forEach((u, i) => {
+    const profile = EXTRA_PROFILES[i % EXTRA_PROFILES.length]
+    if (!profile) return
+    const chain = TASK_CHAINS[chainKeys[i % chainKeys.length]]
+    const channel = channelByKey(chain.channelKey)
+    const breakdown: import('../config').CreditBreakdown[] = []
+    const withMcp = profile !== 'AGENT'
+    const withAgent = profile !== 'MCP'
+    // ① MCP 工具逐接口行
+    if (withMcp) {
+      chain.calls.forEach((c) => {
+        const tool = channel.tools.find((t) => t.name === c.tool)
+        if (!tool) return
+        const points = c.times * tool.pointsPerCall
+        if (points === 0) return
+        const cost = toolCostPrice(channel, tool, c.times)
+        const credits = toolCredits(channel, tool, c.times)
+        breakdown.push({
+          name: tool.label, code: tool.name, type: 'MCP_TOOL', channel: channel.label,
+          basis: `${c.times} 次 × ${tool.pointsPerCall} 点 = ${points} 点（单位成本 ¥${channel.unitCost}/点，×${channel.markup} 倍）`,
+          credits, costPrice: cost, userPrice: Number((credits * pricing.CREDIT_UNIT_PRICE).toFixed(4)),
+          grossMargin: marginOf(cost, credits), markup: channel.markup, cost,
+          calls: c.times, pointsPerCall: tool.pointsPerCall, points, quantity: c.times, unit: '次'
+        })
+      })
+    }
+    // ② 专家技能行（仅 Agent 画像）
+    const agentExpert = withAgent && skillExperts.length ? skillExperts[i % skillExperts.length] : undefined
+    const boundSkills = agentExpert
+      ? (agentExpert.skillIds || []).map((id) => skills.find((s) => s.id === id)).filter((s): s is NonNullable<typeof s> => !!s)
+      : []
+    const agentSkill = boundSkills.length ? boundSkills[i % boundSkills.length] : undefined
+    const agentUsable = withAgent && !!agentExpert && !!agentSkill
+    if (agentUsable && agentExpert && agentSkill) {
+      breakdown.push({
+        name: agentSkill.name, code: `skill-${agentSkill.id}`, type: 'SKILL', channel: '本地编排',
+        basis: '技能执行 1 次（无第三方接口调用，仅编排开销）',
+        credits: 0, costPrice: 0, userPrice: 0, grossMargin: undefined, markup: 0, cost: 0,
+        calls: 1, pointsPerCall: 0, points: 0, quantity: 1, unit: '次'
+      })
+    }
+    // ③ 模型 token 输入/输出两行
+    const inTok = 26000 + ((i * 389) % 18000)
+    const outTok = 2600 + ((i * 151) % 1800)
+    const inCredits = Math.ceil((inTok / 1000) * MODEL_RULE.inputCreditsPerKToken)
+    const outCredits = Math.ceil((outTok / 1000) * MODEL_RULE.outputCreditsPerKToken)
+    const inCost = Number(((inTok / 1e6) * MODEL_RULE.inputCostPerMillion).toFixed(6))
+    const outCost = Number(((outTok / 1e6) * MODEL_RULE.outputCostPerMillion).toFixed(6))
+    breakdown.push({
+      name: `${MODEL_RULE.label} 输入`, code: 'deepseek-input', type: 'LLM_MODEL', channel: MODEL_RULE.label,
+      basis: `${(inTok / 1000).toFixed(1)}K tokens（¥${MODEL_RULE.inputCostPerMillion}/百万，${MODEL_RULE.inputCreditsPerKToken} 分/千 tokens）`,
+      credits: inCredits, costPrice: inCost, userPrice: Number((inCredits * pricing.CREDIT_UNIT_PRICE).toFixed(4)),
+      grossMargin: marginOf(inCost, inCredits), markup: MODEL_RULE.markup, cost: inCost, quantity: inTok, unit: 'tokens'
+    })
+    breakdown.push({
+      name: `${MODEL_RULE.label} 输出`, code: 'deepseek-output', type: 'LLM_MODEL', channel: MODEL_RULE.label,
+      basis: `${(outTok / 1000).toFixed(1)}K tokens（¥${MODEL_RULE.outputCostPerMillion}/百万，${MODEL_RULE.outputCreditsPerKToken} 分/千 tokens）`,
+      credits: outCredits, costPrice: outCost, userPrice: Number((outCredits * pricing.CREDIT_UNIT_PRICE).toFixed(4)),
+      grossMargin: marginOf(outCost, outCredits), markup: MODEL_RULE.markup, cost: outCost, quantity: outTok, unit: 'tokens'
+    })
+    const totalCredits = breakdown.reduce((s2, b) => s2 + b.credits, 0)
+    const totalCost = Number(breakdown.reduce((s2, b) => s2 + (b.costPrice || 0), 0).toFixed(6))
+    const totalUserPrice = Number((totalCredits * pricing.CREDIT_UNIT_PRICE).toFixed(4))
+    const agentId = agentUsable && agentSkill && typeof agentSkill.agentId === 'number' ? agentSkill.agentId : undefined
+    const mcpHost = mcpHosts.length ? mcpHosts[i % mcpHosts.length] : undefined
+    const serverHost = withMcp
+      ? (agentUsable && agentExpert && (agentExpert.mcpServerIds || []).length ? agentExpert : mcpHost)
+      : agentExpert
+    const serverIds = serverHost?.mcpServerIds || []
+    const serverNames = serverIds.map((id) => servers.find((s3) => s3.id === id)?.name).filter((n): n is string => !!n)
+    const scenarioId = agentExpert?.scenarioId ?? boundSkills.find((s3) => typeof s3.scenarioId === 'number')?.scenarioId
+    const userPlan = userPlans.find((p) => p.id === u.id)
+    const platform = EXTRA_CHANNEL_PLATFORM[chain.channelKey]
+    const at = dayjs('2026-12-18 09:20:00').add(i * 7 + 3, 'hour').format('YYYY-MM-DD HH:mm:ss')
+    records.push({
+      id: rid++, userId: u.id, phone: u.phone, wechatNickname: u.wechatNickname,
+      chatId: 0, projectName: chain.project,
+      platforms: platform ? [platform] : [],
+      scenarioId,
+      scenarioName: scenarioId !== undefined ? scenarios.find((s4) => s4.id === scenarioId)?.name : undefined,
+      agentId,
+      agentName: agentId !== undefined ? agents.find((a) => a.id === agentId)?.name : undefined,
+      planName: userPlan?.planName,
+      membershipStatus: userPlan?.membershipStatus,
+      membershipExpireAt: userPlan?.membershipExpireAt ?? null,
+      expertId: agentExpert?.id,
+      expertName: agentExpert?.name || '—',
+      skillIds: agentUsable && agentSkill ? [agentSkill.id] : [],
+      skillNames: agentUsable && agentSkill ? [agentSkill.name] : [],
+      mcpServerIds: serverIds,
+      mcpServerNames: serverNames,
+      content: withMcp && withAgent
+        ? `${chain.project} 专家对话`
+        : withAgent
+          ? `${chain.project} 专家分析`
+          : `${chain.project} MCP 工具调用`,
+      createdAt: at,
+      status: 'CHARGED',
+      credits: -totalCredits,
+      breakdown,
+      cost: totalCost,
+      userPriceTotal: totalUserPrice,
+      grossMargin: marginOf(totalCost, totalCredits),
+      source: 'Mock 演示计量（方案 v1 口径）'
+    })
+  })
   return records.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }

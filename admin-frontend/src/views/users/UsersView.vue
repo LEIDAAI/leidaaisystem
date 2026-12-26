@@ -113,7 +113,7 @@ function dldOf(row: UserWithMembership): 'registered' | 'unregistered' {
               />
             </el-form-item>
             <el-form-item label="用户类型">
-              <el-select v-model="filter.userType" clearable placeholder="请选择" style="width: 150px">
+              <el-select v-model="filter.userType" clearable placeholder="请选择" style="width: 172px" @change="handleSearch">
                 <el-option v-for="item in USER_TYPE_OPTIONS" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
@@ -157,7 +157,7 @@ function dldOf(row: UserWithMembership): 'registered' | 'unregistered' {
         <el-table-column prop="planName" label="套餐" width="100">
           <template #default="{ row }">{{ row.planName || '-' }}</template>
         </el-table-column>
-        <el-table-column label="用户类型" width="140" align="center">
+        <el-table-column label="用户类型" width="170" align="center">
           <template #default="{ row }">
             <el-tag v-if="row.userType === 'AGENT'" size="small" type="success">Agent 用户</el-tag>
             <el-tag v-else-if="row.userType === 'MCP'" size="small" type="warning">MCP 用户</el-tag>

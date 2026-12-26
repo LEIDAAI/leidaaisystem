@@ -1064,7 +1064,12 @@ const creditRecordsHealthy = Array.isArray(db.creditRecords) && db.creditRecords
   // 这条判据能识别出那种错误的旧数据并触发重播。
   db.creditRecords.some((r) => (r.platforms || []).length === 1) &&
   db.creditRecords.some((r) => typeof r.agentId === 'number') &&
-  db.creditRecords.some((r) => typeof r.planName === 'string' && r.planName.length > 0)
+  db.creditRecords.some((r) => typeof r.planName === 'string' && r.planName.length > 0) &&
+  // v56：用户管理「用户类型」三类画像（Agent / MCP / Agent + MCP）都需要有明确样本。
+  // 老库的消耗记录只挂在有会话的用户身上（少数用户会因链路口径偶然只出现单一类型，不能只按类型存在性判定），
+  // 所以用显式标记判定：无会话画像记录的 chatId 恒为 0（老记录 chatId 均为真实会话 id ≥ 1）。
+  // 缺这类记录说明还是老库 → 重播种子，否则 32 个无会话用户的用户类型列整页「—」。
+  db.creditRecords.some((r) => r.chatId === 0)
 // v32 幂等迁移（先于消耗明细重播执行）：修复存量演示手机号中的星号掩码。
 // 用户表为唯一事实源，订单/消耗明细按 userId 同步，保证后台各页面与导出一致。
 if (db.users.some((u) => /[*xX]/.test(u.phone))) {
