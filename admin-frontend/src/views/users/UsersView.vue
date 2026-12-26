@@ -17,6 +17,7 @@ import type { UserWithMembership } from '@/api/user'
 import {
   DLD_REGISTERED_OPTIONS,
   DLD_REGISTERED_STATUS,
+  USAGE_DIRECTION_OPTIONS,
   USER_EXPIRY_STATUS,
   USER_EXPIRY_STATUS_OPTIONS,
   USER_KIND_OPTIONS,
@@ -33,11 +34,8 @@ const canEditProfile = computed(() => auth.hasPerm('user:nickname'))
 const tableRef = ref<ProTableHandle | null>(null)
 
 type UserTypeFilter = '' | 'AGENT' | 'MCP' | 'AGENT_MCP'
-const USER_TYPE_OPTIONS: Array<{ value: Exclude<UserTypeFilter, ''>; label: string }> = [
-  { value: 'AGENT', label: 'Agent 用户' },
-  { value: 'MCP', label: 'MCP 用户' },
-  { value: 'AGENT_MCP', label: 'Agent + MCP 用户' }
-]
+/** v58 更名：v56「用户类型/能力类型」统一更名「使用方向」（描述用户是冲着 Agent 还是只用 MCP） */
+const USER_TYPE_OPTIONS = USAGE_DIRECTION_OPTIONS
 const filter = reactive<{
   userKind: UserKindValue
   keyword: string
@@ -109,7 +107,7 @@ async function editWechatNickname(row: UserItem) {
   tableRef.value?.refresh()
 }
 
-/** v56 能力类型列行内下拉：人工指定优先于消耗明细自动判定，保存后若正在按类型筛选则刷新列表保持口径一致 */
+/** v58 使用方向列行内下拉（v56 能力类型更名）：人工指定优先于消耗明细自动判定，保存后若正在按方向筛选则刷新列表保持口径一致 */
 async function changeUserType(row: UserItem, value: UserTypeFilter) {
   const next: UserTypeFilter = value || ''
   if ((row.userType || '') === next) return
@@ -119,11 +117,11 @@ async function changeUserType(row: UserItem, value: UserTypeFilter) {
     await updateUserType(row.id, next)
     row.userTypeManual = true
     const label = USER_TYPE_OPTIONS.find((o) => o.value === next)?.label
-    ElMessage.success(next ? `已将能力类型设为「${label}」` : '已将能力类型设为未设置')
+    ElMessage.success(next ? `已将使用方向设为「${label}」` : '已将使用方向设为未设置')
     if (filter.userType) tableRef.value?.refresh()
   } catch {
     row.userType = prev
-    ElMessage.error('能力类型保存失败，请重试')
+    ElMessage.error('使用方向保存失败，请重试')
   }
 }
 
@@ -283,7 +281,7 @@ function dldOf(row: UserWithMembership): 'registered' | 'unregistered' {
                 @clear="handleSearch"
               />
             </el-form-item>
-            <el-form-item label="能力类型">
+            <el-form-item label="使用方向">
               <el-select v-model="filter.userType" clearable placeholder="全部" style="width: 150px" @change="handleSearch">
                 <el-option v-for="item in USER_TYPE_OPTIONS" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
@@ -371,7 +369,7 @@ function dldOf(row: UserWithMembership): 'registered' | 'unregistered' {
         <el-table-column prop="planName" label="套餐" width="100">
           <template #default="{ row }">{{ row.planName || '-' }}</template>
         </el-table-column>
-        <el-table-column label="能力类型" width="190" align="center">
+        <el-table-column label="使用方向" width="190" align="center">
           <template #default="{ row }">
             <el-select
               :model-value="row.userType || ''"
@@ -469,7 +467,7 @@ function dldOf(row: UserWithMembership): 'registered' | 'unregistered' {
 </template>
 
 <style scoped>
-/* v56 能力类型行内下拉：按当前值着色（与筛选栏下拉、未设置灰字同一视觉语言），选中文本加粗便于扫读 */
+/* v58 使用方向行内下拉（v56 能力类型更名）：按当前值着色（与筛选栏下拉、未设置灰字同一视觉语言），选中文本加粗便于扫读 */
 .ut-select {
   width: 160px;
 }

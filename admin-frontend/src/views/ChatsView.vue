@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useTableMaxHeight } from '@/composables/useTableMax'
 import { listChatUsers,listChats,chatMessages,chatAnalysis,deleteChat,restoreChat,exportChat,chatRoundStats,type ChatItem,type UserChatRow,type ChatAnalysis,type Message,type RoundStats } from '@/api/operations'
 import { ROUND_OPTIONS,CUSTOMER_TAG_OPTIONS } from '@/constants/chat-analysis'
+import { USAGE_DIRECTION_OPTIONS,USAGE_DIRECTION_LABELS,USAGE_DIRECTION_TAGS,type UsageDirection } from '@/constants'
 import type { RoundResult,CustomerTag } from '@/constants/chat-analysis'
 import { downloadBlobFile } from '@/utils/download'
 const auth=useAuthStore()
@@ -16,7 +17,7 @@ const {max:listMax,bind:bindList}=useTableMaxHeight(96)
 const {max:chatsMax,bind:bindChats}=useTableMaxHeight(96)
 /** 三级视图：list 用户聚合列表 → user 某用户的对话列表 → chat 单次对话详情 */
 const view=ref<'list'|'user'|'chat'>('list')
-const query=reactive({phone:'',expertIds:[] as string[],keyword:'',start:'',end:'',userType:'all' as string,round:'all' as string,custTag:'all' as string,page:1,pageSize:20})
+const query=reactive({phone:'',expertIds:[] as string[],keyword:'',start:'',end:'',userType:'all' as string,usageDirection:'all' as string,round:'all' as string,custTag:'all' as string,page:1,pageSize:20})
 const userRows=ref<UserChatRow[]>([]),total=ref(0),loading=ref(false)
 const curUser=ref<UserChatRow>(),userChats=ref<ChatItem[]>([]),userLoading=ref(false)
 const curChat=ref<ChatItem>(),messages=ref<Message[]>([]),analysis=ref<ChatAnalysis>(),detailLoading=ref(false)
@@ -31,11 +32,13 @@ const loadedChatId=ref<number>()
 const expertOptions=ref<Array<{id:number;name:string}>>([]),expertLoading=ref(false),expertError=ref(false)
 let expertRequest=0
 async function loadExperts(){const request=++expertRequest;expertLoading.value=true;expertError.value=false;try{const options=await get<Array<{id:number;name:string}>>('/chats/expert-options');if(request===expertRequest)expertOptions.value=options}catch{if(request===expertRequest)expertError.value=true}finally{if(request===expertRequest)expertLoading.value=false}}
-async function load(){const request=++listRequest;loading.value=true;listError.value=false;try{const data=await listChatUsers({expertIds:query.expertIds.join(','),phone:query.phone,keyword:query.keyword,start:query.start,end:query.end,userType:query.userType,round:query.round,custTag:query.custTag,page:query.page,pageSize:query.pageSize,scope:'user-aggregate'});if(request!==listRequest)return;if(!data.list.length&&query.page>1){query.page=Math.max(1,Math.ceil(data.total/query.pageSize));await load();return}userRows.value=data.list;total.value=data.total}catch{if(request===listRequest){listError.value=true;userRows.value=[];total.value=0}}finally{if(request===listRequest)loading.value=false}}
+async function load(){const request=++listRequest;loading.value=true;listError.value=false;try{const data=await listChatUsers({expertIds:query.expertIds.join(','),phone:query.phone,keyword:query.keyword,start:query.start,end:query.end,userType:query.userType,usageDirection:query.usageDirection,round:query.round,custTag:query.custTag,page:query.page,pageSize:query.pageSize,scope:'user-aggregate'});if(request!==listRequest)return;if(!data.list.length&&query.page>1){query.page=Math.max(1,Math.ceil(data.total/query.pageSize));await load();return}userRows.value=data.list;total.value=data.total}catch{if(request===listRequest){listError.value=true;userRows.value=[];total.value=0}}finally{if(request===listRequest)loading.value=false}}
 async function search(){if(query.start&&query.end&&query.start>query.end){ElMessage.warning('开始日期不能晚于结束日期');return}query.page=1;await load()}
-function resetSearch(){Object.assign(query,{phone:'',expertIds:[],keyword:'',start:'',end:'',userType:'all',round:'all',custTag:'all',page:1,pageSize:20});load()}
+function resetSearch(){Object.assign(query,{phone:'',expertIds:[],keyword:'',start:'',end:'',userType:'all',usageDirection:'all',round:'all',custTag:'all',page:1,pageSize:20});load()}
 /** 用户类型下拉（对齐线上正式版）：all=全部 / normal=有维AI用户 / internal=内部人员 */
 function setUserType(v:string){query.userType=v||'all';query.page=1;load()}
+/** v58 使用方向下拉：all=全部 / AGENT=Agent 用户 / MCP=MCP 用户 / AGENT_MCP=Agent + MCP 用户 */
+function setUsageDirection(v:string){query.usageDirection=v||'all';query.page=1;load()}
 /** 二级视图分页（服务端真实分页，不再一次拉 100 条） */
 const userQuery=reactive({page:1,pageSize:20}),userTotal=ref(0)
 async function openUser(row:UserChatRow){view.value='user';curUser.value=row;userQuery.page=1;askCache.value={};askLoading.value={};askErrors.value={};++expansionVersion;await loadUserChats()}
@@ -110,6 +113,8 @@ onMounted(()=>{load();loadExperts();loadStats()})
   <el-form class="filter-form" inline @submit.prevent="search">
     <el-form-item label="手机号"><el-input v-model="query.phone" placeholder="多号用顿号、逗号或空格分隔" clearable style="width:170px" @keyup.enter="search"/></el-form-item>
     <el-form-item label="用户类型"><el-select v-model="query.userType" clearable style="width:120px" placeholder="全部" @change="setUserType"><el-option value="all" label="全部"/><el-option value="normal" label="有维AI用户"/><el-option value="internal" label="内部人员"/></el-select></el-form-item>
+    <!-- v58 使用方向：用户是冲着 Agent（专家/技能对话）还是只用 MCP（工具接入）；与用户管理同一判定口径 -->
+    <el-form-item label="使用方向"><el-select v-model="query.usageDirection" clearable style="width:150px" placeholder="全部" @change="setUsageDirection"><el-option value="all" label="全部"/><el-option v-for="o in USAGE_DIRECTION_OPTIONS" :key="o.value" :value="o.value" :label="o.label"/></el-select></el-form-item>
     <el-form-item label="专家"><el-select v-model="query.expertIds" multiple filterable clearable collapse-tags collapse-tags-tooltip :max-collapse-tags="2" :loading="expertLoading" placeholder="选择专家（可多选）" style="width:190px"><el-option v-for="expert in expertOptions" :key="expert.id" :value="String(expert.id)" :label="`${expert.name}（ID: ${expert.id}）`"/></el-select><el-button v-if="expertError" link type="warning" @click="loadExperts">名称加载失败，重试</el-button></el-form-item>
     <el-form-item><el-input v-model="query.keyword" placeholder="消息关键词" clearable style="width:140px"/></el-form-item>
     <el-form-item><el-date-picker v-model="query.start" value-format="YYYY-MM-DD" placeholder="开始日期" style="width:132px"/></el-form-item>
@@ -152,9 +157,10 @@ onMounted(()=>{load();loadExperts();loadStats()})
     <el-table-column label="最新用户问题" min-width="170"><template #default="{row}"><span v-if="row.latest.latestQuestion" class="ellipsis" :title="row.latest.latestQuestion">{{row.latest.latestQuestion}}</span><span v-else style="color:#999">—</span></template></el-table-column>
     <el-table-column label="最新对话时间" width="158"><template #default="{row}">{{beijingTime(row.latest.createdAt).replace(/-/g,'/')}}</template></el-table-column>
     <el-table-column label="最新对话状态" width="88"><template #default="{row}"><el-tag v-if="row.latest.running && !row.latest.deletedAt" size="small" type="warning">进行中</el-tag><span v-else :title="row.latest.deletedAt?`删除理由：${row.latest.deleteReason}`:''" :style="row.latest.deletedAt?'color:#f56c6c':''">{{row.latest.deletedAt?'已删除':'正常'}}</span></template></el-table-column>
-    <!-- 迭代增量列（正式站无）：客户分类标签 + 最新轮次，与上方筛选面板口径联动 -->
+    <!-- 迭代增量列（正式站无）：客户分类标签 + 最新轮次，与上方筛选面板口径联动；v58 使用方向列随增量追加 -->
     <el-table-column label="客户分类" min-width="150"><template #default="{row}"><template v-if="row.tags?.length"><el-tag v-for="t in row.tags" :key="t" :type="TAG_TYPE[t]" size="small" style="margin-right:4px" :title="custTip(t)">{{t}}</el-tag></template><span v-else style="color:#999">—</span></template></el-table-column>
     <el-table-column label="最新轮次" width="85" align="center"><template #default="{row}"><el-tag v-if="row.latestRound" :type="roundTagType(row.latestRound)" size="small" :title="roundTip(row.latestRound)">{{row.latestRound}}</el-tag><span v-else style="color:#999">—</span></template></el-table-column>
+    <el-table-column label="使用方向" width="152" align="center"><template #default="{row}"><el-tag v-if="row.usageDirection" :type="USAGE_DIRECTION_TAGS[row.usageDirection as UsageDirection].type" size="small" disable-transitions :title="USAGE_DIRECTION_TAGS[row.usageDirection as UsageDirection].tip">{{USAGE_DIRECTION_LABELS[row.usageDirection as UsageDirection]}}</el-tag><span v-else style="color:#999" title="暂无 Agent / MCP 使用记录">—</span></template></el-table-column>
     <el-table-column label="操作" width="132" class-name="op-col" fixed="right"><template #default="{row}"><el-button link type="primary" title="在前台以该用户身份继续此会话（演示）" @click="useAsUser(row)">使用</el-button><el-button link type="primary" @click="openUser(row)">对话列表</el-button></template></el-table-column>
   </el-table>
   <el-pagination v-model:current-page="query.page" v-model:page-size="query.pageSize" :total="total" layout="total, sizes, prev, pager, next" @current-change="load" @size-change="search" style="margin-top:20px"/>

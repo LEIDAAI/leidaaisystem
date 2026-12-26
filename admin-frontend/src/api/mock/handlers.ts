@@ -590,7 +590,16 @@ route('GET', '/users/:id', (ctx) => {
       dldRegisteredAt: u.dldRegisteredAt ?? null,
       // v57 对齐线上正式版：详情基本资料展示所属微信号 / 运营平台
       wechatOwner: u.wechatOwner ?? null,
-      operatingPlatform: u.operatingPlatform ?? null
+      operatingPlatform: u.operatingPlatform ?? null,
+      // v58 使用方向（v56 能力类型更名）：与列表同一判定口径
+      userType: (() => {
+        const records = db.creditRecords.filter((r) => r.userId === u.id)
+        const agent = records.some((r) => typeof r.agentId === 'number' || (r.breakdown || []).some((b) => b.type === 'SKILL'))
+        const mcp = records.some((r) => (r.breakdown || []).some((b) => b.type === 'MCP_TOOL'))
+        if (u.userTypeOverride !== undefined) return u.userTypeOverride
+        return agent && mcp ? 'AGENT_MCP' : agent ? 'AGENT' : mcp ? 'MCP' : ''
+      })(),
+      userTypeManual: u.userTypeOverride !== undefined
     },
     plan: {
       planId: u.planId,
@@ -996,6 +1005,17 @@ route('GET', '/feedbacks', (ctx) => {
   const status = qStr(ctx.query, 'status')
   const start = qStr(ctx.query, 'start')
   const end = qStr(ctx.query, 'end')
+  // v58 使用方向（v56 能力类型更名）：与用户管理同一判定口径，按反馈人的使用方向筛选
+  const usageDirection = qStr(ctx.query, 'usageDirection')
+  const usageDirectionOf = (userId: number) => {
+    const u = db.users.find((x) => x.id === userId)
+    if (!u) return ''
+    if (u.userTypeOverride !== undefined) return u.userTypeOverride
+    const records = db.creditRecords.filter((r) => r.userId === userId)
+    const agent = records.some((r) => typeof r.agentId === 'number' || (r.breakdown || []).some((b) => b.type === 'SKILL'))
+    const mcp = records.some((r) => (r.breakdown || []).some((b) => b.type === 'MCP_TOOL'))
+    return (agent && mcp ? 'AGENT_MCP' : agent ? 'AGENT' : mcp ? 'MCP' : '') as 'AGENT' | 'MCP' | 'AGENT_MCP' | ''
+  }
   let list = [...db.feedbacks]
   if (keyword) {
     list = list.filter((f) => {
@@ -1008,11 +1028,12 @@ route('GET', '/feedbacks', (ctx) => {
     })
   }
   if (status) list = list.filter((f) => f.status === status)
+  if (usageDirection) list = list.filter((f) => usageDirectionOf(f.userId) === usageDirection)
   if (start) list = list.filter((f) => f.createdAt.slice(0, 10) >= start)
   if (end) list = list.filter((f) => f.createdAt.slice(0, 10) <= end)
   list.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
   const p = paginate(list, ctx.query)
-  return { total: p.total, list: p.list.map(toFeedbackItem) }
+  return { total: p.total, list: p.list.map((f) => ({ ...toFeedbackItem(f), usageDirection: usageDirectionOf(f.userId) })) }
 })
 
 route('GET', '/feedbacks/:id', (ctx) => {

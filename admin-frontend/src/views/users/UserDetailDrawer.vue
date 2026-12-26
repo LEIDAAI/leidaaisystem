@@ -8,7 +8,7 @@ import { getUserDetail, updateUserEntitlements, type UserDetailWithMembership } 
 import { listChats, chatMessages, type ChatItem, type Message } from '@/api/operations'
 import { ApiError } from '@/api/request'
 import type { EntitlementPayload } from '@/api/types'
-import { USER_EXPIRY_STATUS } from '@/constants'
+import { USAGE_DIRECTION_LABELS, USAGE_DIRECTION_TAGS, USER_EXPIRY_STATUS, type UsageDirection } from '@/constants'
 import { formatAmount, formatDateTime, formatMembership, orDash } from '@/utils/format'
 import { confirmAction } from '@/utils/feedback'
 
@@ -238,6 +238,16 @@ watch(() => [props.modelValue, props.userId] as const, ([open, id]) => {
             <el-descriptions-item label="微信昵称">{{ orDash(detail.profile.wechatNickname) }}</el-descriptions-item>
             <el-descriptions-item label="所属微信号">{{ orDash((detail.profile.wechatOwner || '').split(/[,，]/).map((s) => s.trim()).filter(Boolean).join('、')) }}</el-descriptions-item>
             <el-descriptions-item label="运营平台">{{ orDash(detail.profile.operatingPlatform) }}</el-descriptions-item>
+            <el-descriptions-item label="使用方向">
+              <el-tag
+                v-if="detail.profile.userType"
+                size="small"
+                :type="USAGE_DIRECTION_TAGS[detail.profile.userType as UsageDirection].type"
+                disable-transitions
+                :title="`${USAGE_DIRECTION_TAGS[detail.profile.userType as UsageDirection].tip}${detail.profile.userTypeManual ? '（已人工指定）' : '（按消耗明细自动判定）'}`"
+              >{{ USAGE_DIRECTION_LABELS[detail.profile.userType as UsageDirection] }}</el-tag>
+              <span v-else class="muted">未设置</span>
+            </el-descriptions-item>
             <el-descriptions-item label="到期状态">
               <el-tag size="small" :type="USER_EXPIRY_STATUS[detail.plan.expiryStatus ?? 'UNKNOWN']?.type ?? 'info'">
                 {{ USER_EXPIRY_STATUS[detail.plan.expiryStatus ?? 'UNKNOWN']?.label ?? '期限未知' }}
@@ -415,6 +425,9 @@ watch(() => [props.modelValue, props.userId] as const, ([open, id]) => {
 </template>
 
 <style scoped>
+.muted {
+  color: #909399;
+}
 .block-gap {
   margin-bottom: 16px;
 }

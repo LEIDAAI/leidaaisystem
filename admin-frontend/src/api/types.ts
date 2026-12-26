@@ -29,7 +29,7 @@ export interface UserQuery {
   page?: number
   pageSize?: number
 }
-export interface UserProfile { id: number; phone: string; email: string; wechatNickname: string; registeredAt: string; lastLoginAt: string | null; /** v55 该手机号在店雷达的注册时间，null=未注册 */ dldRegisteredAt?: string | null; /** v57 所属微信号（英文逗号分隔，null=未选择） */ wechatOwner?: string | null; /** v57 运营平台（null=未填写） */ operatingPlatform?: string | null }
+export interface UserProfile { id: number; phone: string; email: string; wechatNickname: string; registeredAt: string; lastLoginAt: string | null; /** v55 该手机号在店雷达的注册时间，null=未注册 */ dldRegisteredAt?: string | null; /** v57 所属微信号（英文逗号分隔，null=未选择） */ wechatOwner?: string | null; /** v57 运营平台（null=未填写） */ operatingPlatform?: string | null; /** v58 使用方向（v56 能力类型更名；空=未设置） */ userType?: 'AGENT' | 'MCP' | 'AGENT_MCP' | ''; userTypeManual?: boolean }
 export interface UserItem extends UserProfile {
   planName: string
   chatCount: number
@@ -109,12 +109,14 @@ export interface OrderItem {
 }
 export interface PayTransaction { id: number; txnNo: string; type: string; payChannel: string; amount: number; status: string; createdAt: string }
 export interface OrderDetail extends OrderItem { transactions: PayTransaction[] }
-export interface FeedbackQuery { keyword?: string; status?: string; start?: string; end?: string; page?: number; pageSize?: number }
+export interface FeedbackQuery { keyword?: string; status?: string; /** v58 使用方向筛选：AGENT/MCP/AGENT_MCP；空=全部 */ usageDirection?: 'AGENT' | 'MCP' | 'AGENT_MCP' | ''; start?: string; end?: string; page?: number; pageSize?: number }
 export interface FeedbackChatRef { chatId: number; summary: string }
 export interface FeedbackItem {
   id: number; fbNo: string; userId: number; wechatNickname: string; userStatus: number
   content: string; images: string[]; chatRefs: FeedbackChatRef[]
   status: string; rewardPoints: number; handleRemark: string; handledBy: string; handledAt: string | null; createdAt: string
+  /** v58 反馈人的使用方向（AGENT/MCP/AGENT_MCP/'' 未设置），与用户管理同一判定口径 */
+  usageDirection?: 'AGENT' | 'MCP' | 'AGENT_MCP' | ''
 }
 export type FeedbackDetail = FeedbackItem
 export interface FeedbackHandlePayload { status: 'ADOPTED' | 'REJECTED'; rewardPoints?: number; handleRemark?: string }

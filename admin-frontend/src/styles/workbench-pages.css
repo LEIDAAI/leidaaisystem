@@ -236,6 +236,12 @@
 .wb-page .panel-scroll::-webkit-scrollbar-thumb:hover{background:#A8C5BE}
 .wb-page .panel-scroll::-webkit-scrollbar-track{background:transparent}
 .wb-page .utag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;white-space:nowrap}
+/* v58 使用方向只读标签（功能埋点页）：与用户管理行内下拉着色同一视觉语言 */
+.wb-page .dir-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;white-space:nowrap;font-weight:500}
+.wb-page .dir-agent{background:#E6F4EC;color:#1f7a4d}
+.wb-page .dir-mcp{background:#FBF3E4;color:#a86500}
+.wb-page .dir-agent-mcp{background:#E8F0FC;color:#1d5fc4}
+.wb-page .dir-none{background:#F2F3F5;color:#a8abb2;font-weight:400}
 .wb-page .u-normal{background:var(--green-light);color:var(--green)}
 .wb-page .u-internal{background:#FBF3E4;color:var(--amber);font-weight:bold}
 .wb-page .ag-subtabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:2px solid var(--border)}

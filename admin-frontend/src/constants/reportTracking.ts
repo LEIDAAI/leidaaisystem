@@ -218,14 +218,25 @@ export function outcomes(list: Opening[]) {
 export interface Filters {
   userType: string; platform: string; expert: string; page: string; user: string; dateFrom: string; dateTo: string
   eventType: string; source: string; exportSource: string; reportId: string; status: string
+  /** v58 使用方向：全部 / Agent 用户 / MCP 用户 / Agent + MCP 用户（公共筛选，跨页签沿用） */
+  usageDirection: string
 }
 export const defaults: Filters = { userType: '有维AI 用户', platform: '全部', expert: '全部', page: '全部', user: '',
-  dateFrom: '2026-12-04', dateTo: '2026-12-18', eventType: '全部', source: '全部', exportSource: '全部', reportId: '', status: '全部' }
+  dateFrom: '2026-12-04', dateTo: '2026-12-18', eventType: '全部', source: '全部', exportSource: '全部', reportId: '', status: '全部', usageDirection: '全部' }
+/** v58 使用方向判定（演示口径）：与消耗明细静态表按手机号对齐——U104/U103/U101=Agent + MCP，U102/U106=Agent，U105（Fiona）=MCP */
+export function usageDirectionOfUser(userId: string): string {
+  if (userId === 'U101' || userId === 'U103' || userId === 'U104') return 'AGENT_MCP'
+  if (userId === 'U105') return 'MCP'
+  return 'AGENT'
+}
 export function selectTracking(f: Filters) {
   const inRange = (time: string) => (!f.dateFrom || time.slice(0, 10) >= f.dateFrom) && (!f.dateTo || time.slice(0, 10) <= f.dateTo)
   const match = (filter: string, field?: string) => filter === '全部' || field === filter
+  /** v58 使用方向：筛选值为中文 label，演示数据字段为枚举（AGENT/AGENT_MCP/MCP），需经 label 映射后再比较 */
+  const DIR_ENUM: Record<string, string> = { 'Agent 用户': 'AGENT', 'MCP 用户': 'MCP', 'Agent + MCP 用户': 'AGENT_MCP' }
+  const matchDir = (filter: string, userId: string) => filter === '全部' || DIR_ENUM[filter] === usageDirectionOfUser(userId)
   const common = ({ user, platform, expert }: Context, doc?: TrackedReport, page = workbench) =>
-    match(f.userType, user.internal ? '内部人员' : '有维AI 用户') && match(f.page, page) && match(f.platform, platform) && match(f.expert, expert) &&
+    match(f.userType, user.internal ? '内部人员' : '有维AI 用户') && matchDir(f.usageDirection, user.id) && match(f.page, page) && match(f.platform, platform) && match(f.expert, expert) &&
     (!f.reportId || doc?.id === f.reportId) && [user.id, user.phone, user.nick].some(v => v.toLowerCase().includes(f.user.trim().toLowerCase()))
   const eventRows = events.filter(e => common(e, e.doc, e.page) && inRange(e.time) && match(f.eventType, e.category))
   const exportRows = exportsDemo.filter(e => common(e, e.doc) && inRange(e.time) && match(f.exportSource, e.source))

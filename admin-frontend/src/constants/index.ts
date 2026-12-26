@@ -110,6 +110,32 @@ export const USER_KIND_OPTIONS: Array<{ value: UserKindValue; label: string }> =
   { value: 'all', label: '全部' }
 ]
 
+/**
+ * v58 使用方向（v56「用户类型/能力类型」更名而来）：描述用户在有维 AI 的使用取向——
+ * 冲着 Agent（专家/技能对话）来的、只用 MCP（工具接入）的，还是两者都用。
+ * 判定口径：人工指定优先；未指定时按消耗明细推导（有 SKILL 执行或 agentId=Agent、有 MCP_TOOL=MCP、两者都有=Agent + MCP、无记录=未设置）。
+ */
+export type UsageDirection = 'AGENT' | 'MCP' | 'AGENT_MCP' | ''
+export const USAGE_DIRECTION_OPTIONS: Array<{ value: Exclude<UsageDirection, ''>; label: string }> = [
+  { value: 'AGENT', label: 'Agent 用户' },
+  { value: 'MCP', label: 'MCP 用户' },
+  { value: 'AGENT_MCP', label: 'Agent + MCP 用户' }
+]
+/** 使用方向 → 展示文案（'' = 未设置） */
+export const USAGE_DIRECTION_LABELS: Record<UsageDirection, string> = {
+  AGENT: 'Agent 用户',
+  MCP: 'MCP 用户',
+  AGENT_MCP: 'Agent + MCP 用户',
+  '': '未设置'
+}
+/** 使用方向 → 标签类型（列表只读展示用，与用户管理行内下拉着色同一视觉语言） */
+export const USAGE_DIRECTION_TAGS: Record<UsageDirection, { type: 'success' | 'warning' | 'primary' | 'info'; tip: string }> = {
+  AGENT: { type: 'success', tip: '主要使用 Agent（专家/技能对话）' },
+  MCP: { type: 'warning', tip: '主要使用 MCP（工具接入）' },
+  AGENT_MCP: { type: 'primary', tip: 'Agent 与 MCP 均在使用' },
+  '': { type: 'info', tip: '暂无 Agent / MCP 使用记录' }
+}
+
 /** 管理员/角色状态：1 启用 0 禁用 */
 export const ADMIN_STATUS: Record<string, TagItem> = {
   '1': { label: '启用', type: 'success' },

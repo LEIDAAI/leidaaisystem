@@ -6,6 +6,7 @@ import ProTable from '@/components/ProTable.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import { deleteFeedback, handleFeedback, listFeedbacks } from '@/api/feedback'
 import type { FeedbackItem, FeedbackQuery, ProTableHandle } from '@/api/types'
+import { USAGE_DIRECTION_OPTIONS, USAGE_DIRECTION_LABELS, USAGE_DIRECTION_TAGS, type UsageDirection } from '@/constants'
 import { beijingTime as formatDateTime } from '@/utils/chat-time'
 import { useAuthStore } from '@/stores/auth'
 import { confirmAction, feedbackImageSrc } from '@/utils/feedback'
@@ -14,9 +15,10 @@ import FeedbackDetailDrawer from './FeedbackDetailDrawer.vue'
 const auth = useAuthStore()
 const tableRef = ref<ProTableHandle | null>(null)
 
-const filter = reactive<{ keyword: string; status: string; dateRange: string[] }>({
+const filter = reactive<{ keyword: string; status: string; usageDirection: string; dateRange: string[] }>({
   keyword: '',
   status: '',
+  usageDirection: '',
   dateRange: []
 })
 
@@ -28,6 +30,7 @@ function buildQuery(): Record<string, unknown> {
   return {
     keyword: filter.keyword.trim(),
     status: filter.status,
+    usageDirection: filter.usageDirection,
     start: filter.dateRange?.[0] ?? '',
     end: filter.dateRange?.[1] ?? ''
   }
@@ -40,6 +43,7 @@ function handleSearch() {
 function handleReset() {
   filter.keyword = ''
   filter.status = ''
+  filter.usageDirection = ''
   filter.dateRange = []
   handleSearch()
 }
@@ -141,6 +145,12 @@ async function handleDelete(row: FeedbackItem) {
                 <el-option label="未采纳" value="REJECTED" />
               </el-select>
             </el-form-item>
+            <!-- v58 使用方向：反馈人是冲着 Agent（专家/技能对话）还是只用 MCP（工具接入），便于按产品线分流处理 -->
+            <el-form-item label="使用方向">
+              <el-select v-model="filter.usageDirection" clearable placeholder="全部" style="width: 150px" @change="handleSearch">
+                <el-option v-for="o in USAGE_DIRECTION_OPTIONS" :key="o.value" :label="o.label" :value="o.value" />
+              </el-select>
+            </el-form-item>
             <el-form-item label="提交时间">
               <el-date-picker
                 v-model="filter.dateRange"
@@ -164,6 +174,19 @@ async function handleDelete(row: FeedbackItem) {
           <template #default="{ row }">
             <span>{{ row.wechatNickname || '-' }}</span>
             <span class="muted" style="margin-left: 6px">ID: {{ row.userId }}</span>
+          </template>
+        </el-table-column>
+        <!-- v58 使用方向：反馈人使用取向，便于按 Agent / MCP 产品线分流处理 -->
+        <el-table-column label="使用方向" width="152" align="center">
+          <template #default="{ row }">
+            <el-tag
+              v-if="row.usageDirection"
+              :type="USAGE_DIRECTION_TAGS[row.usageDirection as UsageDirection].type"
+              size="small"
+              disable-transitions
+              :title="USAGE_DIRECTION_TAGS[row.usageDirection as UsageDirection].tip"
+            >{{ USAGE_DIRECTION_LABELS[row.usageDirection as UsageDirection] }}</el-tag>
+            <span v-else class="muted" title="暂无 Agent / MCP 使用记录">—</span>
           </template>
         </el-table-column>
         <el-table-column prop="content" label="反馈内容" min-width="240" show-overflow-tooltip />
