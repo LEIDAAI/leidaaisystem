@@ -22,12 +22,14 @@ export interface UserQuery {
   dldRegistered?: 'registered' | 'unregistered' | ''
   /** v56 能力使用类型：AGENT=使用过 Agent，MCP=使用过 MCP，AGENT_MCP=两者都使用；空值表示不筛选 */
   userType?: 'AGENT' | 'MCP' | 'AGENT_MCP' | ''
+  /** v57 用户类型（账号维度，对齐线上正式版）：normal=有维 AI 用户 / internal=内部人员 / all=全部 */
+  userKind?: 'normal' | 'internal' | 'all' | ''
   start?: string
   end?: string
   page?: number
   pageSize?: number
 }
-export interface UserProfile { id: number; phone: string; email: string; wechatNickname: string; registeredAt: string; lastLoginAt: string | null; /** v55 该手机号在店雷达的注册时间，null=未注册 */ dldRegisteredAt?: string | null }
+export interface UserProfile { id: number; phone: string; email: string; wechatNickname: string; registeredAt: string; lastLoginAt: string | null; /** v55 该手机号在店雷达的注册时间，null=未注册 */ dldRegisteredAt?: string | null; /** v57 所属微信号（英文逗号分隔，null=未选择） */ wechatOwner?: string | null; /** v57 运营平台（null=未填写） */ operatingPlatform?: string | null }
 export interface UserItem extends UserProfile {
   planName: string
   chatCount: number
@@ -37,6 +39,8 @@ export interface UserItem extends UserProfile {
   userType?: 'AGENT' | 'MCP' | 'AGENT_MCP' | ''
   /** v56 是否已由管理员人工指定（true=行内下拉指定，false=按消耗明细自动判定） */
   userTypeManual?: boolean
+  /** v57 用户类型（账号维度，对齐线上正式版）：internal 时手机号旁展示「内部」标签 */
+  userKind?: 'normal' | 'internal'
 }
 export interface EntitlementPayload { resourceType: 'EXPERT' | 'SKILL' | 'MCP_TOOL'; resourceId: number; quotaType: 'CHAT_COUNT' | 'SKILL_CALL'; quotaLimit: number; quotaPeriod: 'DAY' | 'MONTH' | 'LIFETIME' }
 export interface Entitlement extends EntitlementPayload { resourceName: string; used: number }

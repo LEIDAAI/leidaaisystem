@@ -236,6 +236,8 @@ watch(() => [props.modelValue, props.userId] as const, ([open, id]) => {
             <el-descriptions-item label="手机号">{{ orDash(detail.profile.phone) }}</el-descriptions-item>
             <el-descriptions-item label="邮箱">{{ orDash(detail.profile.email) }}</el-descriptions-item>
             <el-descriptions-item label="微信昵称">{{ orDash(detail.profile.wechatNickname) }}</el-descriptions-item>
+            <el-descriptions-item label="所属微信号">{{ orDash((detail.profile.wechatOwner || '').split(/[,，]/).map((s) => s.trim()).filter(Boolean).join('、')) }}</el-descriptions-item>
+            <el-descriptions-item label="运营平台">{{ orDash(detail.profile.operatingPlatform) }}</el-descriptions-item>
             <el-descriptions-item label="到期状态">
               <el-tag size="small" :type="USER_EXPIRY_STATUS[detail.plan.expiryStatus ?? 'UNKNOWN']?.type ?? 'info'">
                 {{ USER_EXPIRY_STATUS[detail.plan.expiryStatus ?? 'UNKNOWN']?.label ?? '期限未知' }}

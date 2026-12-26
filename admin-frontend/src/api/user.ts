@@ -27,8 +27,18 @@ export function updateUserWechatNickname(id: number, wechatNickname: string): Pr
   return put<null>(`/users/${id}/wechat-nickname`, { wechatNickname })
 }
 
-/** v56 行内下拉人工指定用户类型（PUT /users/{id}/user-type；空字符串 = 设为未设置，需 user:nickname 权限） */
+/** v56 行内下拉人工指定能力类型（PUT /users/{id}/user-type；空字符串 = 设为未设置，需 user:nickname 权限） */
 export type UserTypeValue = '' | 'AGENT' | 'MCP' | 'AGENT_MCP'
 export function updateUserType(id: number, userType: UserTypeValue): Promise<null> {
   return put<null>(`/users/${id}/user-type`, { userType })
+}
+
+/** v57 行内多选所属微信号（PUT /users/{id}/wechat-owner；null = 清空为未选择，需 user:nickname 权限） */
+export function updateUserWechatOwner(id: number, wechatOwner: string | null): Promise<null> {
+  return put<null>(`/users/${id}/wechat-owner`, { wechatOwner })
+}
+
+/** v57 行内编辑运营平台（PUT /users/{id}/operating-platform；null = 清空为未填写，需 user:nickname 权限） */
+export function updateUserOperatingPlatform(id: number, operatingPlatform: string | null): Promise<null> {
+  return put<null>(`/users/${id}/operating-platform`, { operatingPlatform })
 }

@@ -3,6 +3,7 @@ import type { DurationMode, MembershipInfo } from '../types'
 import type { ConfigItem, BillingSettings, CreditPackage } from '../config'
 import { ElMessage } from 'element-plus'
 import { migrateLegacyConfig, seedExtensions, seedCreditPackages, seedBillingSettings, seedCreditRecords, redact, appendAskRounds, SKILL_FILES, type Extensions, type Chat } from './extension-data'
+import { WECHAT_OWNER_OPTIONS } from '../../constants'
 
 // =====================================================================
 // Mock 演示数据库：通过 localStorage 保存业务数据与会话。
@@ -82,6 +83,10 @@ export interface MockUser {
    * undefined = 未人工指定，按消耗明细 breakdown 自动判定；'' = 人工设为未设置；其余为手动指定类型。
    */
   userTypeOverride?: '' | 'AGENT' | 'MCP' | 'AGENT_MCP'
+  /** v57 所属微信号（对齐线上正式版）：英文逗号分隔的多选值，取自 WECHAT_OWNER_OPTIONS；null/空 = 未选择 */
+  wechatOwner?: string | null
+  /** v57 运营平台（对齐线上正式版）：自由文本，最多 100 字符；null/空 = 未填写 */
+  operatingPlatform?: string | null
 }
 
 /** 唯一 Mock 会员源，只读取显式会员记录；真实会员服务尚未接入。 */
@@ -357,6 +362,20 @@ export const ENT_RESOURCE_POOL: MockEntitlement[] = [
   { resourceType: 'MCP_TOOL', resourceId: 26, resourceName: 'echotik_video_search', quotaType: 'SKILL_CALL', quotaLimit: 400, used: 66 }
 ]
 
+/** v57 所属微信号演示画像（对齐线上正式版）：确定性分布，覆盖「未选择 / 单选 / 多选」三种展示 */
+export function defaultWechatOwner(i: number): string | null {
+  if (i % 9 === 4) return '有维AI/微,栗子/微'
+  if (i % 7 === 2) return '有维Vivi/微,官方/微'
+  if (i % 5 === 1 || i % 4 === 3) return WECHAT_OWNER_OPTIONS[(i - 1) % WECHAT_OWNER_OPTIONS.length]
+  return null
+}
+
+/** v57 运营平台演示画像（对齐线上正式版）：约四成已填写，其余为空（列表显示「—」+ 编辑按钮） */
+const OPERATING_PLATFORMS = ['1688商家【工贸一体】', '跨境平台【亚马逊】', '跨境平台【TikTok Shop】', '1688商家【源头工厂】', '跨境平台【Temu】', '独立站【Shopify】', '跨境平台【Shopee】']
+export function defaultOperatingPlatform(i: number): string | null {
+  return i % 5 === 1 || i % 3 === 2 ? OPERATING_PLATFORMS[(i - 1) % OPERATING_PLATFORMS.length] : null
+}
+
 function buildUsers(): MockUser[] {
   const users: MockUser[] = []
   for (let i = 1; i <= 40; i++) {
@@ -393,7 +412,9 @@ function buildUsers(): MockUser[] {
       lastLoginAt: lastLogin,
       entitlements,
       loginLogs,
-      dldRegisteredAt
+      dldRegisteredAt,
+      wechatOwner: defaultWechatOwner(i),
+      operatingPlatform: defaultOperatingPlatform(i)
     })
   }
   return users
@@ -1109,6 +1130,12 @@ if (!creditRecordsHealthy) {
 db.users.forEach(u => {
   if (!Object.prototype.hasOwnProperty.call(u, 'dldRegisteredAt')) u.dldRegisteredAt = null
 })
+// v57 幂等兜底（不受 storedVersion 门槛限制）：所属微信号 / 运营平台缺失时按与新种子同一公式补齐，
+// 防止旧库直跳或字段损坏导致列表展示 undefined（与 v55 dldRegisteredAt 兜底同一思路）
+db.users.forEach(u => {
+  if (!Object.prototype.hasOwnProperty.call(u, 'wechatOwner')) u.wechatOwner = defaultWechatOwner(u.id)
+  if (!Object.prototype.hasOwnProperty.call(u, 'operatingPlatform')) u.operatingPlatform = defaultOperatingPlatform(u.id)
+})
 // R9 幂等增量迁移：历史演示回填非真实权益；仅补缺失字段，保留已有期限（含 null）。
 // 兼容早期 R9 的显式 mockMembership 记录；读取时不再按注册日期临时推算。
 db.users.forEach((user) => {
@@ -1187,7 +1214,7 @@ export function persistMockDB(): void {
     localStorage.setItem(
       DB_KEY,
       JSON.stringify({
-        version: 36,
+        version: 37,
         data: {
           ...data,
           auditLogs: Array.isArray(auditLogs) ? [...auditLogs].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id).slice(0, PERSIST_AUDIT_LIMIT) : [],

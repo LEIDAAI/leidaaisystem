@@ -11,6 +11,7 @@ import type { InternalAxiosRequestConfig } from 'axios'
 
 import type { ApiResponse } from '../types'
 import { API_BASE } from '../../utils/constants'
+import { WECHAT_OWNER_OPTIONS } from '../../constants'
 import {
   db,
   MOCK_TOKEN_TTL_MS,
@@ -486,6 +487,10 @@ route('GET', '/users', (ctx) => {
   const dldRegistered = qStr(ctx.query, 'dldRegistered')
   // v56 能力使用类型：按消耗明细实际 breakdown 判定 Agent / MCP 使用情况
   const userType = qStr(ctx.query, 'userType')
+  // v57 用户类型（账号维度，对齐线上正式版）：normal=有维 AI 用户 / internal=内部人员 / all 或空=全部；
+  // 内部人员判定与对话管理同一演示规则：userId 能被 7 整除（员工测试账号）
+  const userKind = qStr(ctx.query, 'userKind')
+  const isInternalUser = (u: MockUser) => u.id % 7 === 0
   const usageOf = (userId: number) => {
     const records = db.creditRecords.filter((r) => r.userId === userId)
     const agent = records.some((r) => typeof r.agentId === 'number' || (r.breakdown || []).some((b) => b.type === 'SKILL'))
@@ -534,6 +539,8 @@ route('GET', '/users', (ctx) => {
     )
   }
   if (expiryStatus) list = list.filter((u) => userExpiryStatus(u) === expiryStatus)
+  if (userKind === 'normal') list = list.filter((u) => !isInternalUser(u))
+  else if (userKind === 'internal') list = list.filter((u) => isInternalUser(u))
   if (dldRegistered === 'registered') list = list.filter((u) => !!u.dldRegisteredAt)
   else if (dldRegistered === 'unregistered') list = list.filter((u) => !u.dldRegisteredAt)
   if (userType) {
@@ -559,7 +566,11 @@ route('GET', '/users', (ctx) => {
       membership: readMockMembership(u),
       dldRegisteredAt: u.dldRegisteredAt ?? null,
       userType: userTypeOf(u),
-      userTypeManual: u.userTypeOverride !== undefined
+      userTypeManual: u.userTypeOverride !== undefined,
+      // v57 对齐线上正式版：用户类型（normal/internal）、所属微信号（逗号分隔）、运营平台
+      userKind: isInternalUser(u) ? 'internal' : 'normal',
+      wechatOwner: u.wechatOwner ?? null,
+      operatingPlatform: u.operatingPlatform ?? null
     }))
   }
 })
@@ -576,7 +587,10 @@ route('GET', '/users/:id', (ctx) => {
       wechatNickname: u.wechatNickname,
       registeredAt: u.registeredAt,
       lastLoginAt: u.lastLoginAt,
-      dldRegisteredAt: u.dldRegisteredAt ?? null
+      dldRegisteredAt: u.dldRegisteredAt ?? null,
+      // v57 对齐线上正式版：详情基本资料展示所属微信号 / 运营平台
+      wechatOwner: u.wechatOwner ?? null,
+      operatingPlatform: u.operatingPlatform ?? null
     },
     plan: {
       planId: u.planId,
@@ -633,6 +647,36 @@ route('PUT', '/users/:id/user-type', (ctx) => {
   const before = { userTypeOverride: user.userTypeOverride }
   user.userTypeOverride = value as MockUser['userTypeOverride']
   recordAudit(ctx.adminId, 'user.user_type.update', 'user', user.id, before, { userTypeOverride: user.userTypeOverride })
+  return null
+})
+
+// v57 对齐线上正式版：所属微信号行内多选（逗号分隔，仅允许固定选项；空 = 清空为未选择）
+route('PUT', '/users/:id/wechat-owner', (ctx) => {
+  assertPerm(ctx, 'user:nickname')
+  const user = findOr404(db.users, ctx.params.id, '用户')
+  const body = (ctx.body ?? {}) as Record<string, unknown>
+  const raw = typeof body.wechatOwner === 'string' ? body.wechatOwner : ''
+  const picked = [...new Set(raw.split(/[,，]/).map((s) => s.trim()).filter(Boolean))]
+  const allowed: readonly string[] = WECHAT_OWNER_OPTIONS
+  if (picked.some((v) => !allowed.includes(v))) throw new MockApiError(422, '所属微信号取值不合法')
+  const next = picked.length ? picked.join(',') : null
+  const before = { wechatOwner: user.wechatOwner ?? null }
+  user.wechatOwner = next
+  recordAudit(ctx.adminId, 'user.wechat_owner.update', 'user', user.id, before, { wechatOwner: next })
+  return null
+})
+
+// v57 对齐线上正式版：运营平台行内编辑（自由文本，最多 100 字符；空 = 清空为未填写）
+route('PUT', '/users/:id/operating-platform', (ctx) => {
+  assertPerm(ctx, 'user:nickname')
+  const user = findOr404(db.users, ctx.params.id, '用户')
+  const body = (ctx.body ?? {}) as Record<string, unknown>
+  const raw = typeof body.operatingPlatform === 'string' ? body.operatingPlatform.trim() : ''
+  if (raw.length > 100) throw new MockApiError(422, '运营平台最多 100 个字符')
+  const next = raw || null
+  const before = { operatingPlatform: user.operatingPlatform ?? null }
+  user.operatingPlatform = next
+  recordAudit(ctx.adminId, 'user.operating_platform.update', 'user', user.id, before, { operatingPlatform: next })
   return null
 })
 

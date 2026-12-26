@@ -99,6 +99,17 @@ export const DLD_REGISTERED_OPTIONS = [
   { value: 'unregistered', label: '店雷达未注册' }
 ]
 
+/** v57 所属微信号（对齐线上正式版）：用户管理行内多选下拉的固定选项，保存时以英文逗号拼接 */
+export const WECHAT_OWNER_OPTIONS = ['有维AI/微', '有维Vivi/微', '达达/企', '官方/微', '栗子/企', '栗子/微', '小白/微'] as const
+
+/** v57 用户类型（账号维度，对齐线上正式版）：normal=有维 AI 用户 / internal=内部人员 / all=全部 */
+export type UserKindValue = 'normal' | 'internal' | 'all'
+export const USER_KIND_OPTIONS: Array<{ value: UserKindValue; label: string }> = [
+  { value: 'normal', label: '有维 AI 用户' },
+  { value: 'internal', label: '内部人员' },
+  { value: 'all', label: '全部' }
+]
+
 /** 管理员/角色状态：1 启用 0 禁用 */
 export const ADMIN_STATUS: Record<string, TagItem> = {
   '1': { label: '启用', type: 'success' },
