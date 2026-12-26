@@ -77,6 +77,11 @@ export interface MockUser {
    * 同时回答正向（有维AI手机号是否在店雷达注册过）与反向（店雷达手机号是否在有维AI注册过）。
    */
   dldRegisteredAt: string | null
+  /**
+   * v56：用户类型人工指定值（用户管理「用户类型」列的行内下拉）。
+   * undefined = 未人工指定，按消耗明细 breakdown 自动判定；'' = 人工设为未设置；其余为手动指定类型。
+   */
+  userTypeOverride?: '' | 'AGENT' | 'MCP' | 'AGENT_MCP'
 }
 
 /** 唯一 Mock 会员源，只读取显式会员记录；真实会员服务尚未接入。 */

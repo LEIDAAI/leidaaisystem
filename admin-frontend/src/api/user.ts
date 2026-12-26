@@ -26,3 +26,9 @@ export function updateUserEntitlements(id: number, items: EntitlementPayload[]):
 export function updateUserWechatNickname(id: number, wechatNickname: string): Promise<null> {
   return put<null>(`/users/${id}/wechat-nickname`, { wechatNickname })
 }
+
+/** v56 行内下拉人工指定用户类型（PUT /users/{id}/user-type；空字符串 = 设为未设置，需 user:nickname 权限） */
+export type UserTypeValue = '' | 'AGENT' | 'MCP' | 'AGENT_MCP'
+export function updateUserType(id: number, userType: UserTypeValue): Promise<null> {
+  return put<null>(`/users/${id}/user-type`, { userType })
+}

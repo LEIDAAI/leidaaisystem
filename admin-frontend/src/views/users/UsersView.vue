@@ -4,7 +4,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { EditPen } from '@element-plus/icons-vue'
 
 import ProTable from '@/components/ProTable.vue'
-import { listUsers, updateUserWechatNickname } from '@/api/user'
+import { listUsers, updateUserType, updateUserWechatNickname } from '@/api/user'
 import type { ProTableHandle, UserExpiryStatus, UserItem, UserQuery } from '@/api/types'
 import type { UserWithMembership } from '@/api/user'
 import { DLD_REGISTERED_OPTIONS, DLD_REGISTERED_STATUS, USER_EXPIRY_STATUS, USER_EXPIRY_STATUS_OPTIONS } from '@/constants'
@@ -77,6 +77,24 @@ async function editWechatNickname(row: UserItem) {
   await updateUserWechatNickname(row.id, value)
   ElMessage.success('微信昵称已更新')
   tableRef.value?.refresh()
+}
+
+/** v56 用户类型列行内下拉：人工指定优先于消耗明细自动判定，保存后若正在按类型筛选则刷新列表保持口径一致 */
+async function changeUserType(row: UserItem, value: UserTypeFilter) {
+  const next: UserTypeFilter = value || ''
+  if ((row.userType || '') === next) return
+  const prev = row.userType
+  row.userType = next
+  try {
+    await updateUserType(row.id, next)
+    row.userTypeManual = true
+    const label = USER_TYPE_OPTIONS.find((o) => o.value === next)?.label
+    ElMessage.success(next ? `已将用户类型设为「${label}」` : '已将用户类型设为未设置')
+    if (filter.userType) tableRef.value?.refresh()
+  } catch {
+    row.userType = prev
+    ElMessage.error('用户类型保存失败，请重试')
+  }
 }
 
 /** v50 到期状态：统一走 USER_EXPIRY_STATUS，与订单页「到期状态」同一套文案与配色 */
@@ -157,12 +175,20 @@ function dldOf(row: UserWithMembership): 'registered' | 'unregistered' {
         <el-table-column prop="planName" label="套餐" width="100">
           <template #default="{ row }">{{ row.planName || '-' }}</template>
         </el-table-column>
-        <el-table-column label="用户类型" width="170" align="center">
+        <el-table-column label="用户类型" width="190" align="center">
           <template #default="{ row }">
-            <el-tag v-if="row.userType === 'AGENT'" size="small" type="success">Agent 用户</el-tag>
-            <el-tag v-else-if="row.userType === 'MCP'" size="small" type="warning">MCP 用户</el-tag>
-            <el-tag v-else-if="row.userType === 'AGENT_MCP'" size="small" type="primary">Agent + MCP 用户</el-tag>
-            <span v-else style="color: #a8abb2">—</span>
+            <el-select
+              :model-value="row.userType || ''"
+              size="small"
+              class="ut-select"
+              :class="`ut-${row.userType || 'NONE'}`"
+              placeholder="未设置"
+              :title="row.userTypeManual ? '已人工指定（可在下拉中修改）' : '默认按消耗明细自动判定，可在下拉中人工指定'"
+              @change="(value: UserTypeFilter) => changeUserType(row, value)"
+            >
+              <el-option label="未设置" value="" />
+              <el-option v-for="item in USER_TYPE_OPTIONS" :key="item.value" :label="item.label" :value="item.value" />
+            </el-select>
           </template>
         </el-table-column>
         <el-table-column prop="chatCount" label="对话数" width="90" sortable="custom" />
@@ -208,4 +234,28 @@ function dldOf(row: UserWithMembership): 'registered' | 'unregistered' {
 </template>
 
 <style scoped>
+/* v56 用户类型行内下拉：按当前值着色（与筛选栏下拉、未设置灰字同一视觉语言），选中文本加粗便于扫读 */
+.ut-select {
+  width: 160px;
+}
+.ut-select :deep(.el-select__wrapper) {
+  padding-left: 10px;
+  padding-right: 6px;
+}
+.ut-select :deep(.el-select__selected-item) {
+  font-weight: 500;
+}
+.ut-AGENT :deep(.el-select__selected-item) {
+  color: #1f7a4d;
+}
+.ut-MCP :deep(.el-select__selected-item) {
+  color: #a86500;
+}
+.ut-AGENT_MCP :deep(.el-select__selected-item) {
+  color: #1d5fc4;
+}
+.ut-NONE :deep(.el-select__selected-item) {
+  color: #a8abb2;
+  font-weight: 400;
+}
 </style>

@@ -492,6 +492,12 @@ route('GET', '/users', (ctx) => {
     const mcp = records.some((r) => (r.breakdown || []).some((b) => b.type === 'MCP_TOOL'))
     return { agent, mcp }
   }
+  // v56：用户类型生效值 = 人工指定（行内下拉）优先，未指定时回落到消耗明细自动判定
+  const userTypeOf = (u: MockUser): '' | 'AGENT' | 'MCP' | 'AGENT_MCP' => {
+    if (u.userTypeOverride !== undefined) return u.userTypeOverride
+    const usage = usageOf(u.id)
+    return usage.agent && usage.mcp ? 'AGENT_MCP' : usage.agent ? 'AGENT' : usage.mcp ? 'MCP' : ''
+  }
   const start = qStr(ctx.query, 'start')
   const end = qStr(ctx.query, 'end')
   let list = [...db.users].sort((a, b) => b.id - a.id)
@@ -531,13 +537,7 @@ route('GET', '/users', (ctx) => {
   if (dldRegistered === 'registered') list = list.filter((u) => !!u.dldRegisteredAt)
   else if (dldRegistered === 'unregistered') list = list.filter((u) => !u.dldRegisteredAt)
   if (userType) {
-    list = list.filter((u) => {
-      const usage = usageOf(u.id)
-      if (userType === 'AGENT') return usage.agent && !usage.mcp
-      if (userType === 'MCP') return usage.mcp && !usage.agent
-      if (userType === 'AGENT_MCP') return usage.agent && usage.mcp
-      return true
-    })
+    list = list.filter((u) => userTypeOf(u) === userType)
   }
   if (start) list = list.filter((u) => u.registeredAt.slice(0, 10) >= start)
   if (end) list = list.filter((u) => u.registeredAt.slice(0, 10) <= end)
@@ -558,10 +558,8 @@ route('GET', '/users', (ctx) => {
       expiryStatus: readMockMembership(u).status,
       membership: readMockMembership(u),
       dldRegisteredAt: u.dldRegisteredAt ?? null,
-      userType: (() => {
-        const usage = usageOf(u.id)
-        return usage.agent && usage.mcp ? 'AGENT_MCP' : usage.agent ? 'AGENT' : usage.mcp ? 'MCP' : ''
-      })()
+      userType: userTypeOf(u),
+      userTypeManual: u.userTypeOverride !== undefined
     }))
   }
 })
@@ -622,6 +620,19 @@ route('PUT', '/users/:id/wechat-nickname', (ctx) => {
     if (affectedIds.has(record.userId)) record.wechatNickname = wechatNickname
   })
   recordAudit(ctx.adminId, 'user.wechat_nickname.update', 'user', user.id, before, { wechatNickname, affectedUserIds: [...affectedIds] })
+  return null
+})
+
+// v56：用户管理「用户类型」列行内下拉人工指定（空字符串 = 人工设为未设置；未指定过则按消耗明细自动判定）
+route('PUT', '/users/:id/user-type', (ctx) => {
+  assertPerm(ctx, 'user:nickname')
+  const user = findOr404(db.users, ctx.params.id, '用户')
+  const body = (ctx.body ?? {}) as Record<string, unknown>
+  const value = typeof body.userType === 'string' ? body.userType : ''
+  if (!['', 'AGENT', 'MCP', 'AGENT_MCP'].includes(value)) throw new MockApiError(422, '用户类型不合法')
+  const before = { userTypeOverride: user.userTypeOverride }
+  user.userTypeOverride = value as MockUser['userTypeOverride']
+  recordAudit(ctx.adminId, 'user.user_type.update', 'user', user.id, before, { userTypeOverride: user.userTypeOverride })
   return null
 })
 

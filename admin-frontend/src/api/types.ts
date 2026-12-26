@@ -33,8 +33,10 @@ export interface UserItem extends UserProfile {
   chatCount: number
   region: string
   expireAt: string | null
-  /** v56 能力使用类型：至少有一次 Agent/MCP 消耗记录后推导；无使用记录为空 */
+  /** v56 能力使用类型：人工指定（行内下拉）优先，未指定时按消耗明细推导；无记录且未指定为空 */
   userType?: 'AGENT' | 'MCP' | 'AGENT_MCP' | ''
+  /** v56 是否已由管理员人工指定（true=行内下拉指定，false=按消耗明细自动判定） */
+  userTypeManual?: boolean
 }
 export interface EntitlementPayload { resourceType: 'EXPERT' | 'SKILL' | 'MCP_TOOL'; resourceId: number; quotaType: 'CHAT_COUNT' | 'SKILL_CALL'; quotaLimit: number; quotaPeriod: 'DAY' | 'MONTH' | 'LIFETIME' }
 export interface Entitlement extends EntitlementPayload { resourceName: string; used: number }
