@@ -297,6 +297,7 @@
                 <button class="ag-bulk-close" @click="closeBulk">收起</button>
               </div>
               <div class="ag-bulk-fields ag-bulk-fields-credit">
+                <label class="ag-bulk-f"><span>被推荐人折扣 %</span><input v-model="bulk.discount" inputmode="numeric" placeholder="如 10"></label>
                 <label class="ag-bulk-f"><span>被推荐人赠送积分</span><input v-model="bulk.giftPoints" inputmode="numeric" placeholder="如 500"></label>
               </div>
               <div class="ag-bulk-foot">
@@ -308,10 +309,11 @@
             </div>
             <div v-if="agModal.creditRows.length" class="ag-gift-list">
               <div class="ag-gift-head ag-gift-grid-credit">
-                <span>加油包 / 规格</span><span>被推荐人赠送积分</span><span>操作</span>
+                <span>加油包 / 规格</span><span>被推荐人折扣 %</span><span>被推荐人赠送积分</span><span>操作</span>
               </div>
               <div v-for="r in agModal.creditRows" :key="r.packId" class="ag-gift-row ag-gift-grid-credit">
                 <span class="ag-gift-name"><b>{{ packName(r.packId) }}</b><em>{{ packSpec(r.packId) }}</em></span>
+                <input v-model="r.discount" inputmode="numeric" placeholder="如 10">
                 <input v-model="r.giftPoints" inputmode="numeric" placeholder="如 500">
                 <button class="ag-gift-del" @click="removeCreditRow(r.packId)">移除</button>
               </div>
@@ -325,7 +327,7 @@
             2. 返佣 / 免费用户注册赠送 / 套餐与加油包赠送至少必选一项填写，才能创建推荐链接；<br>
             3. 推荐码未填写时系统自动生成，生成后需判断是否重复；<br>
             4. 有维AI 为<b>统一积分模式</b>：MCP 与 Agent 共用积分，原店雷达「MCP 点数 / API 点数」双轨配置在此合并为单积分口径；<br>
-            5. <b>免费用户</b>仅配置「被推荐人注册赠送积分」；<b>套餐（会员）</b>区分月付 / 年付，同一套餐的月付与年付可分别勾选、分别配置被推荐人折扣 % 与被推荐人赠送积分；<b>积分加油包</b>按所选加油包分别配置被推荐人赠送积分；被推荐人命中免费用户、哪个套餐（月付 / 年付）或加油包，就按对应配置发放。
+            5. <b>免费用户</b>仅配置「被推荐人注册赠送积分」；<b>套餐（会员）</b>区分月付 / 年付，同一套餐的月付与年付可分别勾选、分别配置被推荐人折扣 % 与被推荐人赠送积分；<b>积分加油包</b>按所选加油包分别配置被推荐人折扣 % 与被推荐人赠送积分；被推荐人命中免费用户、哪个套餐（月付 / 年付）或加油包，就按对应配置发放。
           </div>
         </div>
         <div class="ag-modal-foot">
@@ -411,8 +413,8 @@ const creditPackOpts: CreditPackOpt[] = [
 ]
 /** 已选套餐行：同一套餐的月付 / 年付各占一行（key = planId:cycle），分别配置被推荐人折扣 % 与被推荐人赠送积分 */
 interface MemberGiftRow { key: string; planId: string; cycle: Cycle; discount: string; giftPoints: string }
-/** 已选加油包行：按所选加油包分别配置被推荐人赠送积分 */
-interface CreditGiftRow { packId: string; giftPoints: string }
+/** 已选加油包行：按所选加油包分别配置被推荐人折扣 % 与被推荐人赠送积分 */
+interface CreditGiftRow { packId: string; discount: string; giftPoints: string }
 
 const agModal = reactive<{
   open: boolean
@@ -428,10 +430,10 @@ function memberKey(planId: string, cycle: Cycle): string { return `${planId}:${c
 function fmtMoney(n: number): string { return '¥' + n.toLocaleString('en-US') }
 function cycleLabel(c: Cycle): string { return c === 'MONTHLY' ? '月付' : '年付' }
 function defaultMemberRow(planId: string, cycle: Cycle): MemberGiftRow {
-  return { key: memberKey(planId, cycle), planId, cycle, discount: '10', giftPoints: '1000' }
+  return { key: memberKey(planId, cycle), planId, cycle, discount: '', giftPoints: '' }
 }
 function defaultCreditRow(packId: string): CreditGiftRow {
-  return { packId, giftPoints: '500' }
+  return { packId, discount: '', giftPoints: '' }
 }
 function planName(id: string): string { return planDefs.find(p => p.id === id)?.name ?? '' }
 function planSpec(id: string, cycle: Cycle): string {
@@ -507,7 +509,7 @@ function fillBulkFromFirst(tab: BulkTab): void {
   } else {
     const f = agModal.creditRows[0]
     if (!f) return
-    bulk.giftPoints = f.giftPoints
+    bulk.discount = f.discount; bulk.giftPoints = f.giftPoints
   }
 }
 /** 应用到全部：只写入已填写的项，留空的项保持各行原值 */
@@ -529,17 +531,23 @@ function applyBulk(tab: BulkTab): void {
   }
   const n = agModal.creditRows.length
   if (!n) return
-  if (!gp) { ElMessage.warning('请至少填写一项要批量设置的内容'); return }
-  agModal.creditRows.forEach(r => { r.giftPoints = gp })
-  ElMessage.success(`已批量设置全部 ${n} 项：被推荐人赠送积分 ${gp}`)
+  const parts: string[] = []
+  if (dc) parts.push(`被推荐人折扣 ${dc}%`)
+  if (gp) parts.push(`被推荐人赠送积分 ${gp}`)
+  if (!parts.length) { ElMessage.warning('请至少填写一项要批量设置的内容'); return }
+  agModal.creditRows.forEach(r => {
+    if (dc) r.discount = dc
+    if (gp) r.giftPoints = gp
+  })
+  ElMessage.success(`已批量设置全部 ${n} 项：${parts.join('、')}`)
 }
 
 function openAgModal(edit = false): void {
   agModal.edit = edit
   agModal.tab = 'free'
-  agModal.freeRegPoints = '200'
+  agModal.freeRegPoints = edit ? '200' : ''
   closeBulk()
-  // 编辑：回显多选套餐（同一套餐月付 / 年付各一行、分别配置折扣与赠送积分）与加油包；创建：默认带出标准版·月付，加油包为空（展示空态）
+  // 编辑：回显多选套餐（同一套餐月付 / 年付各一行、分别配置折扣与赠送积分）与加油包；创建：默认带出标准版·月付，所有输入框默认为空（仅占位提示），加油包为空（展示空态）
   agModal.memberRows = edit
     ? [
         { key: 'plan_2:MONTHLY', planId: 'plan_2', cycle: 'MONTHLY', discount: '10', giftPoints: '1000' },
@@ -549,8 +557,8 @@ function openAgModal(edit = false): void {
     : [defaultMemberRow('plan_2', 'MONTHLY')]
   agModal.creditRows = edit
     ? [
-        { packId: 'pack_2', giftPoints: '500' },
-        { packId: 'pack_3', giftPoints: '1200' }
+        { packId: 'pack_2', discount: '5', giftPoints: '500' },
+        { packId: 'pack_3', discount: '10', giftPoints: '1200' }
       ]
     : []
   agModal.open = true

@@ -379,7 +379,7 @@
 .wb-page .ag-gift-head,
 .wb-page .ag-gift-row{display:grid;align-items:center;gap:8px;padding:8px 12px}
 .wb-page .ag-gift-grid-member{grid-template-columns:minmax(196px,2.05fr) repeat(2,minmax(0,1fr)) 44px}
-.wb-page .ag-gift-grid-credit{grid-template-columns:minmax(170px,1.7fr) minmax(0,1fr) 48px}
+.wb-page .ag-gift-grid-credit{grid-template-columns:minmax(170px,1.7fr) repeat(2,minmax(0,1fr)) 48px}
 .wb-page .ag-gift-head{background:#F5F9F8;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:#5B6B68;white-space:nowrap}
 .wb-page .ag-gift-head span:not(:first-child){text-align:center}
 .wb-page .ag-gift-row{border-bottom:1px dashed #E6EEEC;font-size:12px;transition:background .15s}
