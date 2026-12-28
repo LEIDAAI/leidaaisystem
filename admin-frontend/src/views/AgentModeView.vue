@@ -37,14 +37,58 @@
         <table class="dense">
           <thead><tr><th>手机号</th><th>微信昵称</th><th>推荐码</th><th>邀请模式</th><th>比例类型</th><th>类型说明</th><th>返佣比例</th><th>被推荐人折扣 %</th><th>被推荐人赠送积分</th><th>免费用户注册赠送积分</th><th>备注</th><th>邀请注册数<span style="color:#B7C0BE">&#8597;</span></th><th>邀请付费数<span style="color:#B7C0BE">&#8597;</span></th><th>返佣积分<span style="color:#B7C0BE">&#8597;</span></th><th>已提现积分<span style="color:#B7C0BE">&#8597;</span></th><th>待提现积分<span style="color:#B7C0BE">&#8597;</span></th><th>提现中积分<span style="color:#B7C0BE">&#8597;</span></th><th>创建时间<span style="color:#B7C0BE">&#8595;</span></th><th>推荐链接</th><th class="op-col">操作</th></tr></thead>
           <tbody>
-            <tr><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td><span class="code-tag">07K6V2</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">20%返佣 + 被推荐人折扣 10% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>20%</td><td>10%</td><td>1,000 积分</td><td>200 积分</td><td>—</td><td>89</td><td>23</td><td>4,280</td><td>1,920</td><td>1,360</td><td>1,000</td><td class="ctime">2026-10-15 15:24:35</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=07K6V2</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">15271276446</td><td>【kol合作】小杜（跨境选品星球）</td><td><span class="code-tag">07K4FW</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">15%返佣 + 被推荐人折扣 5% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>15%</td><td>5%</td><td>1,000 积分</td><td>200 积分</td><td>—</td><td>64</td><td>18</td><td>3,150</td><td>1,410</td><td>1,240</td><td>500</td><td class="ctime">2026-10-02 11:20:08</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=07K4FW</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">13538120395</td><td>【kol合作】反正（跨境工具说）</td><td><span class="code-tag">KJGIS8</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">20%返佣 + 被推荐人折扣 10% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>20%</td><td>10%</td><td>1,000 积分</td><td>200 积分</td><td>TikTok 方向重点合作</td><td>51</td><td>15</td><td>2,890</td><td>1,255</td><td>1,135</td><td>500</td><td class="ctime">2026-09-28 14:45:38</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=KJGIS8</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td><span class="code-tag">006NGR</span></td><td>其他</td><td>自定义比例</td><td class="type-note">30%返佣 + 被推荐人折扣 20% + 赠 2,000 积分 + 免费注册赠 500 积分</td><td>30%</td><td>20%</td><td>2,000 积分</td><td>500 积分</td><td>内部测试链路</td><td>38</td><td>12</td><td>2,140</td><td>0</td><td>2,140</td><td>0</td><td class="ctime">2026-09-22 09:30:12</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=006NGR</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">15395056910</td><td>【商务合作】科灯导航</td><td><span class="code-tag">0ZK9P1</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">10%返佣 + 被推荐人折扣 5% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>10%</td><td>5%</td><td>1,000 积分</td><td>200 积分</td><td>—</td><td>27</td><td>9</td><td>1,480</td><td>860</td><td>420</td><td>200</td><td class="ctime">2026-09-10 16:42:55</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=0ZK9P1</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">16675180064</td><td>彭</td><td><span class="code-tag">QW8RT3</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">15%返佣 + 被推荐人折扣 10% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>15%</td><td>10%</td><td>1,000 积分</td><td>200 积分</td><td>—</td><td>19</td><td>6</td><td>1,120</td><td>640</td><td>380</td><td>100</td><td class="ctime">2026-09-03 10:43:34</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=QW8RT3</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">13922885025</td><td>【kol合作】时习咨询·paul（tk解锁机构）</td><td><span class="code-tag">M2K4X9</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">20%返佣 + 被推荐人折扣 15% + 月结 + 免费注册赠 200 积分</td><td>20%</td><td>15%</td><td>1,000 积分</td><td>200 积分</td><td>月结</td><td>15</td><td>5</td><td>980</td><td>0</td><td>780</td><td>200</td><td class="ctime">2026-08-25 19:08:59</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=M2K4X9</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">18520746096</td><td>文汉</td><td><span class="code-tag">B3N7QT</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">10%返佣 + 被推荐人折扣 5% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>10%</td><td>5%</td><td>1,000 积分</td><td>200 积分</td><td>—</td><td>8</td><td>3</td><td>640</td><td>410</td><td>180</td><td>50</td><td class="ctime">2026-08-14 13:27:46</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=B3N7QT</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr v-for="r in agentMainRows" :key="r.phone">
+              <td class="link-a">{{ r.phone }}</td>
+              <td>{{ r.nick }}</td>
+              <td><span class="code-tag">{{ r.code }}</span></td>
+              <td>{{ r.mode }}</td>
+              <td>{{ r.ratioType }}</td>
+              <td class="type-note">{{ r.typeNote }}</td>
+              <td>{{ r.rebate }}</td>
+              <td>
+                <el-tooltip v-if="r.tiers.length" placement="top" effect="light" popper-class="ag-tier-popper" :show-after="100">
+                  <template #content>
+                    <div class="ag-tier-tip">
+                      <div class="ag-tier-tip-h">被推荐人折扣配置 · 共 {{ r.tiers.length }} 档（默认展示首档）</div>
+                      <div v-for="(t, i) in r.tiers" :key="t.name" class="ag-tier-tip-row" :class="{ first: i === 0 }">
+                        <span class="nm">{{ t.name }}</span><span class="dc">折扣 {{ t.discount }}</span><span class="gp">赠 {{ t.giftPoints }}</span>
+                      </div>
+                    </div>
+                  </template>
+                  <span class="tier-val">{{ tierFirstDiscount(r) }}<em v-if="r.tiers.length > 1" class="tier-more">等 {{ r.tiers.length }} 档</em></span>
+                </el-tooltip>
+                <el-tooltip v-else content="仅配置免费用户，未配置套餐 / 加油包折扣" placement="top" effect="light" popper-class="ag-tier-popper" :show-after="100">
+                  <span class="tier-none">—</span>
+                </el-tooltip>
+              </td>
+              <td>
+                <el-tooltip v-if="r.tiers.length" placement="top" effect="light" popper-class="ag-tier-popper" :show-after="100">
+                  <template #content>
+                    <div class="ag-tier-tip">
+                      <div class="ag-tier-tip-h">被推荐人赠送积分配置 · 共 {{ r.tiers.length }} 档（默认展示首档）</div>
+                      <div v-for="(t, i) in r.tiers" :key="t.name" class="ag-tier-tip-row" :class="{ first: i === 0 }">
+                        <span class="nm">{{ t.name }}</span><span class="dc">折扣 {{ t.discount }}</span><span class="gp">赠 {{ t.giftPoints }}</span>
+                      </div>
+                    </div>
+                  </template>
+                  <span class="tier-val">{{ tierFirstGift(r) }}<em v-if="r.tiers.length > 1" class="tier-more">等 {{ r.tiers.length }} 档</em></span>
+                </el-tooltip>
+                <el-tooltip v-else content="仅配置免费用户，未配置套餐 / 加油包赠送积分" placement="top" effect="light" popper-class="ag-tier-popper" :show-after="100">
+                  <span class="tier-none">—</span>
+                </el-tooltip>
+              </td>
+              <td>{{ r.freeReg }}</td>
+              <td>{{ r.remark }}</td>
+              <td>{{ r.regCnt }}</td>
+              <td>{{ r.payCnt }}</td>
+              <td>{{ r.rebatePts.toLocaleString('en-US') }}</td>
+              <td>{{ r.withdrawn.toLocaleString('en-US') }}</td>
+              <td>{{ r.pending.toLocaleString('en-US') }}</td>
+              <td>{{ r.withdrawing.toLocaleString('en-US') }}</td>
+              <td class="ctime">{{ r.createdAt }}</td>
+              <td class="ctime"><span class="link-a">https://www.youweiai.net/?rc={{ r.code }}</span></td>
+              <td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -391,6 +435,108 @@ function showToast(msg: string): void {
   toastTimer = setTimeout(() => { toast.value = '' }, 2600)
 }
 onBeforeUnmount(() => { if (toastTimer) clearTimeout(toastTimer) })
+
+/* ---------- 代理主名单演示数据 ---------- */
+/** 被推荐人赠送档位：与创建 / 编辑弹窗里的配置一一对应；顺序固定为 套餐在前（标准版月付 → 标准版年付 → 高级版月付 → 高级版年付 → 旗舰版月付 → 旗舰版年付）、加油包在后（体验包 → 常用包 → 专业包） */
+interface AgentGiftTier { name: string; discount: string; giftPoints: string }
+interface AgentMainRow {
+  phone: string
+  nick: string
+  code: string
+  mode: string
+  ratioType: string
+  typeNote: string
+  rebate: string
+  tiers: AgentGiftTier[]
+  freeReg: string
+  remark: string
+  regCnt: number
+  payCnt: number
+  rebatePts: number
+  withdrawn: number
+  pending: number
+  withdrawing: number
+  createdAt: string
+}
+/**
+ * 主名单「被推荐人折扣 %」「被推荐人赠送积分」两列默认展示规则（方案 A）：
+ * 1) 多档：默认展示首档值（套餐优先取排序后第一行，无套餐取加油包首行），值后加「等 N 档」角标，hover 展示全部档位明细（首档高亮并标注默认展示）；
+ * 2) 单档：直接展示该档值，不加角标，hover 同样可看档位来源；
+ * 3) 仅配置免费用户（tiers 为空）：两列显示「—」，由「免费用户注册赠送积分」列单独展示，hover 提示未配置套餐 / 加油包。
+ */
+const agentMainRows: AgentMainRow[] = [
+  {
+    phone: '17724725675', nick: '【商务合作】海多客（欧晔跨境）', code: '07K6V2', mode: '通用模式', ratioType: '自定义比例',
+    typeNote: '20%返佣 + 被推荐人折扣 10% + 赠 1,000 积分 + 免费注册赠 200 积分（共 3 档）', rebate: '20%',
+    tiers: [
+      { name: '标准版 · 月付', discount: '10%', giftPoints: '1,000 积分' },
+      { name: '标准版 · 年付', discount: '15%', giftPoints: '3,000 积分' },
+      { name: '高级版 · 年付', discount: '15%', giftPoints: '2,000 积分' }
+    ],
+    freeReg: '200 积分', remark: '—', regCnt: 89, payCnt: 23, rebatePts: 4280, withdrawn: 1920, pending: 1360, withdrawing: 1000, createdAt: '2026-10-15 15:24:35'
+  },
+  {
+    phone: '15271276446', nick: '【kol合作】小杜（跨境选品星球）', code: '07K4FW', mode: '通用模式', ratioType: '自定义比例',
+    typeNote: '15%返佣 + 被推荐人折扣 5% + 赠 1,000 积分 + 免费注册赠 200 积分（共 2 档）', rebate: '15%',
+    tiers: [
+      { name: '标准版 · 月付', discount: '5%', giftPoints: '1,000 积分' },
+      { name: '常用包', discount: '5%', giftPoints: '500 积分' }
+    ],
+    freeReg: '200 积分', remark: '—', regCnt: 64, payCnt: 18, rebatePts: 3150, withdrawn: 1410, pending: 1240, withdrawing: 500, createdAt: '2026-10-02 11:20:08'
+  },
+  {
+    phone: '13538120395', nick: '【kol合作】反正（跨境工具说）', code: 'KJGIS8', mode: '通用模式', ratioType: '自定义比例',
+    typeNote: '20%返佣 + 被推荐人折扣 10% + 赠 1,000 积分 + 免费注册赠 200 积分（共 3 档）', rebate: '20%',
+    tiers: [
+      { name: '标准版 · 月付', discount: '10%', giftPoints: '1,000 积分' },
+      { name: '标准版 · 年付', discount: '15%', giftPoints: '3,000 积分' },
+      { name: '常用包', discount: '10%', giftPoints: '500 积分' }
+    ],
+    freeReg: '200 积分', remark: 'TikTok 方向重点合作', regCnt: 51, payCnt: 15, rebatePts: 2890, withdrawn: 1255, pending: 1135, withdrawing: 500, createdAt: '2026-09-28 14:45:38'
+  },
+  {
+    phone: '17689946861', nick: '【内部】郑桂锋（紫鸟）', code: '006NGR', mode: '其他', ratioType: '自定义比例',
+    typeNote: '30%返佣 + 被推荐人折扣 20% + 赠 2,000 积分 + 免费注册赠 500 积分（共 2 档）', rebate: '30%',
+    tiers: [
+      { name: '高级版 · 月付', discount: '20%', giftPoints: '2,000 积分' },
+      { name: '专业包', discount: '20%', giftPoints: '1,200 积分' }
+    ],
+    freeReg: '500 积分', remark: '内部测试链路', regCnt: 38, payCnt: 12, rebatePts: 2140, withdrawn: 0, pending: 2140, withdrawing: 0, createdAt: '2026-09-22 09:30:12'
+  },
+  {
+    phone: '15395056910', nick: '【商务合作】科灯导航', code: '0ZK9P1', mode: '通用模式', ratioType: '自定义比例',
+    typeNote: '10%返佣 + 被推荐人折扣 5% + 赠 1,000 积分 + 免费注册赠 200 积分', rebate: '10%',
+    tiers: [
+      { name: '标准版 · 月付', discount: '5%', giftPoints: '1,000 积分' }
+    ],
+    freeReg: '200 积分', remark: '—', regCnt: 27, payCnt: 9, rebatePts: 1480, withdrawn: 860, pending: 420, withdrawing: 200, createdAt: '2026-09-10 16:42:55'
+  },
+  {
+    phone: '16675180064', nick: '彭', code: 'QW8RT3', mode: '通用模式', ratioType: '自定义比例',
+    typeNote: '15%返佣 + 被推荐人折扣 10% + 赠 1,000 积分 + 免费注册赠 200 积分（共 2 档）', rebate: '15%',
+    tiers: [
+      { name: '标准版 · 月付', discount: '10%', giftPoints: '1,000 积分' },
+      { name: '标准版 · 年付', discount: '15%', giftPoints: '3,000 积分' }
+    ],
+    freeReg: '200 积分', remark: '—', regCnt: 19, payCnt: 6, rebatePts: 1120, withdrawn: 640, pending: 380, withdrawing: 100, createdAt: '2026-09-03 10:43:34'
+  },
+  {
+    phone: '13922885025', nick: '【kol合作】时习咨询·paul（tk解锁机构）', code: 'M2K4X9', mode: '通用模式', ratioType: '自定义比例',
+    typeNote: '20%返佣 + 月结 + 免费注册赠 200 积分（仅配置免费用户）', rebate: '20%',
+    tiers: [],
+    freeReg: '200 积分', remark: '月结', regCnt: 15, payCnt: 5, rebatePts: 980, withdrawn: 0, pending: 780, withdrawing: 200, createdAt: '2026-08-25 19:08:59'
+  },
+  {
+    phone: '18520746096', nick: '文汉', code: 'B3N7QT', mode: '通用模式', ratioType: '自定义比例',
+    typeNote: '10%返佣 + 被推荐人折扣 5% + 赠 1,000 积分 + 免费注册赠 200 积分', rebate: '10%',
+    tiers: [
+      { name: '标准版 · 月付', discount: '5%', giftPoints: '1,000 积分' }
+    ],
+    freeReg: '200 积分', remark: '—', regCnt: 8, payCnt: 3, rebatePts: 640, withdrawn: 410, pending: 180, withdrawing: 50, createdAt: '2026-08-14 13:27:46'
+  }
+]
+function tierFirstDiscount(r: AgentMainRow): string { return r.tiers[0]?.discount ?? '—' }
+function tierFirstGift(r: AgentMainRow): string { return r.tiers[0]?.giftPoints ?? '—' }
 
 /* ---------- 创建 / 编辑代理模式弹窗 ---------- */
 /** 计费周期：月付 / 年付（对齐「套餐管理」billingCycles） */
