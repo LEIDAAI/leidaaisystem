@@ -269,6 +269,7 @@
 .wb-page .ag-modal-body{padding:16px 18px}
 .wb-page .ag-form-row{display:flex;gap:14px;margin-bottom:12px}
 .wb-page .ag-field{flex:1}
+.wb-page .ag-field-half{flex:0 0 calc(50% - 7px);max-width:calc(50% - 7px)}
 .wb-page .ag-field label{display:block;font-size:12px;color:var(--text);margin-bottom:5px}
 .wb-page .ag-field label .req{color:#C0483B;margin-left:2px}
 .wb-page .ag-field input, .wb-page .ag-field select{width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:12px;font-family:inherit}
@@ -377,8 +378,8 @@
 .wb-page .ag-gift-list{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff}
 .wb-page .ag-gift-head,
 .wb-page .ag-gift-row{display:grid;align-items:center;gap:8px;padding:8px 12px}
-.wb-page .ag-gift-grid-member{grid-template-columns:minmax(196px,2.05fr) repeat(4,minmax(0,1fr)) 44px}
-.wb-page .ag-gift-grid-credit{grid-template-columns:minmax(170px,1.7fr) repeat(2,minmax(0,1fr)) 48px}
+.wb-page .ag-gift-grid-member{grid-template-columns:minmax(196px,2.05fr) repeat(2,minmax(0,1fr)) 44px}
+.wb-page .ag-gift-grid-credit{grid-template-columns:minmax(170px,1.7fr) minmax(0,1fr) 48px}
 .wb-page .ag-gift-head{background:#F5F9F8;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:#5B6B68;white-space:nowrap}
 .wb-page .ag-gift-head span:not(:first-child){text-align:center}
 .wb-page .ag-gift-row{border-bottom:1px dashed #E6EEEC;font-size:12px;transition:background .15s}
@@ -394,6 +395,10 @@
 .wb-page .ag-gift-del{justify-self:center;border:none;background:none;padding:2px 4px;cursor:pointer;font-size:12px;color:#C0483B;text-decoration:underline;font-family:inherit}
 .wb-page .ag-gift-del:hover{color:#9C2F24}
 .wb-page .ag-gift-empty{border:1px dashed #C9D8D4;border-radius:8px;background:#F9FCFB;padding:22px 14px;text-align:center;font-size:12px;color:var(--muted);line-height:1.6}
+.wb-page .ag-free-panel{border:1px solid var(--border);border-radius:8px;background:#F9FCFB;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.wb-page .ag-free-f{max-width:340px}
+.wb-page .ag-free-panel .ag-free-f input{text-align:left}
+.wb-page .ag-free-tip{margin:0;font-size:11px;color:var(--muted);line-height:1.6}
 
 /* 代理模式 · 弹窗套餐区分月付 / 年付：套餐卡片（每档套餐内 月付 / 年付 独立勾选） */
 .wb-page .ag-plan-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
@@ -432,7 +437,7 @@
 .wb-page .ag-bulk-title em{font-style:normal;font-weight:400;font-size:11px;color:var(--muted);margin-left:8px}
 .wb-page .ag-bulk-close{border:none;background:none;padding:0;cursor:pointer;font-size:11.5px;color:var(--muted);font-family:inherit;text-decoration:underline;flex:none}
 .wb-page .ag-bulk-close:hover{color:var(--text)}
-.wb-page .ag-bulk-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wb-page .ag-bulk-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .wb-page .ag-bulk-fields-credit{grid-template-columns:repeat(2,minmax(0,1fr))}
 .wb-page .ag-bulk-f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .wb-page .ag-bulk-f span{font-size:11px;font-weight:600;color:#5B6B68;line-height:1.2;white-space:nowrap}

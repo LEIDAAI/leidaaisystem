@@ -1,7 +1,7 @@
 <template>
   <div class="wb-page wb-agent">
     <div class="sub-head">
-      <p class="page-desc">为达人/KOL/服务商创建代理推荐链接：被推荐人注册、购买套餐时按配置产生<b>返佣积分</b>给推荐人、<b>折扣</b>给被推荐人。有维AI 为<b>统一积分模式</b>（MCP 与 Agent 共用积分），店雷达双轨点数在此合并为单积分口径。</p>
+      <p class="page-desc">为达人/KOL/服务商创建代理推荐链接：被推荐人注册成为<b>免费用户</b>、购买<b>套餐 / 积分加油包</b>时按配置产生<b>返佣积分</b>给推荐人、<b>折扣与赠送积分</b>给被推荐人。有维AI 为<b>统一积分模式</b>（MCP 与 Agent 共用积分），店雷达双轨点数在此合并为单积分口径。</p>
       <span class="demo-tag">演示数据 · 规则对齐店雷达后台「代理邀请管理」</span>
     </div>
 
@@ -35,16 +35,16 @@
       <div class="table-panel">
         <div class="table-scroll">
         <table class="dense">
-          <thead><tr><th>手机号</th><th>微信昵称</th><th>推荐码</th><th>邀请模式</th><th>比例类型</th><th>类型说明</th><th>返佣比例</th><th>折扣比例</th><th>注册时长</th><th>购买时长</th><th>注册积分</th><th>购买积分</th><th>备注</th><th>邀请注册数<span style="color:#B7C0BE">&#8597;</span></th><th>邀请付费数<span style="color:#B7C0BE">&#8597;</span></th><th>返佣积分<span style="color:#B7C0BE">&#8597;</span></th><th>已提现积分<span style="color:#B7C0BE">&#8597;</span></th><th>待提现积分<span style="color:#B7C0BE">&#8597;</span></th><th>提现中积分<span style="color:#B7C0BE">&#8597;</span></th><th>创建时间<span style="color:#B7C0BE">&#8595;</span></th><th>推荐链接</th><th class="op-col">操作</th></tr></thead>
+          <thead><tr><th>手机号</th><th>微信昵称</th><th>推荐码</th><th>邀请模式</th><th>比例类型</th><th>类型说明</th><th>返佣比例</th><th>被推荐人折扣 %</th><th>被推荐人赠送积分</th><th>免费用户注册赠送积分</th><th>备注</th><th>邀请注册数<span style="color:#B7C0BE">&#8597;</span></th><th>邀请付费数<span style="color:#B7C0BE">&#8597;</span></th><th>返佣积分<span style="color:#B7C0BE">&#8597;</span></th><th>已提现积分<span style="color:#B7C0BE">&#8597;</span></th><th>待提现积分<span style="color:#B7C0BE">&#8597;</span></th><th>提现中积分<span style="color:#B7C0BE">&#8597;</span></th><th>创建时间<span style="color:#B7C0BE">&#8595;</span></th><th>推荐链接</th><th class="op-col">操作</th></tr></thead>
           <tbody>
-            <tr><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td><span class="code-tag">07K6V2</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">20%返佣 + 10%折扣 + 送7天注册时长 + 送200注册积分</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>—</td><td>89</td><td>23</td><td>4,280</td><td>1,920</td><td>1,360</td><td>1,000</td><td class="ctime">2026-10-15 15:24:35</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=07K6V2</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">15271276446</td><td>【kol合作】小杜（跨境选品星球）</td><td><span class="code-tag">07K4FW</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">15%返佣 + 5%折扣 + 送7天注册时长 + 送200注册积分</td><td>15%</td><td>5%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>—</td><td>64</td><td>18</td><td>3,150</td><td>1,410</td><td>1,240</td><td>500</td><td class="ctime">2026-10-02 11:20:08</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=07K4FW</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">13538120395</td><td>【kol合作】反正（跨境工具说）</td><td><span class="code-tag">KJGIS8</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">20%返佣 + 10%折扣 + 送7天注册时长 + 送200注册积分</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>TikTok 方向重点合作</td><td>51</td><td>15</td><td>2,890</td><td>1,255</td><td>1,135</td><td>500</td><td class="ctime">2026-09-28 14:45:38</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=KJGIS8</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td><span class="code-tag">006NGR</span></td><td>其他</td><td>自定义比例</td><td class="type-note">30%返佣 + 20%折扣 + 送14天注册时长 + 送500注册积分</td><td>30%</td><td>20%</td><td>14 天</td><td>60 天</td><td>500 积分</td><td>2,000 积分</td><td>内部测试链路</td><td>38</td><td>12</td><td>2,140</td><td>0</td><td>2,140</td><td>0</td><td class="ctime">2026-09-22 09:30:12</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=006NGR</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">15395056910</td><td>【商务合作】科灯导航</td><td><span class="code-tag">0ZK9P1</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">10%返佣 + 5%折扣 + 送7天注册时长 + 送200注册积分</td><td>10%</td><td>5%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>—</td><td>27</td><td>9</td><td>1,480</td><td>860</td><td>420</td><td>200</td><td class="ctime">2026-09-10 16:42:55</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=0ZK9P1</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">16675180064</td><td>彭</td><td><span class="code-tag">QW8RT3</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">15%返佣 + 10%折扣 + 送7天注册时长 + 送200注册积分</td><td>15%</td><td>10%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>—</td><td>19</td><td>6</td><td>1,120</td><td>640</td><td>380</td><td>100</td><td class="ctime">2026-09-03 10:43:34</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=QW8RT3</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">13922885025</td><td>【kol合作】时习咨询·paul（tk解锁机构）</td><td><span class="code-tag">M2K4X9</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">20%返佣 + 15%折扣 + 月结 + 送200注册积分</td><td>20%</td><td>15%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>月结</td><td>15</td><td>5</td><td>980</td><td>0</td><td>780</td><td>200</td><td class="ctime">2026-08-25 19:08:59</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=M2K4X9</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
-            <tr><td class="link-a">18520746096</td><td>文汉</td><td><span class="code-tag">B3N7QT</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">10%返佣 + 5%折扣 + 送7天注册时长 + 送200注册积分</td><td>10%</td><td>5%</td><td>7 天</td><td>30 天</td><td>200 积分</td><td>1,000 积分</td><td>—</td><td>8</td><td>3</td><td>640</td><td>410</td><td>180</td><td>50</td><td class="ctime">2026-08-14 13:27:46</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=B3N7QT</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td><span class="code-tag">07K6V2</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">20%返佣 + 被推荐人折扣 10% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>20%</td><td>10%</td><td>1,000 积分</td><td>200 积分</td><td>—</td><td>89</td><td>23</td><td>4,280</td><td>1,920</td><td>1,360</td><td>1,000</td><td class="ctime">2026-10-15 15:24:35</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=07K6V2</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">15271276446</td><td>【kol合作】小杜（跨境选品星球）</td><td><span class="code-tag">07K4FW</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">15%返佣 + 被推荐人折扣 5% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>15%</td><td>5%</td><td>1,000 积分</td><td>200 积分</td><td>—</td><td>64</td><td>18</td><td>3,150</td><td>1,410</td><td>1,240</td><td>500</td><td class="ctime">2026-10-02 11:20:08</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=07K4FW</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">13538120395</td><td>【kol合作】反正（跨境工具说）</td><td><span class="code-tag">KJGIS8</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">20%返佣 + 被推荐人折扣 10% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>20%</td><td>10%</td><td>1,000 积分</td><td>200 积分</td><td>TikTok 方向重点合作</td><td>51</td><td>15</td><td>2,890</td><td>1,255</td><td>1,135</td><td>500</td><td class="ctime">2026-09-28 14:45:38</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=KJGIS8</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td><span class="code-tag">006NGR</span></td><td>其他</td><td>自定义比例</td><td class="type-note">30%返佣 + 被推荐人折扣 20% + 赠 2,000 积分 + 免费注册赠 500 积分</td><td>30%</td><td>20%</td><td>2,000 积分</td><td>500 积分</td><td>内部测试链路</td><td>38</td><td>12</td><td>2,140</td><td>0</td><td>2,140</td><td>0</td><td class="ctime">2026-09-22 09:30:12</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=006NGR</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">15395056910</td><td>【商务合作】科灯导航</td><td><span class="code-tag">0ZK9P1</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">10%返佣 + 被推荐人折扣 5% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>10%</td><td>5%</td><td>1,000 积分</td><td>200 积分</td><td>—</td><td>27</td><td>9</td><td>1,480</td><td>860</td><td>420</td><td>200</td><td class="ctime">2026-09-10 16:42:55</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=0ZK9P1</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">16675180064</td><td>彭</td><td><span class="code-tag">QW8RT3</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">15%返佣 + 被推荐人折扣 10% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>15%</td><td>10%</td><td>1,000 积分</td><td>200 积分</td><td>—</td><td>19</td><td>6</td><td>1,120</td><td>640</td><td>380</td><td>100</td><td class="ctime">2026-09-03 10:43:34</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=QW8RT3</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">13922885025</td><td>【kol合作】时习咨询·paul（tk解锁机构）</td><td><span class="code-tag">M2K4X9</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">20%返佣 + 被推荐人折扣 15% + 月结 + 免费注册赠 200 积分</td><td>20%</td><td>15%</td><td>1,000 积分</td><td>200 积分</td><td>月结</td><td>15</td><td>5</td><td>980</td><td>0</td><td>780</td><td>200</td><td class="ctime">2026-08-25 19:08:59</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=M2K4X9</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
+            <tr><td class="link-a">18520746096</td><td>文汉</td><td><span class="code-tag">B3N7QT</span></td><td>通用模式</td><td>自定义比例</td><td class="type-note">10%返佣 + 被推荐人折扣 5% + 赠 1,000 积分 + 免费注册赠 200 积分</td><td>10%</td><td>5%</td><td>1,000 积分</td><td>200 积分</td><td>—</td><td>8</td><td>3</td><td>640</td><td>410</td><td>180</td><td>50</td><td class="ctime">2026-08-14 13:27:46</td><td class="ctime"><span class="link-a">https://www.youweiai.net/?rc=B3N7QT</span></td><td class="op-col"><button class="op-btn" @click="openAgModal(true)">编辑</button></td></tr>
           </tbody>
         </table>
       </div>
@@ -67,14 +67,14 @@
       <div class="table-panel">
         <div class="table-scroll">
         <table class="dense">
-          <thead><tr><th>被推荐人手机号</th><th>被推荐人微信昵称</th><th>邀请方式</th><th>推荐码</th><th>注册时间<span style="color:#B7C0BE">↕</span></th><th>推荐人手机号</th><th>推荐人微信昵称</th><th>邀请模式</th><th>比例类型</th><th>返佣比例</th><th>折扣比例</th><th>注册时长</th><th>购买时长</th></tr></thead>
+          <thead><tr><th>被推荐人手机号</th><th>被推荐人微信昵称</th><th>邀请方式</th><th>推荐码</th><th>注册时间<span style="color:#B7C0BE">↕</span></th><th>推荐人手机号</th><th>推荐人微信昵称</th><th>邀请模式</th><th>比例类型</th><th>返佣比例</th><th>被推荐人折扣 %</th><th>免费用户注册赠送积分</th></tr></thead>
           <tbody>
-            <tr><td class="link-a">13507445525</td><td>13013</td><td>推荐码</td><td><span class="code-tag">07K6V2</span></td><td class="ctime">2026-12-17 23:59:44</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td></tr>
-            <tr><td class="link-a">18520746096</td><td>文汉</td><td>邀请链接</td><td><span class="code-tag">07K4FW</span></td><td class="ctime">2026-12-17 22:50:15</td><td class="link-a">15271276446</td><td>【kol合作】小杜（跨境选品星球）</td><td>通用模式</td><td>自定义比例</td><td>15%</td><td>5%</td><td>7 天</td><td>30 天</td></tr>
-            <tr><td class="link-a">17144236840</td><td>静静</td><td>推荐码</td><td><span class="code-tag">07K6V2</span></td><td class="ctime">2026-12-17 11:00:35</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td></tr>
-            <tr><td class="link-a">18346398769</td><td>华丰印刷</td><td>推荐码</td><td><span class="code-tag">07K6V2</span></td><td class="ctime">2026-12-16 20:16:23</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td></tr>
-            <tr><td class="link-a">15019083339</td><td>Lu Rong</td><td>邀请链接</td><td><span class="code-tag">006NGR</span></td><td class="ctime">2026-12-16 19:45:00</td><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td>其他</td><td>自定义比例</td><td>30%</td><td>20%</td><td>14 天</td><td>60 天</td></tr>
-            <tr><td class="link-a">13570441399</td><td>Kohoo</td><td>邀请链接</td><td><span class="code-tag">KJGIS8</span></td><td class="ctime">2026-12-16 00:49:25</td><td class="link-a">13538120395</td><td>【kol合作】反正（跨境工具说）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td></tr>
+            <tr><td class="link-a">13507445525</td><td>13013</td><td>推荐码</td><td><span class="code-tag">07K6V2</span></td><td class="ctime">2026-12-17 23:59:44</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>200 积分</td></tr>
+            <tr><td class="link-a">18520746096</td><td>文汉</td><td>邀请链接</td><td><span class="code-tag">07K4FW</span></td><td class="ctime">2026-12-17 22:50:15</td><td class="link-a">15271276446</td><td>【kol合作】小杜（跨境选品星球）</td><td>通用模式</td><td>自定义比例</td><td>15%</td><td>5%</td><td>200 积分</td></tr>
+            <tr><td class="link-a">17144236840</td><td>静静</td><td>推荐码</td><td><span class="code-tag">07K6V2</span></td><td class="ctime">2026-12-17 11:00:35</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>200 积分</td></tr>
+            <tr><td class="link-a">18346398769</td><td>华丰印刷</td><td>推荐码</td><td><span class="code-tag">07K6V2</span></td><td class="ctime">2026-12-16 20:16:23</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>200 积分</td></tr>
+            <tr><td class="link-a">15019083339</td><td>Lu Rong</td><td>邀请链接</td><td><span class="code-tag">006NGR</span></td><td class="ctime">2026-12-16 19:45:00</td><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td>其他</td><td>自定义比例</td><td>30%</td><td>20%</td><td>500 积分</td></tr>
+            <tr><td class="link-a">13570441399</td><td>Kohoo</td><td>邀请链接</td><td><span class="code-tag">KJGIS8</span></td><td class="ctime">2026-12-16 00:49:25</td><td class="link-a">13538120395</td><td>【kol合作】反正（跨境工具说）</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>200 积分</td></tr>
           </tbody>
         </table>
       </div>
@@ -101,14 +101,14 @@
       <div class="table-panel">
         <div class="table-scroll">
         <table class="dense">
-          <thead><tr><th>订单号</th><th>被推荐人手机号</th><th>被推荐人微信昵称</th><th>交易金额<span style="color:#B7C0BE">&#8597;</span></th><th>订单状态</th><th>创建时间<span style="color:#B7C0BE">&#8597;</span></th><th>推荐人手机号</th><th>推荐人微信昵称</th><th>推荐人身份</th><th>邀请模式</th><th>比例类型</th><th>返佣比例</th><th>折扣比例</th><th>注册时长</th><th>购买时长</th><th>返佣积分<span style="color:#B7C0BE">&#8597;</span></th></tr></thead>
+          <thead><tr><th>订单号</th><th>被推荐人手机号</th><th>被推荐人微信昵称</th><th>交易金额<span style="color:#B7C0BE">&#8597;</span></th><th>订单状态</th><th>创建时间<span style="color:#B7C0BE">&#8597;</span></th><th>推荐人手机号</th><th>推荐人微信昵称</th><th>推荐人身份</th><th>邀请模式</th><th>比例类型</th><th>返佣比例</th><th>被推荐人折扣 %</th><th>被推荐人赠送积分</th><th>返佣积分<span style="color:#B7C0BE">&#8597;</span></th></tr></thead>
           <tbody>
-            <tr><td class="link-a">202612172359436418</td><td class="link-a">13507445525</td><td>13013</td><td>¥39</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-17 23:59:44</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td><td class="pos">+7.8</td></tr>
-            <tr><td class="link-a">202612172250159871</td><td class="link-a">18520746096</td><td>文汉</td><td>¥39</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-17 22:50:15</td><td class="link-a">15271276446</td><td>【kol合作】小杜（跨境选品星球）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>15%</td><td>5%</td><td>7 天</td><td>30 天</td><td class="pos">+5.9</td></tr>
-            <tr><td class="link-a">202612171100359424</td><td class="link-a">17144236840</td><td>静静</td><td>¥599</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-17 11:00:35</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td><td class="pos">+119.8</td></tr>
-            <tr><td class="link-a">202612162016233815</td><td class="link-a">18346398769</td><td>华丰印刷</td><td>¥39</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-16 20:16:23</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>7 天</td><td>30 天</td><td class="pos">+7.8</td></tr>
-            <tr><td class="link-a">202612161945008433</td><td class="link-a">15019083339</td><td>Lu Rong</td><td>¥1,299</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-16 19:45:00</td><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td>其他</td><td>其他</td><td>自定义比例</td><td>30%</td><td>20%</td><td>14 天</td><td>60 天</td><td class="pos">+389.7</td></tr>
-            <tr><td class="link-a">202612161944435360</td><td class="link-a">15019083339</td><td>Lu Rong</td><td>¥199</td><td><span class="stt-fail">已退款</span></td><td class="ctime">2026-12-16 19:44:35</td><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td>其他</td><td>其他</td><td>自定义比例</td><td>30%</td><td>20%</td><td>14 天</td><td>60 天</td><td>0</td></tr>
+            <tr><td class="link-a">202612172359436418</td><td class="link-a">13507445525</td><td>13013</td><td>¥39</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-17 23:59:44</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>1,000 积分</td><td class="pos">+7.8</td></tr>
+            <tr><td class="link-a">202612172250159871</td><td class="link-a">18520746096</td><td>文汉</td><td>¥39</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-17 22:50:15</td><td class="link-a">15271276446</td><td>【kol合作】小杜（跨境选品星球）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>15%</td><td>5%</td><td>1,000 积分</td><td class="pos">+5.9</td></tr>
+            <tr><td class="link-a">202612171100359424</td><td class="link-a">17144236840</td><td>静静</td><td>¥599</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-17 11:00:35</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>1,000 积分</td><td class="pos">+119.8</td></tr>
+            <tr><td class="link-a">202612162016233815</td><td class="link-a">18346398769</td><td>华丰印刷</td><td>¥39</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-16 20:16:23</td><td class="link-a">17724725675</td><td>【商务合作】海多客（欧晔跨境）</td><td>-</td><td>通用模式</td><td>自定义比例</td><td>20%</td><td>10%</td><td>1,000 积分</td><td class="pos">+7.8</td></tr>
+            <tr><td class="link-a">202612161945008433</td><td class="link-a">15019083339</td><td>Lu Rong</td><td>¥1,299</td><td><span class="stt-ok">已支付</span></td><td class="ctime">2026-12-16 19:45:00</td><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td>其他</td><td>其他</td><td>自定义比例</td><td>30%</td><td>20%</td><td>2,000 积分</td><td class="pos">+389.7</td></tr>
+            <tr><td class="link-a">202612161944435360</td><td class="link-a">15019083339</td><td>Lu Rong</td><td>¥199</td><td><span class="stt-fail">已退款</span></td><td class="ctime">2026-12-16 19:44:35</td><td class="link-a">17689946861</td><td>【内部】郑桂锋（紫鸟）</td><td>其他</td><td>其他</td><td>自定义比例</td><td>30%</td><td>20%</td><td>2,000 积分</td><td>0</td></tr>
           </tbody>
         </table>
       </div>
@@ -174,12 +174,23 @@
             <div class="ag-field"><label>推荐码</label><input placeholder="英文+数字六位，留空自动生成（查重）"></div>
           </div>
           <div class="ag-form-row">
-            <div class="ag-field"><label>推荐人返佣 %</label><input placeholder="如 20"></div>
-            <div class="ag-field"><label>被推荐人折扣 %</label><input placeholder="如 10"></div>
+            <div class="ag-field ag-field-half"><label>推荐人返佣 %</label><input placeholder="如 20"></div>
           </div>
           <div class="ag-rtabs">
+            <button class="ag-rtab" :class="{ active: agModal.tab === 'free' }" @click="agModal.tab = 'free'">免费用户</button>
             <button class="ag-rtab" :class="{ active: agModal.tab === 'member' }" @click="agModal.tab = 'member'">套餐（会员）<span class="ag-rtab-cnt">{{ agModal.memberRows.length }}</span></button>
             <button class="ag-rtab" :class="{ active: agModal.tab === 'credit' }" @click="agModal.tab = 'credit'">积分加油包<span class="ag-rtab-cnt">{{ agModal.creditRows.length }}</span></button>
+          </div>
+
+          <!-- 免费用户：仅配置一项「被推荐人注册赠送积分」（被推荐人注册后未购买套餐 / 加油包时的赠送口径） -->
+          <div v-show="agModal.tab === 'free'" class="ag-gift-pane">
+            <div class="ag-pkg-head">
+              <span class="ag-pkg-title">免费用户<em>被推荐人通过推荐码 / 邀请链接注册后即为免费用户，此处仅配置被推荐人注册赠送积分</em></span>
+            </div>
+            <div class="ag-free-panel">
+              <label class="ag-bulk-f ag-free-f"><span>被推荐人注册赠送积分</span><input v-model="agModal.freeRegPoints" inputmode="numeric" placeholder="如 200"></label>
+              <p class="ag-free-tip">被推荐人注册成功即一次性发放该积分；留空按 0 处理，不影响其后续升级套餐 / 购买积分加油包时按对应行发放的折扣与赠送积分。</p>
+            </div>
           </div>
 
           <!-- 套餐（会员）：按套餐区分月付 / 年付，可多选 + 已选套餐赠送配置列表 -->
@@ -228,10 +239,8 @@
                 <button class="ag-bulk-close" @click="closeBulk">收起</button>
               </div>
               <div class="ag-bulk-fields">
-                <label class="ag-bulk-f"><span>注册时长（天）</span><input v-model="bulk.regDays" inputmode="numeric" placeholder="如 7"></label>
-                <label class="ag-bulk-f"><span>注册积分</span><input v-model="bulk.regPoints" inputmode="numeric" placeholder="如 200"></label>
-                <label class="ag-bulk-f"><span>购买时长（天）</span><input v-model="bulk.buyDays" inputmode="numeric" placeholder="如 30"></label>
-                <label class="ag-bulk-f"><span>购买积分</span><input v-model="bulk.buyPoints" inputmode="numeric" placeholder="如 1000"></label>
+                <label class="ag-bulk-f"><span>被推荐人折扣 %</span><input v-model="bulk.discount" inputmode="numeric" placeholder="如 10"></label>
+                <label class="ag-bulk-f"><span>被推荐人赠送积分</span><input v-model="bulk.giftPoints" inputmode="numeric" placeholder="如 1000"></label>
               </div>
               <div class="ag-bulk-foot">
                 <span class="ag-bulk-hint">将应用到当前已选的 <b>{{ agModal.memberRows.length }}</b> 项（含月付 / 年付），应用后仍可逐行微调</span>
@@ -242,17 +251,15 @@
             </div>
             <div v-if="agModal.memberRows.length" class="ag-gift-list">
               <div class="ag-gift-head ag-gift-grid-member">
-                <span>套餐 / 周期 · 规格</span><span>注册时长（天）</span><span>注册积分</span><span>购买时长（天）</span><span>购买积分</span><span>操作</span>
+                <span>套餐 / 周期 · 规格</span><span>被推荐人折扣 %</span><span>被推荐人赠送积分</span><span>操作</span>
               </div>
               <div v-for="r in agModal.memberRows" :key="r.key" class="ag-gift-row ag-gift-grid-member">
                 <span class="ag-gift-name">
                   <b>{{ planName(r.planId) }}<i class="ag-cyc-tag" :class="r.cycle === 'YEARLY' ? 'year' : 'month'">{{ cycleLabel(r.cycle) }}</i></b>
                   <em>{{ planSpec(r.planId, r.cycle) }}</em>
                 </span>
-                <input v-model="r.regDays" inputmode="numeric" placeholder="如 7">
-                <input v-model="r.regPoints" inputmode="numeric" placeholder="如 200">
-                <input v-model="r.buyDays" inputmode="numeric" placeholder="如 30">
-                <input v-model="r.buyPoints" inputmode="numeric" placeholder="如 1000">
+                <input v-model="r.discount" inputmode="numeric" placeholder="如 10">
+                <input v-model="r.giftPoints" inputmode="numeric" placeholder="如 1000">
                 <button class="ag-gift-del" @click="removeMemberRow(r.key)">移除</button>
               </div>
             </div>
@@ -290,8 +297,7 @@
                 <button class="ag-bulk-close" @click="closeBulk">收起</button>
               </div>
               <div class="ag-bulk-fields ag-bulk-fields-credit">
-                <label class="ag-bulk-f"><span>注册赠送积分</span><input v-model="bulk.regPoints" inputmode="numeric" placeholder="如 100"></label>
-                <label class="ag-bulk-f"><span>购买赠送积分</span><input v-model="bulk.buyPoints" inputmode="numeric" placeholder="如 500"></label>
+                <label class="ag-bulk-f"><span>被推荐人赠送积分</span><input v-model="bulk.giftPoints" inputmode="numeric" placeholder="如 500"></label>
               </div>
               <div class="ag-bulk-foot">
                 <span class="ag-bulk-hint">将应用到当前已选的 <b>{{ agModal.creditRows.length }}</b> 项，应用后仍可逐行微调</span>
@@ -302,12 +308,11 @@
             </div>
             <div v-if="agModal.creditRows.length" class="ag-gift-list">
               <div class="ag-gift-head ag-gift-grid-credit">
-                <span>加油包 / 规格</span><span>注册赠送积分</span><span>购买赠送积分</span><span>操作</span>
+                <span>加油包 / 规格</span><span>被推荐人赠送积分</span><span>操作</span>
               </div>
               <div v-for="r in agModal.creditRows" :key="r.packId" class="ag-gift-row ag-gift-grid-credit">
                 <span class="ag-gift-name"><b>{{ packName(r.packId) }}</b><em>{{ packSpec(r.packId) }}</em></span>
-                <input v-model="r.regPoints" inputmode="numeric" placeholder="如 100">
-                <input v-model="r.buyPoints" inputmode="numeric" placeholder="如 500">
+                <input v-model="r.giftPoints" inputmode="numeric" placeholder="如 500">
                 <button class="ag-gift-del" @click="removeCreditRow(r.packId)">移除</button>
               </div>
             </div>
@@ -316,11 +321,11 @@
 
           <div class="ag-rules">
             <b>规则说明</b><br>
-            1. 推荐人返佣与被推荐人折扣比例总和不能超过 <b>70%</b>；<br>
-            2. 返佣 / 折扣 / 注册 / 购买赠送至少必选一项填写，才能创建推荐链接；<br>
+            1. 推荐人返佣比例不能超过 <b>70%</b>；<br>
+            2. 返佣 / 免费用户注册赠送 / 套餐与加油包赠送至少必选一项填写，才能创建推荐链接；<br>
             3. 推荐码未填写时系统自动生成，生成后需判断是否重复；<br>
             4. 有维AI 为<b>统一积分模式</b>：MCP 与 Agent 共用积分，原店雷达「MCP 点数 / API 点数」双轨配置在此合并为单积分口径；<br>
-            5. 套餐（会员）区分<b>月付 / 年付</b>，同一套餐的月付与年付可分别勾选、分别配置赠送；被推荐人命中哪个套餐（月付 / 年付）或加油包，就按对应那一行发放。
+            5. <b>免费用户</b>仅配置「被推荐人注册赠送积分」；<b>套餐（会员）</b>区分月付 / 年付，同一套餐的月付与年付可分别勾选、分别配置被推荐人折扣 % 与被推荐人赠送积分；<b>积分加油包</b>按所选加油包分别配置被推荐人赠送积分；被推荐人命中免费用户、哪个套餐（月付 / 年付）或加油包，就按对应配置发放。
           </div>
         </div>
         <div class="ag-modal-foot">
@@ -366,7 +371,7 @@
 /**
  * 代理模式（从《功能埋点-后台效果演示.html》移植，规则对齐店雷达后台「代理邀请管理」）：
  * 4 个子页签：代理主名单 / 代理邀请注册 / 代理邀请下单 / 代理邀请提现；
- * - 主名单：「创建代理模式 / 编辑」弹出配置弹窗（推荐码、返佣 / 折扣、套餐与积分加油包两套赠送口径）
+ * - 主名单：「创建代理模式 / 编辑」弹出配置弹窗（推荐码、推荐人返佣 %，免费用户 / 套餐与积分加油包三套被推荐人赠送口径）
  * - 提现：待审核行「同意 / 拒绝」弹出审核弹窗，确认后行内状态同步更新（拒绝必须填写原因）
  * 当前为内嵌演示数据，正式版接入真实代理接口后替换取数即可。
  */
@@ -404,27 +409,29 @@ const creditPackOpts: CreditPackOpt[] = [
   { id: 'pack_2', name: '常用包', price: '¥168', credits: '2,000 积分' },
   { id: 'pack_3', name: '专业包', price: '¥600', credits: '8,000 积分', badge: '超值' }
 ]
-/** 已选套餐行：同一套餐的月付 / 年付各占一行（key = planId:cycle），分别配置注册 / 购买赠送 */
-interface MemberGiftRow { key: string; planId: string; cycle: Cycle; regDays: string; regPoints: string; buyDays: string; buyPoints: string }
-/** 已选加油包行：按所选加油包分别配置注册 / 购买赠送 */
-interface CreditGiftRow { packId: string; regPoints: string; buyPoints: string }
+/** 已选套餐行：同一套餐的月付 / 年付各占一行（key = planId:cycle），分别配置被推荐人折扣 % 与被推荐人赠送积分 */
+interface MemberGiftRow { key: string; planId: string; cycle: Cycle; discount: string; giftPoints: string }
+/** 已选加油包行：按所选加油包分别配置被推荐人赠送积分 */
+interface CreditGiftRow { packId: string; giftPoints: string }
 
 const agModal = reactive<{
   open: boolean
   edit: boolean
-  tab: 'member' | 'credit'
+  tab: 'free' | 'member' | 'credit'
+  /** 免费用户页签：被推荐人注册赠送积分（唯一配置项） */
+  freeRegPoints: string
   memberRows: MemberGiftRow[]
   creditRows: CreditGiftRow[]
-}>({ open: false, edit: false, tab: 'member', memberRows: [], creditRows: [] })
+}>({ open: false, edit: false, tab: 'free', freeRegPoints: '', memberRows: [], creditRows: [] })
 
 function memberKey(planId: string, cycle: Cycle): string { return `${planId}:${cycle}` }
 function fmtMoney(n: number): string { return '¥' + n.toLocaleString('en-US') }
 function cycleLabel(c: Cycle): string { return c === 'MONTHLY' ? '月付' : '年付' }
 function defaultMemberRow(planId: string, cycle: Cycle): MemberGiftRow {
-  return { key: memberKey(planId, cycle), planId, cycle, regDays: '7', regPoints: '200', buyDays: '30', buyPoints: '1000' }
+  return { key: memberKey(planId, cycle), planId, cycle, discount: '10', giftPoints: '1000' }
 }
 function defaultCreditRow(packId: string): CreditGiftRow {
-  return { packId, regPoints: '100', buyPoints: '500' }
+  return { packId, giftPoints: '500' }
 }
 function planName(id: string): string { return planDefs.find(p => p.id === id)?.name ?? '' }
 function planSpec(id: string, cycle: Cycle): string {
@@ -473,11 +480,11 @@ function removeCreditRow(id: string): void {
 
 /* ---------- 批量设置：把同一组赠送值一键写入当前已选的全部行（留空的项保持原值不变） ---------- */
 type BulkTab = 'member' | 'credit'
-const bulk = reactive<{ open: boolean; tab: BulkTab; regDays: string; regPoints: string; buyDays: string; buyPoints: string }>({
-  open: false, tab: 'member', regDays: '', regPoints: '', buyDays: '', buyPoints: ''
+const bulk = reactive<{ open: boolean; tab: BulkTab; discount: string; giftPoints: string }>({
+  open: false, tab: 'member', discount: '', giftPoints: ''
 })
 function isBulkOpen(tab: BulkTab): boolean { return bulk.open && bulk.tab === tab }
-function resetBulkFields(): void { bulk.regDays = ''; bulk.regPoints = ''; bulk.buyDays = ''; bulk.buyPoints = '' }
+function resetBulkFields(): void { bulk.discount = ''; bulk.giftPoints = '' }
 function toggleBulk(tab: BulkTab): void {
   if (bulk.open && bulk.tab === tab) { closeBulk(); return }
   bulk.tab = tab
@@ -496,73 +503,65 @@ function fillBulkFromFirst(tab: BulkTab): void {
   if (tab === 'member') {
     const f = agModal.memberRows[0]
     if (!f) return
-    bulk.regDays = f.regDays; bulk.regPoints = f.regPoints; bulk.buyDays = f.buyDays; bulk.buyPoints = f.buyPoints
+    bulk.discount = f.discount; bulk.giftPoints = f.giftPoints
   } else {
     const f = agModal.creditRows[0]
     if (!f) return
-    bulk.regPoints = f.regPoints; bulk.buyPoints = f.buyPoints
+    bulk.giftPoints = f.giftPoints
   }
 }
 /** 应用到全部：只写入已填写的项，留空的项保持各行原值 */
 function applyBulk(tab: BulkTab): void {
-  const rd = bulk.regDays.trim(); const rp = bulk.regPoints.trim(); const bd = bulk.buyDays.trim(); const bp = bulk.buyPoints.trim()
+  const dc = bulk.discount.trim(); const gp = bulk.giftPoints.trim()
   if (tab === 'member') {
     const n = agModal.memberRows.length
     if (!n) return
     const parts: string[] = []
-    if (rd) parts.push(`注册时长 ${rd} 天`)
-    if (rp) parts.push(`注册积分 ${rp}`)
-    if (bd) parts.push(`购买时长 ${bd} 天`)
-    if (bp) parts.push(`购买积分 ${bp}`)
+    if (dc) parts.push(`被推荐人折扣 ${dc}%`)
+    if (gp) parts.push(`被推荐人赠送积分 ${gp}`)
     if (!parts.length) { ElMessage.warning('请至少填写一项要批量设置的内容'); return }
     agModal.memberRows.forEach(r => {
-      if (rd) r.regDays = rd
-      if (rp) r.regPoints = rp
-      if (bd) r.buyDays = bd
-      if (bp) r.buyPoints = bp
+      if (dc) r.discount = dc
+      if (gp) r.giftPoints = gp
     })
     ElMessage.success(`已批量设置全部 ${n} 项（含月付 / 年付）：${parts.join('、')}`)
     return
   }
   const n = agModal.creditRows.length
   if (!n) return
-  const parts: string[] = []
-  if (rp) parts.push(`注册赠送积分 ${rp}`)
-  if (bp) parts.push(`购买赠送积分 ${bp}`)
-  if (!parts.length) { ElMessage.warning('请至少填写一项要批量设置的内容'); return }
-  agModal.creditRows.forEach(r => {
-    if (rp) r.regPoints = rp
-    if (bp) r.buyPoints = bp
-  })
-  ElMessage.success(`已批量设置全部 ${n} 项：${parts.join('、')}`)
+  if (!gp) { ElMessage.warning('请至少填写一项要批量设置的内容'); return }
+  agModal.creditRows.forEach(r => { r.giftPoints = gp })
+  ElMessage.success(`已批量设置全部 ${n} 项：被推荐人赠送积分 ${gp}`)
 }
 
 function openAgModal(edit = false): void {
   agModal.edit = edit
-  agModal.tab = 'member'
+  agModal.tab = 'free'
+  agModal.freeRegPoints = '200'
   closeBulk()
-  // 编辑：回显多选套餐（同一套餐月付 / 年付各一行、分别配置不同赠送）与加油包；创建：默认带出标准版·月付，加油包为空（展示空态）
+  // 编辑：回显多选套餐（同一套餐月付 / 年付各一行、分别配置折扣与赠送积分）与加油包；创建：默认带出标准版·月付，加油包为空（展示空态）
   agModal.memberRows = edit
     ? [
-        { key: 'plan_2:MONTHLY', planId: 'plan_2', cycle: 'MONTHLY', regDays: '7', regPoints: '200', buyDays: '30', buyPoints: '1000' },
-        { key: 'plan_2:YEARLY', planId: 'plan_2', cycle: 'YEARLY', regDays: '14', regPoints: '500', buyDays: '60', buyPoints: '3000' },
-        { key: 'plan_3:YEARLY', planId: 'plan_3', cycle: 'YEARLY', regDays: '14', regPoints: '500', buyDays: '60', buyPoints: '2000' }
+        { key: 'plan_2:MONTHLY', planId: 'plan_2', cycle: 'MONTHLY', discount: '10', giftPoints: '1000' },
+        { key: 'plan_2:YEARLY', planId: 'plan_2', cycle: 'YEARLY', discount: '15', giftPoints: '3000' },
+        { key: 'plan_3:YEARLY', planId: 'plan_3', cycle: 'YEARLY', discount: '15', giftPoints: '2000' }
       ]
     : [defaultMemberRow('plan_2', 'MONTHLY')]
   agModal.creditRows = edit
     ? [
-        { packId: 'pack_2', regPoints: '100', buyPoints: '500' },
-        { packId: 'pack_3', regPoints: '200', buyPoints: '1200' }
+        { packId: 'pack_2', giftPoints: '500' },
+        { packId: 'pack_3', giftPoints: '1200' }
       ]
     : []
   agModal.open = true
 }
 function closeAgModal(): void { agModal.open = false; closeBulk() }
 function saveAgModal(): void {
+  const f = agModal.freeRegPoints.trim() || '0'
   const m = agModal.memberRows.length
   const c = agModal.creditRows.length
   closeAgModal()
-  ElMessage.success(`已保存：套餐赠送 ${m} 项（含月付 / 年付）、加油包赠送 ${c} 项（按所选套餐 / 周期 / 加油包分别生效）；推荐码未填写时自动生成并查重；返佣+折扣 ≤ 70% 校验通过`)
+  ElMessage.success(`已保存：免费用户注册赠送积分 ${f}、套餐配置 ${m} 项（含月付 / 年付）、加油包配置 ${c} 项（被推荐人折扣与赠送积分按所选套餐 / 周期 / 加油包分别生效）；推荐码未填写时自动生成并查重；返佣比例 ≤ 70% 校验通过`)
 }
 
 /* ---------- 代理邀请提现（待审核行可同意 / 拒绝） ---------- */
