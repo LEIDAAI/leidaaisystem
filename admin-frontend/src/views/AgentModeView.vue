@@ -35,7 +35,7 @@
       <div class="table-panel">
         <div class="table-scroll">
         <table class="dense">
-          <thead><tr><th>手机号</th><th>微信昵称</th><th>推荐码</th><th>邀请模式</th><th>比例类型</th><th>类型说明</th><th>返佣比例</th><th>被推荐人折扣 %</th><th>被推荐人赠送积分</th><th>免费用户注册赠送积分</th><th>备注</th><th>邀请注册数<span style="color:#B7C0BE">&#8597;</span></th><th>邀请付费数<span style="color:#B7C0BE">&#8597;</span></th><th>返佣积分<span style="color:#B7C0BE">&#8597;</span></th><th>已提现积分<span style="color:#B7C0BE">&#8597;</span></th><th>待提现积分<span style="color:#B7C0BE">&#8597;</span></th><th>提现中积分<span style="color:#B7C0BE">&#8597;</span></th><th>创建时间<span style="color:#B7C0BE">&#8595;</span></th><th>推荐链接</th><th class="op-col">操作</th></tr></thead>
+          <thead><tr><th>手机号</th><th>微信昵称</th><th>推荐码</th><th>邀请模式</th><th>比例类型</th><th>类型说明</th><th>返佣比例</th><th>被推荐人折扣 %</th><th>被推荐人赠送积分</th><th>免费用户注册赠送积分</th><th>备注</th><th>邀请注册数<span style="color:#B7C0BE">&#8597;</span></th><th>邀请付费数<span style="color:#B7C0BE">&#8597;</span></th><th>返佣积分<span style="color:#B7C0BE">&#8597;</span></th><th>已提现金额<span style="color:#B7C0BE">&#8597;</span></th><th>待提现金额<span style="color:#B7C0BE">&#8597;</span></th><th>提现中金额<span style="color:#B7C0BE">&#8597;</span></th><th>创建时间<span style="color:#B7C0BE">&#8595;</span></th><th>推荐链接</th><th class="op-col">操作</th></tr></thead>
           <tbody>
             <tr v-for="r in agentMainRows" :key="r.phone">
               <td class="link-a">{{ r.phone }}</td>
@@ -178,14 +178,14 @@
       <div class="table-panel">
         <div class="table-scroll">
         <table class="dense">
-          <thead><tr><th>推荐人手机号</th><th>推荐人微信昵称</th><th>推荐码</th><th>申请时间</th><th>提现积分<span style="color:#B7C0BE">↕</span></th><th>折算金额</th><th>提现渠道</th><th>提现状态</th><th>审核状态</th><th>审核意见</th><th>审核人</th><th>提现流水号</th><th>三方提现流水号</th><th class="op-col">操作</th></tr></thead>
+          <thead><tr><th>推荐人手机号</th><th>推荐人微信昵称</th><th>推荐码</th><th>申请时间</th><th>提现金额<span style="color:#B7C0BE">↕</span></th><th>折算金额</th><th>提现渠道</th><th>提现状态</th><th>审核状态</th><th>审核意见</th><th>审核人</th><th>提现流水号</th><th>三方提现流水号</th><th class="op-col">操作</th></tr></thead>
           <tbody>
             <tr v-for="(r, ri) in cashRows" :key="ri">
               <td class="link-a">{{ r.phone }}</td>
               <td>{{ r.nick }}</td>
               <td><span class="code-tag">{{ r.code }}</span></td>
               <td class="ctime">{{ r.applyTime }}</td>
-              <td>{{ r.points }}</td>
+              <td>{{ r.cashAmount }}</td>
               <td>{{ r.amount }}</td>
               <td>{{ r.channel }}</td>
               <td><span :class="r.cashTone">{{ r.cashStatus }}</span></td>
@@ -720,20 +720,21 @@ function saveAgModal(): void {
 
 /* ---------- 代理邀请提现（待审核行可同意 / 拒绝） ---------- */
 type Tone = 'stt-ok' | 'stt-warn' | 'stt-fail'
+/** 提现金额（本次申请提现的积分数量，与表格「提现金额」列同口径）；amount 为折算金额（¥，按 100 积分 = ¥4.90 折算） */
 interface CashRow {
-  phone: string; nick: string; code: string; applyTime: string; points: string; amount: string; channel: string
+  phone: string; nick: string; code: string; applyTime: string; cashAmount: string; amount: string; channel: string
   cashStatus: string; cashTone: Tone; auditStatus: string; auditTone: Tone
   auditNote: string; auditor: string; flowNo: string; thirdNo: string
   /** 是否待审核（待审核行展示 同意 / 拒绝 操作） */
   pending: boolean
 }
 const cashRows = reactive<CashRow[]>([
-  { phone: '13922885025', nick: '【kol合作】时习咨询·paul（tk解锁机构）', code: 'M2K4X9', applyTime: '2026-12-17 16:29:19', points: '2,820', amount: '¥138.40', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '陆彤', flowNo: '202611011629194576', thirdNo: '13100041001750158058416206112…', pending: false },
-  { phone: '13922885025', nick: '【kol合作】时习咨询·paul（tk解锁机构）', code: 'M2K4X9', applyTime: '2026-12-17 16:29:12', points: '10,204', amount: '¥500.00', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '陆彤', flowNo: '2026110116291234508', thirdNo: '13100061005890158058416206112…', pending: false },
-  { phone: '15395056910', nick: '【商务合作】科灯导航', code: '0ZK9P1', applyTime: '2026-12-16 14:28:07', points: '2,041', amount: '¥100.00', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '陆彤', flowNo: '202610031428065833', thirdNo: '13100000910060158058416206101…', pending: false },
-  { phone: '16675180064', nick: '彭', code: 'QW8RT3', applyTime: '2026-12-15 16:10:51', points: '9,917', amount: '¥485.92', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '曹佩珊', flowNo: '202607231610512774', thirdNo: '13100020609410158058416206072…', pending: false },
-  { phone: '15395056910', nick: '【商务合作】科灯导航', code: '0ZK9P1', applyTime: '2026-12-14 11:36:57', points: '2,645', amount: '¥129.62', channel: '微信', cashStatus: '提现中', cashTone: 'stt-warn', auditStatus: '待审核', auditTone: 'stt-warn', auditNote: '-', auditor: '-', flowNo: '202607011136576077', thirdNo: '-', pending: true },
-  { phone: '16675180064', nick: '彭', code: 'QW8RT3', applyTime: '2026-12-13 10:40:38', points: '7,419', amount: '¥363.52', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '曹佩珊', flowNo: '202605201040377587', thirdNo: '13100060408160158058416206052…', pending: false }
+  { phone: '13922885025', nick: '【kol合作】时习咨询·paul（tk解锁机构）', code: 'M2K4X9', applyTime: '2026-12-17 16:29:19', cashAmount: '2,820', amount: '¥138.40', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '陆彤', flowNo: '202611011629194576', thirdNo: '13100041001750158058416206112…', pending: false },
+  { phone: '13922885025', nick: '【kol合作】时习咨询·paul（tk解锁机构）', code: 'M2K4X9', applyTime: '2026-12-17 16:29:12', cashAmount: '10,204', amount: '¥500.00', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '陆彤', flowNo: '2026110116291234508', thirdNo: '13100061005890158058416206112…', pending: false },
+  { phone: '15395056910', nick: '【商务合作】科灯导航', code: '0ZK9P1', applyTime: '2026-12-16 14:28:07', cashAmount: '2,041', amount: '¥100.00', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '陆彤', flowNo: '202610031428065833', thirdNo: '13100000910060158058416206101…', pending: false },
+  { phone: '16675180064', nick: '彭', code: 'QW8RT3', applyTime: '2026-12-15 16:10:51', cashAmount: '9,917', amount: '¥485.92', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '曹佩珊', flowNo: '202607231610512774', thirdNo: '13100020609410158058416206072…', pending: false },
+  { phone: '15395056910', nick: '【商务合作】科灯导航', code: '0ZK9P1', applyTime: '2026-12-14 11:36:57', cashAmount: '2,645', amount: '¥129.62', channel: '微信', cashStatus: '提现中', cashTone: 'stt-warn', auditStatus: '待审核', auditTone: 'stt-warn', auditNote: '-', auditor: '-', flowNo: '202607011136576077', thirdNo: '-', pending: true },
+  { phone: '16675180064', nick: '彭', code: 'QW8RT3', applyTime: '2026-12-13 10:40:38', cashAmount: '7,419', amount: '¥363.52', channel: '微信', cashStatus: '提现成功', cashTone: 'stt-ok', auditStatus: '同意', auditTone: 'stt-ok', auditNote: '同意', auditor: '曹佩珊', flowNo: '202605201040377587', thirdNo: '13100060408160158058416206052…', pending: false }
 ])
 
 const audit = reactive<{ open: boolean; ok: boolean; rowIndex: number; comment: string; tip: string }>({
@@ -753,7 +754,7 @@ const auditView = computed(() => {
     info: [
       { label: '推荐人', value: r.phone + ' · ' + r.nick, plain: false },
       { label: '申请时间', value: r.applyTime, plain: false },
-      { label: '提现积分', value: r.points, plain: false },
+      { label: '提现金额', value: r.cashAmount, plain: false },
       { label: '折算金额', value: r.amount, plain: false },
       { label: '提现渠道', value: r.channel, plain: false },
       { label: '提现流水号', value: r.flowNo, plain: true }
