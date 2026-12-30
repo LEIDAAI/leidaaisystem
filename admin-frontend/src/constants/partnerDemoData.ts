@@ -1,30 +1,10 @@
 /**
  * 合作管理（对齐前台 /partner「生态合作」页）演示数据。
- * 合作商目录 7 个分组 / 124 家合作商、合作介绍 6 类合作方向 / 4 步合作流程 / 4 类开放合作对象 / 6 个覆盖平台 / 商务合作联系方式，
- * 均取自前台 PartnerPage 与 partnerDirectory.js（name / desc / logo / href）；后台演示页在此基础上提供新增 / 编辑 / 停用 / 删除等管理能力。
+ * 合作商目录 7 个分组 / 124 家合作商，取自前台 PartnerPage 与 partnerDirectory.js（name / desc / logo / href）；
+ * 后台演示页在此基础上提供新增 / 编辑 / 停用 / 删除等管理能力。
  */
 export interface PartnerGroupSeed { id: string; name: string; desc: string }
 export interface PartnerSeed { name: string; desc: string; logo: string; href: string }
-export interface PartnerDirectionSeed { icon: string; title: string; desc: string }
-export interface PartnerStepSeed { title: string; desc: string }
-export interface PartnerPlatformSeed { name: string; logo: string }
-export interface PartnerContactSeed {
-  /** 合作介绍页签副标题 */
-  introSub: string
-  /** 头图主标题第一行（普通字重）与第二行（强调） */
-  heroLead: string
-  heroStrong: string
-  /** 头图副标题 */
-  heroDesc: string
-  /** 商务合作联系方式 */
-  serviceTime: string
-  site: string
-  kfQr: string
-  kfNote: string
-  groupQr: string
-  groupNote: string
-}
-
 /** 合作商目录分组（前台左侧分类锚点，按 sort 升序展示） */
 export const PARTNER_GROUP_SEEDS: PartnerGroupSeed[] = [{"id":"platform","name":"电商平台","desc":"主流跨境电商与内贸批发平台，已接入或开放生态合作"},{"id":"browser","name":"防关联浏览器","desc":"多账号安全隔离与指纹环境管理工具"},{"id":"media","name":"电商资讯","desc":"跨境电商行业资讯、政策解读与趋势观察"},{"id":"nav","name":"电商导航","desc":"跨境卖家常用工具与网站导航入口"},{"id":"erp","name":"ERP","desc":"多平台店铺管理、订单处理与进销存系统"},{"id":"service","name":"跨境服务","desc":"支付收款、国际物流、海外仓、知识产权与合规服务"},{"id":"tool","name":"跨境工具","desc":"选品分析、关键词、流量与运营效率工具"}]
 
@@ -788,30 +768,4 @@ export const PARTNER_SEEDS: Record<string, PartnerSeed[]> = {
       "href": "https://www.kuntuos.com/?ref=dianleida"
     }
   ]
-}
-
-/** 合作介绍 · 开放六类合作方向（icon 为后台图标键：store / pen / link / calendar / share / shield） */
-export const PARTNER_DIRECTION_SEEDS: PartnerDirectionSeed[] = [{"icon":"store","title":"平台 / 服务商入驻","desc":"电商平台、ERP、物流、支付、选品等服务商入驻有维AI 生态目录，面向跨境卖家长期展示。"},{"icon":"pen","title":"内容合作与投稿","desc":"商家使用心得投稿、转载授权、联合选题与案例共创，让真实的使用经验被更多卖家看见。"},{"icon":"link","title":"友情链接与导航收录","desc":"行业导航站、工具站与媒体站互换友链、收录入口，共建跨境工具生态。"},{"icon":"calendar","title":"展会与活动合作","desc":"线下展会、行业沙龙、直播与社群活动的联合举办、内容分发与品牌露出。"},{"icon":"share","title":"渠道与分销合作","desc":"面向培训机构、卖家社群与代理商开放推广合作，共同服务更多跨境卖家。"},{"icon":"shield","title":"品牌与侵权沟通","desc":"品牌授权、商标与内容侵权沟通，以及数据合规相关事宜的对接窗口。"}]
-
-/** 合作介绍 · 四步合作流程（步骤号按顺序自动生成 01 / 02 / 03 / 04） */
-export const PARTNER_STEP_SEEDS: PartnerStepSeed[] = [{"title":"提交合作意向","desc":"扫码添加客服微信，备注「合作」及你的合作方向。"},{"title":"商务对接沟通","desc":"商务同学与你沟通合作细节、展示形式与双方权益。"},{"title":"方案确认","desc":"确认内容排期或活动方案，签署合作协议。"},{"title":"上线与联合推广","desc":"完成入驻展示、内容发布或活动落地，并持续复盘效果。"}]
-
-/** 合作介绍 · 开放合作对象（头图右侧清单） */
-export const PARTNER_TARGET_SEEDS: string[] = ["电商平台","跨境服务商（ERP、物流、支付等）","内容创作者与行业媒体","渠道、社群与培训机构"]
-
-/** 合作介绍 · 覆盖平台（头图右侧 logo 墙） */
-export const PARTNER_PLATFORM_SEEDS: PartnerPlatformSeed[] = [{"name":"1688","logo":"https://obs-office-web.dianleida.net/web-agent/0.0.1/platforms/1688.png"},{"name":"亚马逊","logo":"https://obs-office-web.dianleida.net/web-agent/0.0.1/platforms/amazon.png"},{"name":"TikTok","logo":"https://obs-office-web.dianleida.net/web-agent/0.0.1/platforms/tiktok.png"},{"name":"TEMU","logo":"https://obs-office-web.dianleida.net/web-agent/0.0.1/platforms/temu.png"},{"name":"OZON","logo":"https://obs-office-web.dianleida.net/web-agent/0.0.1/platforms/ozon.png"},{"name":"SHOPEE","logo":"https://obs-office-web.dianleida.net/web-agent/0.0.1/platforms/shopee.png"}]
-
-/** 合作介绍 · 页头文案与商务合作联系方式（含客服微信 / 交流群二维码） */
-export const PARTNER_CONTACT_SEED: PartnerContactSeed = {
-  "introSub": "了解有维AI 的生态合作方向、入驻流程与商务联系方式。",
-  "heroLead": "欢迎更多伙伴",
-  "heroStrong": "咨询入驻与合作",
-  "heroDesc": "欢迎更多电商平台、服务商与内容伙伴咨询入驻，一起把多平台选品数据与 AI 运营能力带给更多跨境卖家。",
-  "serviceTime": "工作日 9:30–18:30",
-  "site": "www.youweiai.net",
-  "kfQr": "https://obs-office-web.dianleida.net/web-agent/0.0.1/youwei-ai.jpg",
-  "kfNote": "扫码添加，备注「合作」",
-  "groupQr": "https://obs-office-web.dianleida.net/web-agent/0.0.1/wx-qrcode.png",
-  "groupNote": "加入跨境卖家交流群"
 }

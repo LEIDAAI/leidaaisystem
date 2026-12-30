@@ -507,78 +507,13 @@
 .wb-page.wb-partner .pt-href .link-a{display:inline-block;max-width:196px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 .wb-page.wb-partner .pt-empty{padding:30px 12px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}
 .wb-page.wb-partner table.dense tbody td.pt-empty{padding:32px 12px;white-space:normal}
-/* 合作介绍 */
-.wb-page.wb-partner .pt-intro-tip{display:flex;align-items:center;gap:6px;font-size:12px;color:#3C6B62;background:#F1F8F6;border:1px solid #D7EAE5;border-radius:8px;padding:9px 12px;margin-bottom:14px;line-height:1.5}
-.wb-page.wb-partner .pt-intro-tip .fe-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
-.wb-page.wb-partner .pt-intro-tip b{color:var(--green-deep)}
-.wb-page.wb-partner .pt-intro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.wb-page.wb-partner .pt-card-contact{grid-column:1/-1}
-.wb-page.wb-partner .pt-card{padding:16px 18px}
-.wb-page.wb-partner .pt-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.wb-page.wb-partner .pt-card-head h3{margin-bottom:0;font-size:14px;font-weight:700;color:var(--green-deep);display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;line-height:1.4}
-.wb-page.wb-partner .pt-card-head h3 small{color:var(--muted);font-weight:400;font-size:11px;margin-left:0}
-.wb-page.wb-partner .pt-card-btn{flex:none;padding:5px 12px;font-size:12px;white-space:nowrap}
-.wb-page.wb-partner .pt-card-cnt{flex:none;font-size:11px;color:var(--muted);background:#F2F4F3;border-radius:8px;padding:2px 8px;white-space:nowrap}
-.wb-page.wb-partner .pt-contact-body{display:flex;flex-direction:column}
-.wb-page.wb-partner .pt-ct-row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px dashed #E8EFED;font-size:12.5px}
-.wb-page.wb-partner .pt-ct-row>span{color:var(--muted);font-size:12px}
-.wb-page.wb-partner .pt-ct-row>b{font-weight:600;color:var(--text);line-height:1.6;word-break:break-word}
-.wb-page.wb-partner .pt-ct-row b em{font-style:normal;color:#B7C0BE;margin:0 2px;font-weight:400}
-.wb-page.wb-partner .pt-qr-row{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap}
-.wb-page.wb-partner .pt-qr{margin:0;display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:10px;padding:10px 14px 10px 10px;background:#FAFCFB;min-width:230px}
-.wb-page.wb-partner .pt-qr img{width:104px;height:104px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #EDF1F0;flex:none;display:block}
-.wb-page.wb-partner .pt-qr-ph{width:104px;height:104px;border:1px dashed #C9D8D4;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#A9B6B3;font-size:11px;background:#fff;flex:none}
-.wb-page.wb-partner .pt-qr figcaption{display:flex;flex-direction:column;gap:4px}
-.wb-page.wb-partner .pt-qr figcaption b{font-size:12.5px;color:var(--text)}
-.wb-page.wb-partner .pt-qr figcaption span{font-size:11.5px;color:var(--muted);line-height:1.5}
-.wb-page.wb-partner .pt-rows{display:flex;flex-direction:column}
-.wb-page.wb-partner .pt-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px dashed #E8EFED}
-.wb-page.wb-partner .pt-row:last-child{border-bottom:none}
-.wb-page.wb-partner .pt-row.off{opacity:.62}
-.wb-page.wb-partner .pt-row-no{flex:none;width:26px;height:26px;border-radius:7px;background:var(--green-light);color:var(--green-deep);font-size:11px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
-.wb-page.wb-partner .pt-row-ic{flex:none;width:28px;height:28px;border-radius:7px;background:#F3F8F7;border:1px solid #E3EEEC;color:var(--green);display:grid;place-items:center;font-size:15px}
-.wb-page.wb-partner .pt-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.wb-page.wb-partner .pt-row-main b{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;line-height:1.4}
-.wb-page.wb-partner .pt-row-main em{font-style:normal;font-size:12px;color:var(--muted);line-height:1.55;white-space:normal;word-break:break-word}
-.wb-page.wb-partner .pt-off-tag{font-style:normal;font-size:10px;font-weight:700;line-height:1;padding:2px 5px;border-radius:4px;background:#FBF3E4;color:var(--amber)}
-.wb-page.wb-partner .pt-row-ops{flex:none;display:inline-flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end}
-.wb-page.wb-partner .pt-row-ops .op-btn{font-size:12px;white-space:nowrap}
-.wb-page.wb-partner .pt-row-ops .op-btn:disabled{color:#B7C0BE;cursor:not-allowed;text-decoration:none}
-.wb-page.wb-partner .pt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.wb-page.wb-partner .pt-chip{display:inline-flex;align-items:center;gap:4px;background:var(--green-light);color:var(--green-deep);border:1px solid #D3E7E2;border-radius:16px;padding:4px 6px 4px 11px;font-size:12px;line-height:1.4}
-.wb-page.wb-partner .pt-chip-x{border:none;background:none;color:#7FA39B;font-size:14px;line-height:1;cursor:pointer;padding:0 3px;border-radius:50%;font-family:inherit}
-.wb-page.wb-partner .pt-chip-x:hover{color:#C0483B;background:#fff}
-.wb-page.wb-partner .pt-chips-empty{font-size:12px;color:var(--muted)}
-.wb-page.wb-partner .pt-chip-add{display:flex;gap:8px;align-items:center}
-.wb-page.wb-partner .pt-chip-add input{flex:1;min-width:0;height:34px;border:1px solid var(--border);border-radius:7px;padding:6px 10px;font-size:12.5px;font-family:inherit;color:var(--text);background:#fff}
-.wb-page.wb-partner .pt-chip-add input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(14,94,82,.1)}
-.wb-page.wb-partner .pt-chip-add .btn{height:34px;padding:0 16px;font-size:12.5px;border-radius:7px;flex:none}
-.wb-page.wb-partner .pt-plats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.wb-page.wb-partner .pt-plat{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:8px;padding:7px 9px;background:#FAFCFB;min-width:0}
-.wb-page.wb-partner .pt-plat img{width:24px;height:24px;border-radius:5px;object-fit:contain;background:#fff;border:1px solid #EDF1F0;flex:none;display:block}
-.wb-page.wb-partner .pt-plat i{width:24px;height:24px;border-radius:5px;background:var(--green-light);color:var(--green-deep);font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
-.wb-page.wb-partner .pt-plat-nm{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wb-page.wb-partner .pt-plat-ops{display:inline-flex;gap:2px;flex:none}
-.wb-page.wb-partner .pt-plat-ops .op-btn{font-size:11.5px;padding:2px 3px}
 /* 合作管理 · 弹窗表单补充 */
 .wb-page.wb-partner .pt-logo-prev{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:11px;color:var(--muted);line-height:1.5}
 .wb-page.wb-partner .pt-radio-row{display:flex;align-items:center;gap:18px;min-height:34px;flex-wrap:wrap}
 .wb-page.wb-partner .pt-radio{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text);cursor:pointer}
 .wb-page.wb-partner .ag-field .pt-radio input{width:14px;height:14px;padding:0;margin:0;accent-color:var(--green);cursor:pointer;flex:none}
 .wb-page.wb-partner .pt-form-tip{color:#C0483B;background:#FBEDEC;border:1px solid #F3D3CE;border-radius:6px;padding:7px 10px;font-size:12px;line-height:1.5;margin-bottom:10px}
-.wb-page.wb-partner .pt-qr-prev{display:flex;gap:16px;margin:4px 0 10px;flex-wrap:wrap}
-.wb-page.wb-partner .pt-qr-prev figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:5px}
-.wb-page.wb-partner .pt-qr-prev img{width:96px;height:96px;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:#fff;display:block}
-.wb-page.wb-partner .pt-qr-prev .pt-qr-ph{width:96px;height:96px}
-.wb-page.wb-partner .pt-qr-prev figcaption{font-size:11px;color:var(--muted)}
-.wb-page.wb-partner .pt-icon-pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.wb-page.wb-partner .pt-icon-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;color:var(--muted);font-family:inherit;transition:all .15s}
-.wb-page.wb-partner .pt-icon-opt .el-icon{font-size:18px}
-.wb-page.wb-partner .pt-icon-opt span{font-size:11px}
-.wb-page.wb-partner .pt-icon-opt:hover{border-color:#9CC9BF;color:var(--green)}
-.wb-page.wb-partner .pt-icon-opt.on{border-color:var(--green);background:#F1F8F6;color:var(--green-deep);box-shadow:0 0 0 2px rgba(14,94,82,.08);font-weight:700}
 .wb-page.wb-partner .ag-field input:disabled{background:#F4F7F6;color:var(--muted);cursor:not-allowed}
-@media (max-width:1280px){.wb-page.wb-partner .pt-intro-grid{grid-template-columns:1fr}}
 @media (max-width:1100px){
   .wb-page.wb-partner .pt-layout{grid-template-columns:1fr}
   .wb-page.wb-partner .pt-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
