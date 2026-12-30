@@ -58,6 +58,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '代理模式', perm: 'agent:view', menuGroup: '商品计费', menuOrder: 23, menuBadge: '新', menuBadgeNote: '本次新增：代理主名单 / 邀请注册 / 邀请下单 / 邀请提现' }
       },
       {
+        path: 'partner-manage',
+        name: 'partner-manage',
+        component: () => import('@/views/PartnerManageView.vue'),
+        meta: { title: '合作管理', perm: 'partner:view', menuGroup: '商品计费', menuOrder: 24, menuBadge: '新', menuBadgeNote: '本次新增：合作管理（对齐前台 /partner：合作商目录 7 分组 124 家 + 合作介绍）' }
+      },
+      {
         path: 'experts',
         name: 'experts',
         component: () => import('@/views/ConfigView.vue'),

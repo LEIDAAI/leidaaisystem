@@ -259,6 +259,8 @@ PERMISSIONS.push({ id: 38, code: 'order:gift', name: '运营特批赠送', modul
 // v56 新增：功能埋点查看、代理模式查看（从演示稿同步的两个页面，授予 OPS 运营角色）
 PERMISSIONS.push({ id: 41, code: 'track:view', name: '功能埋点查看', module: 'track', type: 1, sort: 86 })
 PERMISSIONS.push({ id: 42, code: 'agent:view', name: '代理模式查看', module: 'agent', type: 1, sort: 87 })
+// v63 新增：合作管理查看（对齐前台 /partner 生态合作页，授予 OPS 运营角色）
+PERMISSIONS.push({ id: 43, code: 'partner:view', name: '合作管理查看', module: 'partner', type: 1, sort: 88 })
 const ALL_PERM_IDS = PERMISSIONS.map((p) => p.id)
 /** v4 新增权限点 id（运营角色增量授予） */
 export const V4_PERMISSION_IDS = [27, 28]
@@ -282,7 +284,7 @@ const ROLES: MockRole[] = [
     name: '运营',
     remark: '套餐/用户/订单',
     status: 1,
-    permissionIds: [1, 5, 7, 8, 10, 11, 19, 34, 37, 39, 40, 41, 42],
+    permissionIds: [1, 5, 7, 8, 10, 11, 19, 34, 37, 39, 40, 41, 42, 43],
     createdAt: daysAgo(280)
   },
   // v5：模型管理仅超管/运营持有；客服与只读均不授予（无模型菜单，见下方无条件回收）
@@ -769,7 +771,8 @@ if (storedVersion > 0 && storedVersion < 33) {
 }
 if (storedVersion > 0 && storedVersion < 35) {
   // v56：从演示稿同步「功能埋点」「代理模式」两个页面，新增 track:view / agent:view 权限点，授予运营角色
-  db.roles.filter(r => r.code === 'OPS').forEach(r => { r.permissionIds = [...new Set([...r.permissionIds, 41, 42])] })
+  // v63：新增「合作管理」页面（对齐前台 /partner），追加 partner:view（id=43）
+  db.roles.filter(r => r.code === 'OPS').forEach(r => { r.permissionIds = [...new Set([...r.permissionIds, 41, 42, 43])] })
 }
 if (storedVersion > 0 && storedVersion < 34) {
   // v55：双平台注册比对回填。存量库用户没有 dldRegisteredAt 字段（从旧 schema 恢复后为 undefined），
